@@ -189,7 +189,7 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
   } else if (path === LIMITS_HUB.path) {
     body =
       `<p>${esc(LIMITS_HUB.intro)}</p>` +
-      REGIONS.map(
+      REGIONS.filter((region) => EXAM_PAGES.some((e) => e.region === region)).map(
         (region) =>
           `<h2>${esc(region)}</h2><ul>` +
           EXAM_PAGES.filter((e) => e.region === region).map((e) => `<li>${link(pagePath(e), e.name)}</li>`).join("") +
