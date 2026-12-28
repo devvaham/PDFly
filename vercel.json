@@ -38,6 +38,14 @@
       "destination": "/api/system"
     },
     {
+      "source": "/api/love-link",
+      "destination": "/api/system?op=love"
+    },
+    {
+      "source": "/g",
+      "destination": "/love-coupon-maker"
+    },
+    {
       "source": "/api/report-issue",
       "destination": "/api/system"
     },

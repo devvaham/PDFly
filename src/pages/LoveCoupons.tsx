@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowUp, Copy, Play, Send, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Link2, Loader2, Play, Send, Share2, Trash2, Undo2 } from "lucide-react";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
 import Game from "@/components/loveGame/Game";
 import { CUTE, Flower, INK, PINK, SKY, pill, useGarden } from "@/components/loveGame/shared";
@@ -9,6 +9,7 @@ import { TOOL_FAQS } from "@/lib/toolCopy";
 import { useToast } from "@/hooks/use-toast";
 import { decodeGift, encodeGift, KINDS, MAX_LETTER, MAX_NOTES, MAX_TEXT, PETALS, SKIES, type Gift, type Note } from "@/lib/loveGarden/gift";
 import { levelOf } from "@/lib/loveGarden/game";
+import { makeShortCode, openShortCode } from "@/lib/loveGarden/shortLink";
 
 type Row = Note & { id: number };
 type Draft = { to: string; from: string; theme: Gift["theme"]; letter: string; days: number; notes: Note[] };
@@ -22,7 +23,7 @@ const SETS: Record<string, string[]> = {
 };
 const toNotes = (texts: string[]): Note[] => texts.map((text, i) => ({ text, petal: i % PETALS.length, kind: i % KINDS.length }));
 const SAMPLE: Gift = { to: "", from: "Pip", theme: "Rose", until: 0, letter: "Now make one for someone you love. It takes two minutes.", notes: toNotes(SETS["Sweet things"]) };
-const EXPIRY = [{ days: 1, label: "1 day" }, { days: 7, label: "7 days" }, { days: 30, label: "30 days" }, { days: 0, label: "Always" }];
+const EXPIRY = [{ days: 1, label: "1 day" }, { days: 7, label: "7 days" }, { days: 30, label: "30 days" }, { days: 365, label: "1 year" }];
 const LEVEL_NOTE = ["Level 1: hidden inside flowers", "Level 2: opens as they catch hearts", "Level 3: behind matching cards"];
 
 const HOW_TO = [
@@ -39,6 +40,16 @@ const icon = "inline-flex h-11 w-9 items-center justify-center rounded-full acti
 /** A gift link is read once; index.html has already moved it out of the address bar. */
 const readGiftCode = (): string | null =>
   (window.history.state?.loveGift as string | undefined) ?? (window.location.hash.startsWith("#gift=") ? window.location.hash.slice(6) : null);
+
+/** The "id.key" of a short link, /g#id.key. */
+const readShort = (): string | null =>
+  (window.history.state?.loveShort as string | undefined) ?? (window.location.pathname === "/g" ? window.location.hash.slice(1) || null : null);
+
+const SHORT_TROUBLE = {
+  gone: ["This game has closed 🥀", "The time it was set to stay open is over. Ask for a fresh link."],
+  broken: ["This link is not complete", "A part of it went missing. Ask for the link again and open it from the message."],
+  offline: ["Could not fetch your game", "Check your internet and try again."],
+} as const;
 
 /** What this visitor was making last time, so a reload never loses work. */
 const readDraft = (): Draft => {
@@ -113,6 +124,11 @@ const LoveCoupons = () => {
   const [letter, setLetter] = useState(draft.letter);
   const [days, setDays] = useState(draft.days);
   const [preview, setPreview] = useState<Gift | null>(null);
+  const [short] = useState(readShort);
+  const [fetching, setFetching] = useState<"busy" | keyof typeof SHORT_TROUBLE | "done" | null>(short ? "busy" : null);
+  const [attempt, setAttempt] = useState(0);
+  const [ready, setReady] = useState<{ url: string; long: boolean } | null>(null);
+  const [making, setMaking] = useState(false);
   const [picking, setPicking] = useState<number | null>(null);
   const [undo, setUndo] = useState<{ rows: Row[]; what: string } | null>(null);
   const build = useRef<HTMLElement>(null);
@@ -123,11 +139,33 @@ const LoveCoupons = () => {
     if (code && !decodeGift(code)) toast({ title: "That game link is incomplete", description: "Ask for it again. You can still make your own game here.", variant: "destructive" });
     // A second game link pasted into the same tab only changes the #part, so load it properly.
     const reload = () => {
-      if (window.location.hash.startsWith("#gift=")) window.location.reload();
+      if (window.location.hash.startsWith("#gift=") || (window.location.pathname === "/g" && window.location.hash)) {
+        window.history.replaceState(null, "", window.location.href);
+        window.location.reload();
+      }
     };
     window.addEventListener("hashchange", reload);
     return () => window.removeEventListener("hashchange", reload);
   }, [code, toast]);
+
+  useEffect(() => {
+    if (!short) return;
+    let gone = false;
+    setFetching("busy");
+    void openShortCode(short).then((found) => {
+      if (gone) return;
+      if (typeof found === "string") return setFetching(found);
+      const game = decodeGift(found.code);
+      setGift(game);
+      setFetching(game ? "done" : "broken");
+    });
+    return () => {
+      gone = true;
+    };
+  }, [short, attempt]);
+
+  // Anything changed means the link made earlier is out of date.
+  useEffect(() => setReady(null), [to, from, theme, letter, days, rows]);
 
   useEffect(() => {
     try {
@@ -153,8 +191,6 @@ const LoveCoupons = () => {
     until: days ? Date.now() + days * 86_400_000 : 0,
     notes: written.map(({ text, petal, kind }) => ({ text: text.trim(), petal, kind })),
   });
-  const link = () => `${window.location.origin}/love-coupon-maker#gift=${encodeGift(makeGift())}`;
-
   const change = (id: number, patch: Partial<Note>) => setRows((all) => all.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const replace = (next: Row[], what: string) => {
     setUndo({ rows, what });
@@ -177,10 +213,23 @@ const LoveCoupons = () => {
     replace(toNotes(SETS[name]).map((n, i) => ({ ...n, id: nextId.current + i })), `Loaded “${name}”.`);
   };
 
-  // window.open, not a link: a href would put the game (names and messages) into click analytics.
-  const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(`I made you a little game 💌 Play it here: ${link()}`)}`, "_blank", "noopener,noreferrer");
-  const copy = async () => {
-    const url = link();
+  // Made once, then shared as often as they like. If the short link service fails, the long link does the same job.
+  const createLink = async () => {
+    setMaking(true);
+    const code = encodeGift(makeGift());
+    try {
+      setReady({ url: `${window.location.origin}/g#${await makeShortCode(code, days)}`, long: false });
+    } catch {
+      setReady({ url: `${window.location.origin}/love-coupon-maker#gift=${code}`, long: true });
+    } finally {
+      setMaking(false);
+    }
+  };
+  const message = "I made you a little game 💌 Play it here:";
+  // window.open, not a link: an href would put the game's address into click analytics.
+  const whatsapp = (url: string) => window.open(`https://wa.me/?text=${encodeURIComponent(`${message} ${url}`)}`, "_blank", "noopener,noreferrer");
+  const share = (url: string) => void navigator.share({ text: message, url }).catch(() => {});
+  const copy = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
       toast({ title: "Game link copied", description: "Paste it in your chat with them." });
@@ -189,8 +238,9 @@ const LoveCoupons = () => {
     }
   };
   const leaveGame = () => {
-    window.history.replaceState({ ...window.history.state, loveGift: undefined }, "", window.location.pathname);
+    window.history.replaceState({ ...window.history.state, loveGift: undefined, loveShort: undefined }, "", "/love-coupon-maker");
     setGift(null);
+    setFetching(null);
   };
   const night = theme === "Midnight";
   const playing = preview ?? gift;
@@ -201,7 +251,7 @@ const LoveCoupons = () => {
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" />
       </Helmet>
       <section data-clarity-mask="true" className="relative h-[calc(100svh-4.5rem)] max-h-[760px] min-h-[540px] w-full overflow-hidden" style={{ background: SKY[theme] }}>
-        {!playing && <HeroGarden notes={rows} theme={theme} to={to} from={from} />}
+        {!playing && !short && <HeroGarden notes={rows} theme={theme} to={to} from={from} />}
         <div className="pointer-events-none absolute inset-x-3 bottom-10 flex flex-wrap items-center justify-center gap-2">
           <button type="button" className={`${pill} pointer-events-auto !min-h-14 text-lg text-white`} style={{ ...CUTE, background: PINK }} onClick={() => build.current?.scrollIntoView({ behavior: "smooth" })}>
             Make your game <ArrowDown className="h-5 w-5" />
@@ -229,6 +279,23 @@ const LoveCoupons = () => {
       hero={hero}
     >
       {playing && <Game gift={playing} preview={!!preview} onClose={preview ? () => setPreview(null) : leaveGame} />}
+      {!playing && fetching && fetching !== "done" && (
+        <div role="dialog" aria-modal="true" aria-live="polite" className="fixed inset-0 z-[60] flex items-center justify-center px-4" style={{ background: SKY.Rose }}>
+          <div className="w-full max-w-md rounded-[2rem] border-4 border-dashed bg-[#FFFDF9] p-5 text-center shadow-2xl" style={{ ...CUTE, borderColor: PINK, color: INK }}>
+            <div className="flex justify-center"><Flower petal={0} size={72} open={fetching !== "busy"} /></div>
+            {fetching === "busy" ? (
+              <p className="mt-2 flex items-center justify-center gap-2 text-xl font-extrabold"><Loader2 className="h-5 w-5 animate-spin" /> Opening your game…</p>
+            ) : (
+              <>
+                <h2 className="mt-2 text-2xl font-extrabold">{SHORT_TROUBLE[fetching][0]}</h2>
+                <p className="mt-1 font-bold">{SHORT_TROUBLE[fetching][1]}</p>
+                {fetching === "offline" && <button type="button" className={`${pill} mt-3 w-full text-white`} style={{ background: PINK }} onClick={() => setAttempt((n) => n + 1)}>Try again</button>}
+                <button type="button" className="mt-2 min-h-11 font-bold underline" onClick={leaveGame}>Make your own game</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="-mx-2 rounded-[2.5rem] px-3 py-6 sm:mx-0 sm:px-8" style={{ background: "#FFF3F0", color: INK }} data-clarity-mask="true">
         <div className="mx-auto max-w-2xl space-y-6">
@@ -355,16 +422,33 @@ const LoveCoupons = () => {
 
           <section aria-labelledby="send" className="rounded-[2rem] p-4 text-center shadow-sm sm:p-6" style={{ ...CARD, background: night ? "#EDE9FF" : "#fff" }}>
             <h2 id="send" className="text-3xl font-extrabold" style={CUTE}>4. Send it</h2>
-            <p className="mt-1 text-sm opacity-75">The whole game sits inside the link. We don't store it. Anyone who has the link can play it.</p>
+            <p className="mt-1 text-sm opacity-75">Your game is locked in your browser before it is saved, so we can't read it. It is deleted after the time you picked.</p>
             <button type="button" disabled={!written.length} className={`${pill} mt-3 w-full border-2`} style={{ ...CUTE, borderColor: PINK, color: PINK }} onClick={() => setPreview(makeGift())}>
               <Play className="h-5 w-5" /> Play it yourself first
             </button>
-            <button type="button" disabled={!written.length} className={`${pill} mt-3 !min-h-14 w-full text-lg text-white`} style={{ ...CUTE, background: "#157F3F" }} onClick={whatsapp}>
-              <Send className="h-5 w-5" /> Send on WhatsApp
-            </button>
-            <button type="button" disabled={!written.length} className={`${pill} mt-3 w-full border-2`} style={{ ...CUTE, borderColor: INK, color: INK }} onClick={copy}>
-              <Copy className="h-5 w-5" /> Copy game link
-            </button>
+            {!ready ? (
+              <button type="button" disabled={!written.length || making} className={`${pill} mt-3 !min-h-14 w-full text-lg text-white`} style={{ ...CUTE, background: PINK }} onClick={createLink}>
+                {making ? <Loader2 className="h-5 w-5 animate-spin" /> : <Link2 className="h-5 w-5" />} {making ? "Making your link…" : "Create my game link"}
+              </button>
+            ) : (
+              <div className="mt-3" role="status">
+                <input readOnly value={ready.url} aria-label="Your game link" onFocus={(e) => e.target.select()} className="min-h-12 w-full rounded-2xl px-3 text-center text-sm font-bold" style={FIELD} />
+                {ready.long && <p className="mt-1 text-xs font-bold" style={{ color: PINK }}>The short link service is busy, so this is the long one. It works the same.</p>}
+                <button type="button" className={`${pill} mt-3 !min-h-14 w-full text-lg text-white`} style={{ ...CUTE, background: "#157F3F" }} onClick={() => whatsapp(ready.url)}>
+                  <Send className="h-5 w-5" /> Send on WhatsApp
+                </button>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" className={`${pill} flex-1 border-2`} style={{ ...CUTE, borderColor: INK, color: INK }} onClick={() => copy(ready.url)}>
+                    <Copy className="h-5 w-5" /> Copy link
+                  </button>
+                  {"share" in navigator && (
+                    <button type="button" className={`${pill} flex-1 border-2`} style={{ ...CUTE, borderColor: INK, color: INK }} onClick={() => share(ready.url)}>
+                      <Share2 className="h-5 w-5" /> Share
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
             {!written.length && <p className="mt-2 text-sm font-bold" style={{ color: PINK }}>Write at least one secret message first.</p>}
           </section>
 

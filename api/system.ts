@@ -4,6 +4,8 @@ import { db, adminAuth } from "./_lib/firebase.js";
 import { redact } from "./_lib/apiKeys.js";
 import { fail, ok, handledPreflight, operationFrom } from "./_lib/http.js";
 import { sweepExpired, storage } from "./_lib/storage.js";
+import { rateLimit, clientIp } from "./_lib/quota.js";
+import { checkNewLink, isLinkId, newLinkId } from "./_lib/loveLinks.js";
 
 /**
  * Health probe and client crash reports.
@@ -18,9 +20,53 @@ import { sweepExpired, storage } from "./_lib/storage.js";
  *
  * vercel.json rewrites both public paths onto this file, so the URLs the status
  * page and the client error handler already call are unchanged.
+ *
+ * /api/love-link (short links for the love game) lives here too, for the same
+ * function cap: POST stores a sealed game, GET ?id= returns it until it expires.
  */
 
 const MAX_FIELD = 2000;
+
+const LINKS = "loveLinks";
+
+async function loveLink(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  // Anonymous, so the only brake is per address: enough for a person, slow for a script.
+  const limit = rateLimit(`love:${req.method}:${clientIp(req)}`, req.method === "POST" ? 8 : 60);
+  if (!limit.ok) return fail(res, 429, "RATE_LIMITED", "Too many tries. Wait a minute.", { retry_after_seconds: limit.retryAfter });
+  try {
+    if (req.method === "POST") {
+      const link = checkNewLink(req.body);
+      if (!link) return fail(res, 400, "INVALID_INPUT", "That game could not be saved.");
+      const id = newLinkId();
+      // create() refuses to overwrite, should two games ever draw the same id.
+      await db().collection(LINKS).doc(id).create({ data: link.data, expiresAt: new Date(Date.now() + link.days * 86_400_000).toISOString() });
+      return ok(res, { id });
+    }
+    const { id } = req.query;
+    if (req.method !== "GET" || !isLinkId(id)) return fail(res, 404, "NOT_FOUND", "No such game.");
+    const ref = db().collection(LINKS).doc(id);
+    const doc = (await ref.get()).data();
+    if (!doc) return fail(res, 404, "NOT_FOUND", "No such game.");
+    if (doc.expiresAt <= new Date().toISOString()) {
+      await ref.delete();
+      return fail(res, 410, "EXPIRED", "This game has closed.");
+    }
+    return ok(res, { data: doc.data });
+  } catch (err) {
+    console.error("[api/system] love link failed:", (err as Error).name);
+    return fail(res, 503, "UNAVAILABLE", "Short links are not working right now.");
+  }
+}
+
+/** Deletes closed games. Runs with the daily sweep. */
+async function sweepLinks(): Promise<number> {
+  const old = await db().collection(LINKS).where("expiresAt", "<=", new Date().toISOString()).limit(400).get();
+  const batch = db().batch();
+  old.docs.forEach((d) => batch.delete(d.ref));
+  await batch.commit();
+  return old.size;
+}
 
 /** Trims, caps length, and strips anything key-shaped before it is persisted. */
 function clean(value: unknown, limit = MAX_FIELD): string | null {
@@ -32,6 +78,8 @@ function clean(value: unknown, limit = MAX_FIELD): string | null {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handledPreflight(req, res)) return;
+
+  if (operationFrom(req) === "love") return loveLink(req, res);
 
   /* ------------------------------------------------------- crash reports */
   /**
@@ -96,7 +144,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (header !== `Bearer ${secret}`) return fail(res, 401, "UNAUTHENTICATED", "Not authorised.");
     }
     const result = await sweepExpired(200);
-    return ok(res, { swept: true, ...result });
+    const games = await sweepLinks().catch(() => 0);
+    return ok(res, { swept: true, ...result, games });
   }
 
   /* -------------------------------------------------------- health probe */

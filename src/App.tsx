@@ -146,6 +146,8 @@ const App = () => (
                 <Route path="/add-page-numbers-to-pdf" element={<StampPdf key="numbers" mode="numbers" />} />
                 <Route path="/watermark-pdf" element={<StampPdf key="watermark" mode="watermark" />} />
                 <Route path="/love-coupon-maker" element={<LoveCoupons />} />
+                {/* Short game links: /g#id.key */}
+                <Route path="/g" element={<LoveCoupons />} />
                 <Route path="/id-card-front-back-print" element={<IdCardPrint />} />
                 <Route path="/pdf-to-images" element={<PdfToImages />} />
                 <Route path="/api-playground" element={<ApiPlayground />} />
