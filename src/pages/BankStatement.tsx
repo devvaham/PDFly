@@ -18,7 +18,7 @@ const BankStatement = () => {
   const [locked, setLocked] = useState(false);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const { toast } = useToast();
+  const { toast, dismiss } = useToast();
 
   const read = async (file: File, pass?: string) => {
     setBusy(true);
@@ -26,6 +26,7 @@ const BankStatement = () => {
     try {
       setResult(await readStatement(file, pass));
       setLocked(false);
+      dismiss(); // a "wrong password" notice is stale once the file opens
     } catch (e) {
       if ((e as Error).name === "PasswordException") {
         setLocked(true);
