@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.api.json",
-    "test": "node api/_lib/apiKeys.test.ts && node api/_lib/uploadInput.test.ts && node src/lib/blogParse.test.ts && node src/lib/examPages.test.ts && node src/lib/reportFailure.test.ts && node src/lib/calendarPdf.test.ts && node src/lib/pdfTools/stamp.test.ts && node src/lib/madeFiles.test.ts && node src/lib/pdfTools/pii.test.ts && node src/lib/bank/statement.test.ts && node src/lib/templates.test.ts && node src/lib/loveGarden/gift.test.ts && node src/lib/imageTools/signature.test.ts && node src/lib/loveGarden/shortLink.test.ts && node api/_lib/loveLinks.test.ts",
+    "test": "node api/_lib/apiKeys.test.ts && node api/_lib/uploadInput.test.ts && node src/lib/blogParse.test.ts && node src/lib/examPages.test.ts && node src/lib/reportFailure.test.ts && node src/lib/calendarPdf.test.ts && node src/lib/pdfTools/stamp.test.ts && node src/lib/madeFiles.test.ts && node src/lib/pdfTools/pii.test.ts && node src/lib/bank/statement.test.ts && node src/lib/templates.test.ts && node src/lib/loveGarden/gift.test.ts && node src/lib/imageTools/signature.test.ts && node src/lib/loveGarden/shortLink.test.ts && node api/_lib/loveLinks.test.ts && node src/lib/loveGarden/offline.test.ts",
     "smoke": "node --no-experimental-require-module scripts/smoke-api.mjs",
     "verify": "npm run lint && npm run typecheck && npm test && npm run test:storage && npm run smoke && npm run routes && npm run build",
     "routes": "node --no-experimental-require-module scripts/route-test.mjs",

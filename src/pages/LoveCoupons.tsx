@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowUp, Copy, Link2, Loader2, Play, Send, Share2, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Download, Link2, Loader2, Play, Send, Share2, Trash2, Undo2 } from "lucide-react";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
 import Game from "@/components/loveGame/Game";
 import { CUTE, Flower, INK, PINK, SKY, pill, useGarden } from "@/components/loveGame/shared";
@@ -9,6 +9,7 @@ import { TOOL_FAQS } from "@/lib/toolCopy";
 import { useToast } from "@/hooks/use-toast";
 import { decodeGift, encodeGift, KINDS, MAX_LETTER, MAX_NOTES, MAX_TEXT, PETALS, SKIES, type Gift, type Note } from "@/lib/loveGarden/gift";
 import { levelOf } from "@/lib/loveGarden/game";
+import { offlineGame, offlineName } from "@/lib/loveGarden/offline";
 import { makeShortCode, openShortCode } from "@/lib/loveGarden/shortLink";
 
 type Row = Note & { id: number };
@@ -23,7 +24,7 @@ const SETS: Record<string, string[]> = {
 };
 const toNotes = (texts: string[]): Note[] => texts.map((text, i) => ({ text, petal: i % PETALS.length, kind: i % KINDS.length }));
 const SAMPLE: Gift = { to: "", from: "Pip", theme: "Rose", until: 0, letter: "Now make one for someone you love. It takes two minutes.", notes: toNotes(SETS["Sweet things"]) };
-const EXPIRY = [{ days: 1, label: "1 day" }, { days: 7, label: "7 days" }, { days: 30, label: "30 days" }, { days: 365, label: "1 year" }];
+const EXPIRY = [{ days: 1, label: "1 day" }, { days: 7, label: "7 days" }, { days: 30, label: "30 days" }];
 const LEVEL_NOTE = ["Level 1: hidden inside flowers", "Level 2: opens as they catch hearts", "Level 3: behind matching cards"];
 
 const HOW_TO = [
@@ -41,7 +42,7 @@ const icon = "inline-flex h-11 w-9 items-center justify-center rounded-full acti
 const readGiftCode = (): string | null =>
   (window.history.state?.loveGift as string | undefined) ?? (window.location.hash.startsWith("#gift=") ? window.location.hash.slice(6) : null);
 
-/** The "id.key" of a short link, /g#id.key. */
+/** The code of a short link, /g#code. */
 const readShort = (): string | null =>
   (window.history.state?.loveShort as string | undefined) ?? (window.location.pathname === "/g" ? window.location.hash.slice(1) || null : null);
 
@@ -224,6 +225,13 @@ const LoveCoupons = () => {
     } finally {
       setMaking(false);
     }
+  };
+  // The same game as one file, for people who would rather send a file than a link.
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([offlineGame(makeGift(), SKY[theme])], { type: "text/html" }));
+    Object.assign(document.createElement("a"), { href: url, download: offlineName(to) }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    toast({ title: "Game file saved", description: "Look in your Downloads." });
   };
   const message = "I made you a little game 💌 Play it here:";
   // window.open, not a link: an href would put the game's address into click analytics.
@@ -414,7 +422,7 @@ const LoveCoupons = () => {
               ))}
             </div>
             <p className="mt-4 text-sm font-bold">The link stays open for</p>
-            <div className="mt-2 grid grid-cols-4 gap-2" role="group" aria-label="How long the link works">
+            <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="How long the link works">
               {EXPIRY.map((e) => (
                 <button key={e.days} type="button" aria-pressed={days === e.days} onClick={() => setDays(e.days)} className="min-h-11 rounded-full text-sm font-bold" style={days === e.days ? { background: PINK, color: "#fff" } : FIELD}>{e.label}</button>
               ))}
@@ -423,7 +431,7 @@ const LoveCoupons = () => {
 
           <section aria-labelledby="send" className="rounded-[2rem] p-4 text-center shadow-sm sm:p-6" style={{ ...CARD, background: night ? "#EDE9FF" : "#fff" }}>
             <h2 id="send" className="text-3xl font-extrabold" style={CUTE}>4. Send it</h2>
-            <p className="mt-1 text-sm opacity-75">Your game is locked in your browser before it is saved, so we can't read it. It is deleted after the time you picked.</p>
+            <p className="mt-1 text-sm opacity-75">Your game is locked in your browser before it is saved, and deleted after the time you picked. Anyone with the link can open it.</p>
             <button type="button" disabled={!written.length} className={`${pill} mt-3 w-full border-2`} style={{ ...CUTE, borderColor: PINK, color: PINK }} onClick={() => setPreview(makeGift())}>
               <Play className="h-5 w-5" /> Play it yourself first
             </button>
@@ -450,6 +458,10 @@ const LoveCoupons = () => {
                 </div>
               </div>
             )}
+            <button type="button" disabled={!written.length} className={`${pill} mt-3 w-full border-2`} style={{ ...CUTE, borderColor: INK, color: INK }} onClick={download}>
+              <Download className="h-5 w-5" /> Download as a game file
+            </button>
+            <p className="mt-1 text-xs opacity-75">The file opens in Chrome on Android or a computer, even offline, and does not expire. iPhones don't run game files, so send them the link.</p>
             {!written.length && <p className="mt-2 text-sm font-bold" style={{ color: PINK }}>Write at least one secret message first.</p>}
           </section>
 
