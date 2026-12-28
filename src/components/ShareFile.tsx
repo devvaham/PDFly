@@ -63,7 +63,7 @@ export const ShareFile = () => {
   const many = made.files.length > 1;
   const it = many ? "them" : "it";
   const phone = window.matchMedia("(pointer: coarse)").matches;
-  // Zip files and browsers like Firefox can't pass a file to the share window.
+  // Browsers like Firefox can't pass a file to the share window; a failed share() falls back too.
   const sheet = !help && !!navigator.canShare?.({ files: made.files });
   const attach = `drag ${it} in from your Downloads folder`;
   let note = "Sent straight from your device. We don't upload or keep it.";
