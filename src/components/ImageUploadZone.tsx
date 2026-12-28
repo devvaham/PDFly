@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Upload, ImagePlus, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { takeFiles } from "@/lib/handoff";
 import { ACCEPT_STRING, SUPPORTED_EXTENSIONS } from "@/lib/imageConverter";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -28,6 +29,13 @@ export const ImageUploadZone = ({ onFilesSelected, disabled, imageCount }: Image
     }
     if (valid.length > 0) onFilesSelected(valid);
   }, [onFilesSelected]);
+
+  // Photos dropped on the home page arrive here.
+  useEffect(() => {
+    const waiting = takeFiles("image");
+    if (waiting.length) onFilesSelected(waiting);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();

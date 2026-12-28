@@ -1,24 +1,119 @@
-import { Link } from "react-router-dom";
+import { useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
-import { ToolShowcase } from "@/components/ToolShowcase";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { fs, getDb } from "@/lib/firebase/firestore";
-import { useState } from "react";
 import { SITE_URL } from "@/lib/config";
-import {
-  Code, Shield, Languages, ArrowRight, Star, Send, Lock, Globe, Palette, Check,
-} from "lucide-react";
+import { TOOLS } from "@/lib/toolsList";
+import { stashFiles } from "@/lib/handoff";
+import { recentTools } from "@/lib/recent";
+import { Send, Star, UploadCloud, X } from "lucide-react";
 
-const TICKER = [
-  "Zero Uploads", "25+ Image Formats", "15 Templates", "100% Free & Private",
-  "60 req/min API", "11 Page Sizes", "Zero Upload", "Open Source",
+/** What can be done with what was dropped. `many` actions accept several files. */
+const PDF_ACTIONS = [
+  { href: "/organize-pdf", label: "Reorder, rotate or delete pages", many: true },
+  { href: "/merge-pdf", label: "Merge into one PDF", many: true },
+  { href: "/compress-pdf", label: "Make it smaller" },
+  { href: "/redact-pdf", label: "Black out private details" },
+  { href: "/pdf-safety-check", label: "Check for hidden text" },
+  { href: "/pdf-to-markdown", label: "Get the text for ChatGPT or Claude" },
+  { href: "/bank-statement-to-excel", label: "Bank statement to Excel" },
+  { href: "/split-pdf", label: "Split into parts" },
+  { href: "/pdf-to-images", label: "Turn pages into images" },
 ];
+const IMAGE_ACTIONS = [
+  { href: "/images-to-pdf", label: "Make a PDF from these photos", many: true },
+  { href: "/resize-image", label: "Resize to a set KB" },
+  { href: "/id-photo-crop", label: "Crop for Aadhaar, PAN or Voter ID" },
+];
+
+const GROUPS: { title: string; slugs: string[] }[] = [
+  { title: "Working with AI and private files", slugs: ["pdf-safety-check", "redact-pdf", "pdf-to-markdown", "bank-statement-to-excel"] },
+  { title: "Pages", slugs: ["organize-pdf", "merge-pdf", "split-pdf", "rotate-pdf", "delete-pdf-pages", "reorder-pdf-pages"] },
+  { title: "Size and format", slugs: ["compress-pdf", "resize-image", "id-photo-crop", "images-to-pdf", "pdf-to-images", "app"] },
+  { title: "2027 calendars", slugs: ["2027-calendar", "2027-photo-calendar"] },
+];
+const grouped = new Set(GROUPS.flatMap((g) => g.slugs));
+// A tool added without a group still shows up.
+const rest = TOOLS.filter((t) => !grouped.has(t.slug));
+if (rest.length) GROUPS.push({ title: "More", slugs: rest.map((t) => t.slug) });
+
+const GUIDES = [
+  { href: "/exam/upsc-photo-signature-size", label: "Exam photo and signature sizes" },
+  { href: "/photo/us-visa-photo-size", label: "US visa photo" },
+  { href: "/photo/india-e-visa-photo-size", label: "India e-Visa photo" },
+  { href: "/photo/uk-passport-photo-size", label: "UK passport photo" },
+  { href: "/photo/canada-passport-photo-size", label: "Canada passport photo" },
+  { href: "/tax/income-tax-attachment-size", label: "Income tax portal limits (India)" },
+  { href: "/tax/tax-return-pdf-attachments", label: "IRS e-file PDFs (US)" },
+];
+
+const FAQS = [
+  { q: "Is PDFly really free?", a: "Yes. The web tools are free, with no account and no watermark." },
+  { q: "Are my files uploaded?", a: "The web tools open your file inside your browser. If a file is too big for your device, a few tools offer to do the job on our server, and they ask you first." },
+  { q: "How can I check that?", a: "Open your browser's developer tools, watch the Network tab and use a tool. You can also read the code on GitHub." },
+  { q: "Can I use PDFly on my phone?", a: "Yes. It works in the browser on Android and iPhone, with nothing to install." },
+];
+
+const HomeDrop = () => {
+  const [files, setFiles] = useState<File[]>([]);
+  const [over, setOver] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+
+  const take = (list: FileList | null) => {
+    const picked = Array.from(list ?? []);
+    const pdfs = picked.filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+    // One kind at a time: PDFs win over photos in a mixed drop.
+    const next = pdfs.length ? pdfs : picked.filter((f) => f.type.startsWith("image/") || /\.(heic|heif|tiff?)$/i.test(f.name));
+    if (next.length) setFiles(next);
+  };
+  const isPdf = files[0] && (files[0].type === "application/pdf" || /\.pdf$/i.test(files[0].name));
+  const actions = (isPdf ? PDF_ACTIONS : IMAGE_ACTIONS).filter((a) => files.length === 1 || a.many);
+
+  return (
+    <div
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}
+      className={`rounded-3xl border-2 border-dashed p-5 md:p-8 bg-card transition-colors ${over ? "border-primary bg-primary/5" : "border-primary/40"}`}
+    >
+      <input ref={input} type="file" multiple accept="application/pdf,image/*,.heic,.heif" className="hidden" onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
+      {files.length === 0 ? (
+        <button type="button" onClick={() => input.current?.click()} className="w-full py-6 text-center">
+          <UploadCloud className="w-12 h-12 mx-auto mb-3 text-primary" />
+          <span className="block text-lg font-semibold">Drop a PDF or photo here</span>
+          <span className="block text-sm text-muted-foreground mt-1">or tap to choose. It stays on your device.</span>
+        </button>
+      ) : (
+        <div>
+          <div className="flex items-center gap-2 mb-4">
+            <p className="flex-1 min-w-0 truncate text-sm font-semibold">
+              {files.length === 1 ? files[0].name : `${files.length} files`}
+            </p>
+            <Button variant="ghost" size="sm" className="h-11 w-11 p-0" onClick={() => setFiles([])} aria-label="Choose a different file">
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground mb-2">What do you want to do?</p>
+          <div className="grid sm:grid-cols-2 gap-2">
+            {actions.map((a) => (
+              <Button key={a.href} variant="outline" className="h-12 justify-start whitespace-normal text-left" onClick={() => { stashFiles(files); navigate(a.href); }}>
+                {a.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const Landing = () => {
   const { toast } = useToast();
@@ -58,232 +153,94 @@ const Landing = () => {
     }
   };
 
+  const recent = recentTools()
+    .map((href) => TOOLS.find((t) => t.href === href))
+    .filter((t) => t !== undefined);
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
         title="PDFly — Free PDF Tools. Files Never Leave Your Browser."
-        description="Merge, split, compress, resize and convert PDFs and photos free — 100% in your browser, nothing uploaded. Built for exam and government portal uploads. Free API for developers too."
-        keywords="free PDF tools, compress PDF, merge PDF, split PDF, resize photo to KB, PDF to image, client-side PDF, private PDF tools, PDFly"
+        description="Merge, compress, redact and convert PDFs free, in your browser. Turn bank statements into Excel, check files for hidden text, and size photos for forms."
         canonical={SITE_URL}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <Header />
 
-      {/* HERO ───────────────────────────────────────────── */}
-      {/*
-        Rewritten to lead with the tool, not the API. The V1 target is
-        someone arriving from Google mid-task (a rejected exam upload, a file
-        too big for a portal) — not a developer evaluating an API. See
-        _internal/PRD.md §1 and _internal/STRATEGY.md. The REST API still gets
-        a single line here (site does have one, worth knowing) and its own
-        full section further down the page — never the hero's main claim.
-      */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10" style={{ background: "var(--gradient-hero)" }} />
-        <div className="absolute inset-0 -z-10 animate-slow-pulse-bg" style={{
-          background: "radial-gradient(ellipse at 30% 40%, hsl(175 80% 80% / 0.35), transparent 60%)",
-        }} />
-        <div className="absolute inset-0 -z-10 dot-pattern opacity-50" />
-
-        <div className="container mx-auto px-5 max-w-7xl pt-14 md:pt-24 pb-16 md:pb-28">
-          <div className="grid lg:grid-cols-5 gap-10 lg:gap-10 items-center">
-            {/* Left text — 60% (3/5) */}
-            <div className="lg:col-span-3 space-y-6 lg:space-y-7 text-center lg:text-left">
-              <div className="animate-fade-up" style={{ animationDelay: "0ms" }}>
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium text-primary border border-primary/40 bg-primary/5 pill-glow">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  100% Free — Every Tool Unlocked
-                </span>
-              </div>
-
-              <h1 className="animate-fade-up font-display font-bold tracking-tight text-[32px] sm:text-[42px] md:text-[56px] leading-[1.05]" style={{ animationDelay: "100ms" }}>
-                Every PDF tool you need,{" "}
-                <span className="font-serif-display italic text-primary font-normal">without uploading your file.</span>
-              </h1>
-
-              <p className="animate-fade-up text-[16px] md:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0 leading-relaxed" style={{ animationDelay: "200ms" }}>
-                Compress a PDF to an exact size, resize a photo for an exam or portal upload, merge, split, convert — all inside your browser. Nothing ever leaves your device.
-              </p>
-
-              <div className="animate-fade-up flex flex-col sm:flex-row gap-3 justify-center lg:justify-start" style={{ animationDelay: "300ms" }}>
-                <Button asChild size="lg" className="h-12 px-7 rounded-full text-base bg-primary hover:bg-primary/90 text-primary-foreground btn-press animate-pulse-glow">
-                  <Link to="/create">Use a Tool — Free <ArrowRight className="w-4 h-4 ml-1.5" /></Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="h-12 px-6 rounded-full text-base border-foreground/20 hover:bg-foreground hover:text-background btn-press">
-                  <Link to="/exam/upsc-photo-signature-size">Exam Photo/Signature Size</Link>
-                </Button>
-              </div>
-
-              <div className="animate-fade-up flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs text-muted-foreground" style={{ animationDelay: "400ms" }}>
-                <span className="inline-flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Zero upload</span>
-                <span className="inline-flex items-center gap-1.5"><Shield className="w-3.5 h-3.5" /> Open source</span>
-                <span className="inline-flex items-center gap-1.5"><Check className="w-3.5 h-3.5" /> No account needed</span>
-                <Link to="/docs" className="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
-                  <Code className="w-3.5 h-3.5" /> Free REST API for developers
+      <main className="flex-1">
+        <section className="container mx-auto px-5 max-w-3xl pt-10 md:pt-16 pb-10 text-center">
+          <h1 className="font-display font-bold tracking-tight text-[32px] sm:text-[42px] md:text-[52px] leading-[1.08]">
+            Drop a file.{" "}
+            <span className="font-serif-display italic text-primary font-normal">It stays with you.</span>
+          </h1>
+          <p className="text-muted-foreground mt-3 mb-7 md:text-lg">
+            Free PDF tools that run on your own device. No upload, no account, no watermark.
+          </p>
+          <HomeDrop />
+          {recent.length > 0 && (
+            <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
+              <span className="self-center text-muted-foreground">Used recently:</span>
+              {recent.map((t) => (
+                <Link key={t.href} to={t.href} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 hover:border-primary/40">
+                  {t.label}
                 </Link>
-              </div>
+              ))}
             </div>
+          )}
+        </section>
 
-            {/* Right — tool showcase, 40% (2/5) */}
-            <div className="lg:col-span-2">
-              <ToolShowcase />
+        <section className="container mx-auto px-5 max-w-6xl pb-10" aria-label="All tools">
+          {GROUPS.map((g) => (
+            <div key={g.title} className="mt-8">
+              <h2 className="font-display text-xl font-bold mb-3">{g.title}</h2>
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {g.slugs.map((slug) => TOOLS.find((t) => t.slug === slug)).filter((t) => t !== undefined).map((t) => (
+                  <li key={t.href}>
+                    <Link to={t.href} className="flex h-full gap-3 rounded-2xl border border-border bg-card p-4 hover:border-primary/40 hover:bg-primary/5 transition-colors">
+                      <t.icon className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
+                      <span>
+                        <span className="block font-semibold text-sm">{t.label}</span>
+                        <span className="block text-xs text-muted-foreground mt-1">{t.desc}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
+          ))}
+
+          <div className="mt-8">
+            <h2 className="font-display text-xl font-bold mb-3">Sizes and limits for forms</h2>
+            <ul className="flex flex-wrap gap-2">
+              {GUIDES.map((x) => (
+                <li key={x.href}>
+                  <Link to={x.href} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-primary/40">{x.label}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* TICKER ─────────────────────────────────────────── */}
-      <section className="border-y border-border bg-background py-4 overflow-hidden">
-        <div className="relative flex overflow-hidden">
-          <div className="flex shrink-0 animate-marquee whitespace-nowrap">
-            {[...TICKER, ...TICKER].map((item, i) => (
-              <span key={i} className="flex items-center mx-6 text-sm font-medium text-foreground/80">
-                {item}
-                <span className="ml-12 w-1.5 h-1.5 rounded-full bg-primary" />
-              </span>
+        <section className="container mx-auto px-5 max-w-3xl py-10">
+          <h2 className="font-display text-2xl font-bold mb-4">Questions people ask</h2>
+          <div className="space-y-2">
+            {FAQS.map((f) => (
+              <details key={f.q} className="rounded-xl border border-border bg-card p-4">
+                <summary className="font-medium cursor-pointer">{f.q}</summary>
+                <p className="text-sm text-muted-foreground mt-2">{f.a}</p>
+              </details>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* BENTO FEATURES ────────────────────────────────── */}
-      <section className="py-24">
-        <div className="container mx-auto px-5 max-w-7xl">
-          <div className="mb-14 max-w-2xl">
-            <h2 className="font-display text-3xl md:text-5xl font-bold tracking-tight mb-3">
-              Everything you need.{" "}
-              <span className="font-serif-display italic font-normal text-muted-foreground">Nothing you don't.</span>
-            </h2>
-            <p className="text-muted-foreground text-lg">Built for developers and humans both.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 auto-rows-[minmax(220px,_auto)]">
-            {/* 1 — Privacy First (wide x2) */}
-            <Card className="md:col-span-2 p-7 premium-card rounded-2xl border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.06)] flex flex-col justify-between overflow-hidden relative">
-              <div>
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-primary mb-3 uppercase tracking-wider">
-                  <Shield className="w-3.5 h-3.5" /> 01 · Privacy First
-                </div>
-                <h3 className="font-display text-2xl md:text-3xl font-bold mb-2.5">Files never leave your device.</h3>
-                <p className="text-muted-foreground text-sm max-w-md leading-relaxed">
-                  All conversion happens inside your browser. No upload, no server-side copy, no logs. Even offline — it still works.
-                </p>
-              </div>
-              <div className="mt-6 inline-flex items-center gap-3 self-start">
-                <div className="relative w-16 h-12 rounded-lg border-2 border-foreground/20 flex items-center justify-center">
-                  <Globe className="w-6 h-6 text-foreground/40" />
-                  <Lock className="w-4 h-4 absolute -bottom-2 -right-2 p-0.5 bg-primary text-primary-foreground rounded-full" />
-                </div>
-                <span className="text-xs font-mono text-muted-foreground">browser-only</span>
-              </div>
-            </Card>
-
-            {/* 2 — Scripts */}
-            <Card className="p-7 premium-card rounded-2xl border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.06)] overflow-hidden relative">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-primary mb-3 uppercase tracking-wider">
-                <Languages className="w-3.5 h-3.5" /> 02 · Scripts
-              </div>
-              <h3 className="font-display text-2xl font-bold mb-2">Nothing Is Uploaded</h3>
-              <p className="text-muted-foreground text-sm mb-3">Every web tool runs in your tab. Works offline once loaded.</p>
-              <div className="h-24 overflow-hidden relative">
-                <div className="flex flex-col gap-1 animate-marquee" style={{ animation: "float 6s linear infinite" }}>
-                  {["Merge", "Split", "Compress", "PDF → Images", "Images → PDF", "Text → PDF", "No signup", "No watermark"].map(l => (
-                    <span key={l} className="text-sm text-foreground/70">{l}</span>
-                  ))}
-                </div>
-                <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-card to-transparent" />
-              </div>
-            </Card>
-
-            {/* 3 — REST API (dark) */}
-            <Card className="md:row-span-2 p-7 premium-card rounded-2xl border-0 bg-[#0D0D0D] text-white shadow-xl overflow-hidden relative">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-primary mb-3 uppercase tracking-wider">
-                <Code className="w-3.5 h-3.5" /> 03 · REST API
-              </div>
-              <h3 className="font-display text-2xl font-bold mb-3">One curl away.</h3>
-              <p className="text-white/60 text-sm mb-5">Drop-in REST endpoint. JSON in, PDF out. The API renders Latin scripts today.</p>
-              <pre className="font-mono text-[11px] leading-relaxed text-white/90 bg-white/5 rounded-lg p-4 border border-white/10 overflow-x-auto">
-{`curl -X POST \\
-  https://pdfly.3idhmind.in/api/generate-pdf \\
-  -H "Authorization: Bearer $KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "documents": [{
-      "title": "Hello",
-      "content": "# Hello"
-    }],
-    "template": "minimal"
-  }' \\
-  | jq -r '.documents[0].pdf_base64' \\
-  | base64 -d > out.pdf`}
-              </pre>
-              <Link to="/docs" className="inline-flex items-center gap-1.5 mt-5 text-sm font-medium text-primary hover:gap-2.5 transition-all">
-                Read the docs <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </Card>
-
-            {/* 4 — Templates */}
-            <Card className="md:col-span-2 p-7 premium-card rounded-2xl border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.06)] overflow-hidden relative">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-primary mb-3 uppercase tracking-wider">
-                <Palette className="w-3.5 h-3.5" /> 04 · Templates
-              </div>
-              <h3 className="font-display text-2xl font-bold mb-1">15 Templates</h3>
-              <p className="text-muted-foreground text-sm mb-5">Professional, minimal, academic, creative — pick your style.</p>
-              <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
-                {["Professional", "Minimal", "Academic", "Creative", "Dark", "Modern", "Editorial"].map((t, i) => (
-                  <div key={t} className="shrink-0 w-24 h-32 rounded-lg border border-border bg-background overflow-hidden flex flex-col" style={{ background: i % 2 === 0 ? "#fff" : "#fafaf8" }}>
-                    <div className="h-2 bg-primary/60" />
-                    <div className="p-2 flex-1 space-y-1">
-                      <div className="h-1 bg-foreground/80 rounded w-3/4" />
-                      <div className="h-0.5 bg-foreground/30 rounded w-full" />
-                      <div className="h-0.5 bg-foreground/30 rounded w-5/6" />
-                      <div className="h-0.5 bg-foreground/30 rounded w-4/6" />
-                      <div className="h-0.5 bg-foreground/30 rounded w-full mt-1.5" />
-                      <div className="h-0.5 bg-foreground/30 rounded w-3/6" />
-                    </div>
-                    <div className="px-2 pb-1.5 text-[8px] font-mono text-muted-foreground truncate">{t}</div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            {/* 5 — Free comparison (wide x3) */}
-            <Card className="md:col-span-3 p-7 premium-card rounded-2xl border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.06)] overflow-hidden relative">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-primary mb-3 uppercase tracking-wider">
-                <Check className="w-3.5 h-3.5" /> 05 · Completely Free
-              </div>
-              <h3 className="font-display text-2xl md:text-3xl font-bold mb-5">No "premium" tier. No watermarks. No catch.</h3>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm min-w-[520px]">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left font-medium text-muted-foreground py-2.5 w-1/3"></th>
-                      <th className="text-left font-medium text-muted-foreground py-2.5">iLovePDF</th>
-                      <th className="text-left font-medium text-muted-foreground py-2.5">PDF Candy</th>
-                      <th className="text-left font-display font-bold text-primary py-2.5">PDFly</th>
-                    </tr>
-                  </thead>
-                  <tbody className="font-mono text-[13px]">
-                    {[
-                      ["Free PDFs / day", "25", "1 / hour", "Unlimited"],
-                      ["API access", "Paid", "Paid", "Free"],
-                      ["Watermark", "Free tier", "Free tier", "Never"],
-                      ["File upload required", "Yes", "Yes", "No — browser only"],
-                    ].map(row => (
-                      <tr key={row[0]} className="border-b border-border/60 last:border-0">
-                        <td className="py-3 text-foreground font-sans">{row[0]}</td>
-                        <td className="py-3 text-muted-foreground">{row[1]}</td>
-                        <td className="py-3 text-muted-foreground">{row[2]}</td>
-                        <td className="py-3 text-primary font-medium">{row[3]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </div>
-        </div>
-      </section>
+          <p className="mt-6 text-sm text-muted-foreground">
+            Building something? PDFly also has a free <Link to="/docs" className="text-primary underline">REST API</Link>, and the code is on{" "}
+            <a href="https://github.com/devvaham/PDFly" className="text-primary underline" target="_blank" rel="noopener noreferrer">GitHub</a>.
+          </p>
+        </section>
 
       {/* FEEDBACK ───────────────────────────────────────── */}
       <section className="py-24 border-t border-border bg-muted/30" id="feedback">
@@ -317,28 +274,7 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* CTA ───────────────────────────────────────────── */}
-      <section className="py-28 relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 dot-pattern opacity-40" />
-        <div className="container mx-auto px-5 max-w-3xl text-center">
-          <h2 className="font-display text-4xl md:text-6xl font-bold mb-4 tracking-tight leading-tight">
-            Ready when{" "}
-            <span className="font-serif-display italic font-normal text-primary">you are.</span>
-          </h2>
-          <p className="text-muted-foreground text-lg mb-9 max-w-md mx-auto">
-            No credit card. No subscription. No tricks. Just a fast, private PDF tool.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button asChild size="lg" className="h-12 px-7 rounded-full text-base bg-primary hover:bg-primary/90 btn-press animate-pulse-glow">
-              <Link to="/create">Explore All Tools <ArrowRight className="w-4 h-4 ml-1.5" /></Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 px-6 rounded-full text-base border-foreground/20 hover:bg-foreground hover:text-background btn-press font-mono">
-              <Link to="/docs">{"</>"} Read the API Docs</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
+      </main>
       <Footer />
     </div>
   );

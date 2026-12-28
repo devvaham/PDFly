@@ -15,6 +15,10 @@ import {
   Stamp,
   CreditCard,
   Heart,
+  EyeOff,
+  ScanSearch,
+  Sparkles,
+  Table,
   type LucideIcon,
 } from "lucide-react";
 import { TOOLS_DATA, type ToolData } from "./toolsData";
@@ -33,6 +37,10 @@ export interface ToolEntry extends ToolData {
 }
 
 const ICONS: Record<string, LucideIcon> = {
+  "redact-pdf": EyeOff,
+  "pdf-safety-check": ScanSearch,
+  "pdf-to-markdown": Sparkles,
+  "bank-statement-to-excel": Table,
   "merge-pdf": Combine,
   "split-pdf": Scissors,
   "compress-pdf": Minimize2,

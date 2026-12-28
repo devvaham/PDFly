@@ -10,12 +10,18 @@ export interface UploadSpec {
   item: string;
   /** The rule as the source states it, for display. */
   rule: string;
+  /** Set where the office forbids editing: the file is only checked, never changed. */
+  check?: { minKB: number; maxKB: number; minWidth: number; minHeight: number; maxWidth?: number; maxHeight?: number };
   /** Set for images, which get an on-page resizer. */
   image?: { maxKB: number; minKB?: number; width?: number; height?: number; pad?: boolean };
 }
 
 export interface ExamPage {
   slug: string;
+  /** URL folder. Recruitment pages are under /exam. */
+  dir?: "photo" | "tax";
+  /** A tool this page sends the visitor to. */
+  links?: { href: string; label: string }[];
   name: string;
   title: string;
   description: string;
@@ -29,6 +35,8 @@ export interface ExamPage {
   specs: UploadSpec[];
   notes: string[];
 }
+
+export const pagePath = (p: ExamPage): string => `/${p.dir ?? "exam"}/${p.slug}`;
 
 export const EXAM_PAGES: ExamPage[] = [
   {
@@ -121,5 +129,111 @@ export const EXAM_PAGES: ExamPage[] = [
       "The photograph is a postcard size upper body colour photo showing your face, both ears and both shoulders.",
       "The signature box is listed as taller than it is wide. That is how the instructions give it.",
     ],
+  },
+  {
+    slug: "us-visa-photo-size",
+    dir: "photo",
+    name: "US visa photo size (DS-160)",
+    title: "US Visa Photo Size: 600x600 to 1200x1200, max 240 KB | PDFly",
+    description:
+      "US visa digital photo: square JPEG, 600 to 1200 pixels, at most 240 KB. Resize yours free in your browser, nothing uploaded.",
+    lang: "en",
+    intro:
+      "The US State Department asks for a square JPEG photo, between 600 x 600 and 1200 x 1200 pixels, no bigger than 240 KB.",
+    checked: "2026-12-29",
+    sources: [{ label: "travel.state.gov: digital image requirements", url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/digital-image-requirements.html" }],
+    specs: [{ item: "Visa photo", rule: "Square, 600 to 1200 pixels, JPEG, up to 240 KB", image: { maxKB: 240, width: 600, height: 600 } }],
+    notes: [
+      "Resizing fixes the file, not the picture. Background, head size and how recent the photo is must also meet the rules on the State Department's photo page.",
+      "Do not use filters or AI edits on a visa photo.",
+    ],
+  },
+  {
+    slug: "india-e-visa-photo-size",
+    dir: "photo",
+    name: "India e-Visa photo size",
+    title: "India e-Visa Photo Size: Square JPEG, 10 KB to 300 KB | PDFly",
+    description:
+      "Indian visa online photo: square JPEG between 10 KB and 300 KB. Resize yours free in your browser, nothing uploaded.",
+    lang: "en",
+    intro: "The Indian visa website asks for a square JPEG photo between 10 KB and 300 KB. It gives no pixel size.",
+    checked: "2026-12-29",
+    sources: [{ label: "indianvisaonline.gov.in: photo instructions", url: "https://indianvisaonline.gov.in/visa/instruction.html" }],
+    specs: [{ item: "e-Visa photo", rule: "Square, JPEG, 10 KB to 300 KB", image: { minKB: 10, maxKB: 300, width: 600, height: 600 } }],
+    notes: ["We make it 600 x 600 pixels. The photo is cropped from the centre, so check that your whole head is in the preview."],
+  },
+  {
+    slug: "uk-passport-photo-size",
+    dir: "photo",
+    name: "UK passport digital photo: check your file",
+    title: "UK Passport Digital Photo Size Checker (600x750, 50 KB+) | PDFly",
+    description:
+      "UK digital passport photo: at least 600 x 750 pixels, 50 KB to 10 MB, not edited. Check your file free, without changing it or uploading it.",
+    lang: "en",
+    intro:
+      "GOV.UK asks for at least 600 x 750 pixels and a file between 50 KB and 10 MB. It also says not to crop or edit the photo, so this page only checks your file.",
+    checked: "2026-12-29",
+    sources: [{ label: "GOV.UK: digital passport photos", url: "https://www.gov.uk/photos-for-passports" }],
+    specs: [{ item: "Your photo", rule: "At least 600 x 750 pixels, 50 KB to 10 MB", check: { minKB: 50, maxKB: 10240, minWidth: 600, minHeight: 750 } }],
+    notes: ["If the check fails, take a new photo instead of resizing the old one."],
+  },
+  {
+    slug: "canada-passport-photo-size",
+    dir: "photo",
+    name: "Canada online passport photo: check your file",
+    title: "Canada Passport Photo Size Online: Check Your File | PDFly",
+    description:
+      "Canada online passport renewal photo: JPEG, 1200x1800 to 3000x4500 pixels, 200 KB to 5 MB, unaltered. Check your file free, without uploading it.",
+    lang: "en",
+    intro:
+      "For online renewals, Canada asks for a JPEG from 1200 x 1800 to 3000 x 4500 pixels, 200 KB to 5 MB, taken by a commercial photographer and not altered in any way. This page only checks the file you were given.",
+    checked: "2026-12-29",
+    sources: [{ label: "Canada.ca: passport photos", url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/photos.html" }],
+    specs: [{ item: "Your photo", rule: "1200 x 1800 to 3000 x 4500 pixels, 200 KB to 5 MB", check: { minKB: 200, maxKB: 5120, minWidth: 1200, minHeight: 1800, maxWidth: 3000, maxHeight: 4500 } }],
+    notes: ["Cropping or resizing counts as altering the photo. Ask the photographer for a new file if this one does not fit."],
+  },
+  {
+    slug: "income-tax-attachment-size",
+    dir: "tax",
+    name: "Income tax portal: attachment size limit",
+    title: "Income Tax Portal Attachment Size: 5 MB per File | PDFly",
+    description:
+      "Replying to an income tax notice in India: up to 5 MB per attachment, 10 attachments, 50 MB in all. Compress and merge your PDFs free.",
+    lang: "en",
+    intro:
+      "When you reply to a notice on the e-filing portal (e-Proceedings), one attachment can be up to 5 MB. You can add 10, and they can total 50 MB.",
+    checked: "2026-12-29",
+    sources: [{ label: "incometax.gov.in: e-Proceedings FAQ", url: "https://www.incometax.gov.in/iec/foportal/help/respond-to-e-proceedings-faq" }],
+    links: [
+      { href: "/compress-pdf-to-5mb", label: "Compress a PDF under 5 MB" },
+      { href: "/merge-pdf", label: "Merge several proofs into one PDF" },
+      { href: "/redact-pdf", label: "Black out details you do not need to share" },
+    ],
+    specs: [
+      { item: "Each attachment", rule: "Up to 5 MB" },
+      { item: "All attachments together", rule: "Up to 10 files and 50 MB" },
+    ],
+    notes: ["These limits are for replies to notices. Filing a return usually needs no attachments. Check the due date on the portal."],
+  },
+  {
+    slug: "tax-return-pdf-attachments",
+    dir: "tax",
+    name: "US tax season: PDF attachments for e-file",
+    title: "IRS e-file PDF Attachments: No Password Allowed | PDFly",
+    description:
+      "IRS e-file does not accept password-protected or encrypted PDF attachments. Merge and tidy your tax PDFs free, on your own device.",
+    lang: "en",
+    intro:
+      "The IRS e-file rules say a PDF attached to a return must not be password protected or encrypted, and should have a clear file name.",
+    checked: "2026-12-29",
+    sources: [{ label: "IRS Publication 4163, section 3.11 (PDF)", url: "https://www.irs.gov/pub/irs-pdf/p4163.pdf" }],
+    links: [
+      { href: "/merge-pdf", label: "Merge W-2s, 1099s and receipts" },
+      { href: "/compress-pdf", label: "Make a large PDF smaller" },
+      { href: "/redact-pdf", label: "Black out account numbers before sharing with a helper" },
+      { href: "/bank-statement-to-excel", label: "Turn a bank statement into Excel" },
+    ],
+    specs: [{ item: "Attached PDF", rule: "No password, no encryption, meaningful file name" }],
+    notes: ["Your tax software or preparer may have its own size limit. Follow that."],
   },
 ];

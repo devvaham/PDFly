@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
 import NotFound from "@/pages/NotFound";
-import { EXAM_PAGES, type UploadSpec } from "@/lib/examPages";
+import { EXAM_PAGES, pagePath, type UploadSpec } from "@/lib/examPages";
 import { padJpeg } from "@/lib/imageTools/padJpeg";
 
 /** One upload box of the form: pick a file, get it back inside the limits. */
@@ -63,6 +63,46 @@ export const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullab
   );
 };
 
+/** For offices that reject edited photos: says whether the file fits, and changes nothing. */
+const CheckSpec = ({ item, rule, check }: UploadSpec & { check: NonNullable<UploadSpec["check"]> }) => {
+  const [results, setResults] = useState<{ ok: boolean; text: string }[]>([]);
+  const [error, setError] = useState("");
+
+  const run = async (file: File) => {
+    setError("");
+    setResults([]);
+    try {
+      const img = await createImageBitmap(file);
+      const kb = file.size / 1024;
+      const big = (check.maxWidth && img.width > check.maxWidth) || (check.maxHeight && img.height > check.maxHeight);
+      setResults([
+        { ok: file.type === "image/jpeg", text: `File type: ${file.type || "unknown"} (JPEG is the safe choice)` },
+        { ok: img.width >= check.minWidth && img.height >= check.minHeight && !big, text: `Size: ${img.width} x ${img.height} pixels` },
+        { ok: kb >= check.minKB && kb <= check.maxKB, text: `File: ${kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb.toFixed(0)} KB`}` },
+      ]);
+    } catch {
+      setError("Your browser could not open this image.");
+    }
+  };
+
+  return (
+    <div className="p-5 rounded-2xl border border-border bg-card">
+      <p className="font-semibold">{item}</p>
+      <p className="text-sm text-muted-foreground mt-1">{rule}</p>
+      <label className="block mt-3 text-sm">
+        <span className="sr-only">Choose your photo</span>
+        <input type="file" accept="image/*" className="w-full text-sm file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:text-primary-foreground" onChange={(e) => e.target.files?.[0] && void run(e.target.files[0])} />
+      </label>
+      {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+      <ul className="mt-3 space-y-1 text-sm" role="status">
+        {results.map((r) => (
+          <li key={r.text} className={r.ok ? "" : "text-destructive font-medium"}>{r.ok ? "Pass" : "Fail"}: {r.text}</li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 const ExamGuidePage = () => {
   const { slug } = useParams();
   const page = EXAM_PAGES.find((p) => p.slug === slug);
@@ -72,7 +112,7 @@ const ExamGuidePage = () => {
   return (
     <PdfToolLayout
       key={page.slug}
-      slug={`exam/${page.slug}`}
+      slug={pagePath(page).slice(1)}
       title={page.name}
       metaTitle={page.title}
       metaDescription={page.description}
@@ -86,7 +126,9 @@ const ExamGuidePage = () => {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {page.specs.map((s) =>
-          s.image ? (
+          s.check ? (
+            <CheckSpec key={s.item} {...s} check={s.check} />
+          ) : s.image ? (
             <FitToSpec key={s.item} {...s} image={s.image} />
           ) : (
             <div key={s.item} className="p-5 rounded-2xl border border-border bg-card">
@@ -96,10 +138,22 @@ const ExamGuidePage = () => {
           ),
         )}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        Images are cropped from the centre to the required shape, so check the preview. A file below the minimum size
-        is padded with blank data; the picture does not change.
-      </p>
+      {page.specs.some((s) => s.image) && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Images are cropped from the centre to the required shape, so check the preview. A file below the minimum size
+          is padded with blank data; the picture does not change.
+        </p>
+      )}
+
+      {page.links && (
+        <ul className="mt-6 flex flex-wrap gap-2">
+          {page.links.map((l) => (
+            <li key={l.href}>
+              <Link to={l.href} className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40">{l.label}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <ul className="mt-8 list-disc pl-5 space-y-2 text-sm text-muted-foreground">
         {page.notes.map((n) => <li key={n}>{n}</li>)}
@@ -115,7 +169,7 @@ const ExamGuidePage = () => {
           ))}
         </ul>
         <p className="mt-2 text-muted-foreground">
-          PDFly is not connected to any recruiting body. If the official notice says something different, follow the notice.
+          PDFly is not connected to any government or recruiting body. If the official notice says something different, follow the notice.
         </p>
       </div>
     </PdfToolLayout>

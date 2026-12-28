@@ -51,7 +51,7 @@ const { ROUTES, SITE_ORIGIN } = await import(
 
 const { TOOL_FAQS } = await import(pathToFileURL(join(root, "src/lib/toolCopy.ts")).href);
 const cal = await import(pathToFileURL(join(root, "src/lib/calendarData.ts")).href);
-const { EXAM_PAGES } = await import(pathToFileURL(join(root, "src/lib/examPages.ts")).href);
+const { EXAM_PAGES, pagePath } = await import(pathToFileURL(join(root, "src/lib/examPages.ts")).href);
 const { parsePost, publishedPosts, renderMarkdown } = await import(
   pathToFileURL(join(root, "src/lib/blogParse.ts")).href
 );
@@ -174,7 +174,7 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
   const link = (href, label) => `<a href="${SITE_ORIGIN}${href}">${esc(label)}</a>`;
 
   let body;
-  const exam = EXAM_PAGES.find((e) => `/exam/${e.slug}` === path);
+  const exam = EXAM_PAGES.find((e) => pagePath(e) === path);
   if (post) {
     body = renderMarkdown(post.content);
   } else if (exam) {
@@ -248,7 +248,7 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
   // JavaScript can get from any page to every tool and guide.
   const nav = [
     ...TOOLS_DATA.map((x) => link(x.href, x.label)),
-    ...ROUTES.filter((r) => r.path.startsWith("/exam/")).map((r) => link(r.path, r.title.replace(/ \| PDFly$/, ""))),
+    ...ROUTES.filter((r) => /^\/(exam|photo|tax)\//.test(r.path)).map((r) => link(r.path, r.title.replace(/ \| PDFly$/, ""))),
     link("/blog", "Blog"),
   ];
   if (path === "/blog") nav.push(...blogPosts.map((p) => link(`/blog/${p.slug}`, p.title)));
@@ -300,7 +300,7 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
  * Null for pages whose text lives only in a React component.
  */
 function markdownFor({ path, title, description }, post) {
-  const exam = EXAM_PAGES.find((e) => `/exam/${e.slug}` === path);
+  const exam = EXAM_PAGES.find((e) => pagePath(e) === path);
   const tool = toolByHref(path);
   const url = path === "/" ? SITE_ORIGIN : `${SITE_ORIGIN}${path}`;
   let lines;

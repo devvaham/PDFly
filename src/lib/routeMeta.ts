@@ -18,7 +18,7 @@
  * by luck rather than by construction.
  */
 
-import { EXAM_PAGES } from "./examPages.ts";
+import { EXAM_PAGES, pagePath } from "./examPages.ts";
 import { COUNTRY_PAGES } from "./calendarData.ts";
 
 export interface RouteMeta {
@@ -53,6 +53,46 @@ export const ROUTES: RouteMeta[] = [
   },
 
   // ---------------------------------------------------------------- tools
+  {
+    path: "/redact-pdf",
+    title: "Redact PDF Free: Remove Text for Good, No Upload | PDFly",
+    description:
+      "Black out Aadhaar, PAN, phone numbers, emails and card numbers in a PDF. The hidden text is removed for good, and the file never leaves your device.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
+  {
+    path: "/pdf-safety-check",
+    title: "PDF Hidden Text and AI Prompt Checker, No Upload | PDFly",
+    description:
+      "Find invisible text, hidden AI instructions, scripts, attachments and stored details in a PDF. Free check that runs on your device.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
+  {
+    path: "/pdf-to-markdown",
+    title: "PDF to Markdown for ChatGPT and Claude, No Upload | PDFly",
+    description:
+      "Get clean Markdown text from a PDF to paste into ChatGPT, Claude or Gemini. Hide personal details first. Free, and the PDF never leaves your device.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
+  {
+    path: "/bank-statement-to-excel",
+    title: "Bank Statement PDF to Excel Free, No Upload | PDFly",
+    description:
+      "Turn a bank statement PDF into Excel or CSV on your own device. Opens password-protected statements and checks each row against the balance.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
+  {
+    path: "/compress-pdf-to-5mb",
+    title: "Compress PDF to 5MB Free, In Your Browser | PDFly",
+    description:
+      "Get a PDF under 5 MB, the limit for attachments on the Indian income tax portal's e-Proceedings. Runs in your browser, nothing uploaded.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
   {
     path: "/merge-pdf",
     title: "Merge PDF Free — Combine PDF Files in Your Browser | PDFly",
@@ -195,7 +235,7 @@ export const ROUTES: RouteMeta[] = [
     changefreq: "monthly",
   },
   ...EXAM_PAGES.map((e): RouteMeta => ({
-    path: `/exam/${e.slug}`,
+    path: pagePath(e),
     title: e.title,
     description: e.description,
     lang: e.lang,

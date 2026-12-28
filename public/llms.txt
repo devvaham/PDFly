@@ -27,6 +27,13 @@ Tool, exam and blog pages have a Markdown copy at the same URL with `.md` added,
 - [Julian calendar 2027](/julian-calendar-2027): day-of-year number for every date.
 - 2027 starts on a Friday and is not a leap year. It has the same calendar as 2021, 2010 and 1999.
 
+## PDF tools for working with AI (all run in the browser)
+
+- [PDF Hidden Text Check](/pdf-safety-check): Finds text a person cannot see (white, switched off, or under a box), instructions aimed at AI, scripts, links, attachments and metadata.
+- [Redact PDF](/redact-pdf): Removes emails, phone numbers, Aadhaar, PAN and card numbers. Pages become images, so no text survives under the boxes.
+- [PDF to Markdown](/pdf-to-markdown): Clean text from a PDF for ChatGPT or Claude, with an option to mask personal details. Text PDFs only, no OCR.
+- [Bank Statement to Excel](/bank-statement-to-excel): Statement PDF to XLSX or CSV, including password-protected files. Each row is checked against the running balance. Text PDFs only; not tested against every bank.
+
 ## Other browser tools
 
 - [PDF Generator App](/app): Generate PDFs from text using 15 templates.

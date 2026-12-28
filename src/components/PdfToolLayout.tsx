@@ -1,32 +1,14 @@
 import { ReactNode } from "react";
-import { guidesForSlug } from "@/lib/toolsData";
+import { guidesForSlug, TOOLS_DATA } from "@/lib/toolsData";
+import { rememberTool } from "@/lib/recent";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/config";
-import { ShieldCheck, Lock, Wifi, Sparkles, Share2 } from "lucide-react";
+import { ShieldCheck, Lock, Sparkles, Share2 } from "lucide-react";
 
-const OTHER_TOOLS = [
-  { href: "/merge-pdf", label: "Merge PDF" },
-  { href: "/split-pdf", label: "Split PDF" },
-  { href: "/compress-pdf", label: "Compress PDF" },
-  { href: "/pdf-to-images", label: "PDF to Images" },
-  { href: "/images-to-pdf", label: "Images to PDF" },
-  { href: "/app", label: "Text to PDF" },
-  { href: "/resize-image", label: "Resize Image to KB" },
-  { href: "/id-photo-crop", label: "ID Photo Crop" },
-  { href: "/rotate-pdf", label: "Rotate PDF" },
-  { href: "/delete-pdf-pages", label: "Delete PDF Pages" },
-  { href: "/reorder-pdf-pages", label: "Reorder PDF Pages" },
-  { href: "/2027-calendar", label: "2027 Calendar" },
-  { href: "/2027-photo-calendar", label: "2027 Photo Calendar" },
-  { href: "/organize-pdf", label: "Organize PDF" },
-  { href: "/add-page-numbers-to-pdf", label: "Add Page Numbers" },
-  { href: "/watermark-pdf", label: "Watermark PDF" },
-  { href: "/id-card-front-back-print", label: "ID Card Front & Back" },
-  { href: "/love-coupon-maker", label: "Love Coupon Maker" },
-];
 
 interface Props {
   slug: string;
@@ -48,6 +30,7 @@ interface Props {
 
 export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline, faqs, howToSteps, children }: Props) => {
   const guides = guidesForSlug(slug);
+  useEffect(() => rememberTool(`/${slug}`), [slug]);
   const canonical = `${SITE_URL}/${slug}`;
   const softwareLd = {
     "@context": "https://schema.org",
@@ -105,7 +88,7 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
           <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
           <span className="text-foreground/90">100% local. Your files never leave your browser.</span>
           <span className="hidden sm:inline-flex items-center gap-1 text-xs text-muted-foreground ml-auto">
-            <Lock className="w-3 h-3" /> Zero upload <Wifi className="w-3 h-3 ml-2" /> Works offline
+            <Lock className="w-3 h-3" /> Zero upload
           </span>
         </div>
 
@@ -163,7 +146,7 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
         <section className="mt-16">
           <h2 className="text-xl font-display font-bold mb-4">More free PDF tools</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {OTHER_TOOLS.filter((t) => t.href !== `/${slug}`).map((t) => (
+            {TOOLS_DATA.filter((t) => t.href !== `/${slug}`).map((t) => (
               <Link
                 key={t.href}
                 to={t.href}

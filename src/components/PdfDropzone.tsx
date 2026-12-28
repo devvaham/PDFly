@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { UploadCloud, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
+import { takeFiles } from "@/lib/handoff";
 
 interface Props {
   multiple?: boolean;
@@ -14,6 +15,14 @@ interface Props {
 export const PdfDropzone = ({ multiple = true, files, onFiles, accept = "application/pdf", hint }: Props) => {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // A file dropped on the home page arrives here.
+  useEffect(() => {
+    if (accept !== "application/pdf") return;
+    const waiting = takeFiles("pdf");
+    if (waiting.length) onFiles(multiple ? waiting : waiting.slice(0, 1));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const add = useCallback(
     (list: FileList | null) => {

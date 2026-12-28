@@ -19,6 +19,34 @@ export interface ToolData {
 
 export const TOOLS_DATA: ToolData[] = [
   {
+    href: "/redact-pdf",
+    slug: "redact-pdf",
+    label: "Redact PDF",
+    desc: "Black out Aadhaar, PAN, phone numbers and emails so they are really gone.",
+    accepts: "One PDF",
+  },
+  {
+    href: "/pdf-safety-check",
+    slug: "pdf-safety-check",
+    label: "PDF Hidden Text Check",
+    desc: "Find invisible text, hidden orders to AI, scripts and attachments.",
+    accepts: "One PDF",
+  },
+  {
+    href: "/pdf-to-markdown",
+    slug: "pdf-to-markdown",
+    label: "PDF to Markdown for AI",
+    desc: "Clean text to paste into ChatGPT or Claude, with personal details hidden.",
+    accepts: "One PDF",
+  },
+  {
+    href: "/bank-statement-to-excel",
+    slug: "bank-statement-to-excel",
+    label: "Bank Statement to Excel",
+    desc: "Turn a statement PDF into Excel or CSV, each row checked against the balance.",
+    accepts: "One statement PDF",
+  },
+  {
     href: "/merge-pdf",
     slug: "merge-pdf",
     label: "Merge PDF",
