@@ -102,6 +102,14 @@ export const ROUTES: RouteMeta[] = [
     changefreq: "monthly",
   },
   {
+    path: "/protect-pdf",
+    title: "Password Protect PDF Free: AES-256, No Upload | PDFly",
+    description:
+      "Put a password on a PDF and share it. AES-256 encryption runs in your browser, so the file and the password are never uploaded. Free, no account.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
+  {
     path: "/unlock-pdf",
     title: "Unlock PDF Free: Remove a Password You Know | PDFly",
     description:

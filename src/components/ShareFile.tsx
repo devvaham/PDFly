@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { Share2, X } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Lock, Share2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addMade, type Made } from "@/lib/madeFiles";
+import { stashFiles } from "@/lib/handoff";
 
 const NONE: Made = { at: 0, files: [] };
 
@@ -15,6 +16,7 @@ export const ShareFile = () => {
   const [made, setMade] = useState(NONE);
   const [help, setHelp] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => setMade(NONE), [pathname]);
 
@@ -75,6 +77,18 @@ export const ShareFile = () => {
       <Button className="mt-2 min-h-11 w-full" onClick={share}>
         <Share2 className="mr-2 h-4 w-4" /> Share {many ? "files" : "file"} on WhatsApp
       </Button>
+      {!many && /\.pdf$/i.test(made.files[0].name) && !["/protect-pdf", "/unlock-pdf"].includes(pathname) && (
+        <Button
+          variant="outline"
+          className="mt-2 min-h-11 w-full"
+          onClick={() => {
+            stashFiles(made.files);
+            navigate("/protect-pdf");
+          }}
+        >
+          <Lock className="mr-2 h-4 w-4" /> Add a password first
+        </Button>
+      )}
       <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
         {help
           ? `This browser can't send the file for you. Open WhatsApp and attach ${many ? "them" : "it"} from your Downloads folder.`

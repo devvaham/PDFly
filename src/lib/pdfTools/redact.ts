@@ -16,8 +16,8 @@ export interface Box {
   h: number;
 }
 
-export async function flattenPdf(file: File, boxes: Box[][] = [], onProgress?: (done: number, total: number) => void, password?: string) {
-  const src = await openPdf(file, password);
+export async function flattenPdf(file: File, boxes: Box[][] = [], onProgress?: (done: number, total: number) => void) {
+  const src = await openPdf(file);
   const out = await PDFDocument.create();
   for (let n = 1; n <= src.numPages; n++) {
     const page = await src.getPage(n);

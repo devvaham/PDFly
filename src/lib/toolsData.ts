@@ -54,6 +54,13 @@ export const TOOLS_DATA: ToolData[] = [
     accepts: "One PDF",
   },
   {
+    href: "/protect-pdf",
+    slug: "protect-pdf",
+    label: "Protect PDF",
+    desc: "Put a password on a PDF with AES-256, in your browser, then share it.",
+    accepts: "One PDF",
+  },
+  {
     href: "/unlock-pdf",
     slug: "unlock-pdf",
     label: "Unlock PDF",
