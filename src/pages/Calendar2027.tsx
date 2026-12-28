@@ -6,6 +6,7 @@ import { PdfDropzone } from "@/components/PdfDropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { toJpeg } from "@/lib/toJpeg";
 import { routeByPath } from "@/lib/routeMeta";
 import {
   CALENDAR_PAGES, COUNTRY_LABEL, HOLIDAY_SOURCE, HOLIDAYS, MONTHS, type CalendarMode, type Country,
@@ -34,28 +35,6 @@ const guessCountry = (): Country => {
   if (navigator.language.endsWith("-CA") && zone.startsWith("America/")) return "CA";
   return navigator.language === "en-US" ? "US" : "none";
 };
-
-/** Centre-crop a photo to the PDF's photo box and re-encode it as JPEG. */
-async function toJpeg(file: File, aspect: number): Promise<Uint8Array> {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    throw new Error(`This browser cannot open ${file.name}. Use a JPG, PNG or WebP photo.`);
-  }
-  const sw = Math.min(bitmap.width, bitmap.height * aspect);
-  const sh = sw / aspect;
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(Math.min(sw, 1600));
-  canvas.height = Math.round(canvas.width / aspect);
-  canvas.getContext("2d")!.drawImage(
-    bitmap, (bitmap.width - sw) / 2, (bitmap.height - sh) / 2, sw, sh, 0, 0, canvas.width, canvas.height,
-  );
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
-  if (!blob) throw new Error(`Could not prepare ${file.name}. Try a smaller photo.`);
-  return new Uint8Array(await blob.arrayBuffer());
-}
 
 const FAQS: Record<CalendarMode, { q: string; a: string }[]> = {
   print: [

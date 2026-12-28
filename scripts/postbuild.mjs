@@ -49,6 +49,7 @@ const { ROUTES, SITE_ORIGIN } = await import(
   pathToFileURL(join(root, "src/lib/routeMeta.ts")).href
 );
 
+const { TOOL_FAQS } = await import(pathToFileURL(join(root, "src/lib/toolCopy.ts")).href);
 const cal = await import(pathToFileURL(join(root, "src/lib/calendarData.ts")).href);
 const { EXAM_PAGES } = await import(pathToFileURL(join(root, "src/lib/examPages.ts")).href);
 const { parsePost, publishedPosts, renderMarkdown } = await import(
@@ -206,6 +207,7 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
 
     if (tool) {
       parts.push(`<p>${esc(tool.desc)} Accepts ${esc(tool.accepts)}.</p>`);
+      for (const f of TOOL_FAQS[tool.slug] ?? []) parts.push(`<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`);
     }
 
     // Preset routes (/compress-pdf-to-200kb and friends) are not entries in the
@@ -320,6 +322,7 @@ function markdownFor({ path, title, description }, post) {
   } else if (tool || /^\/(compress|resize)-/.test(path)) {
     lines = [
       ...(tool ? [`${tool.desc} Accepts ${tool.accepts}.`] : []),
+      ...(TOOL_FAQS[tool?.slug] ?? []).map((f) => `## ${f.q}\n${f.a}`),
       "Runs entirely in your browser: the file is never uploaded, there is no size limit and no account is required.",
     ];
   } else {

@@ -51,6 +51,10 @@ const ExamGuidePage = lazy(() => import("./pages/exam/ExamGuidePage"));
 import { COUNTRY_PAGES } from "./lib/calendarData";
 
 const Calendar2027 = lazy(() => import("./pages/Calendar2027"));
+const OrganizePdf = lazy(() => import("./pages/OrganizePdf"));
+const StampPdf = lazy(() => import("./pages/StampPdf"));
+const LoveCoupons = lazy(() => import("./pages/LoveCoupons"));
+const IdCardPrint = lazy(() => import("./pages/IdCardPrint"));
 
 const queryClient = new QueryClient();
 
@@ -117,6 +121,11 @@ const App = () => (
                 {COUNTRY_PAGES.map((c) => (
                   <Route key={c.slug} path={`/${c.slug}`} element={<Calendar2027 key={c.code} mode="print" local={c} />} />
                 ))}
+                <Route path="/organize-pdf" element={<OrganizePdf />} />
+                <Route path="/add-page-numbers-to-pdf" element={<StampPdf key="numbers" mode="numbers" />} />
+                <Route path="/watermark-pdf" element={<StampPdf key="watermark" mode="watermark" />} />
+                <Route path="/love-coupon-maker" element={<LoveCoupons />} />
+                <Route path="/id-card-front-back-print" element={<IdCardPrint />} />
                 <Route path="/pdf-to-images" element={<PdfToImages />} />
                 <Route path="/api-playground" element={<ApiPlayground />} />
                 <Route path="/admin/security" element={<AdminSecurity />} />

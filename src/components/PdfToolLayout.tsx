@@ -21,6 +21,11 @@ const OTHER_TOOLS = [
   { href: "/reorder-pdf-pages", label: "Reorder PDF Pages" },
   { href: "/2027-calendar", label: "2027 Calendar" },
   { href: "/2027-photo-calendar", label: "2027 Photo Calendar" },
+  { href: "/organize-pdf", label: "Organize PDF" },
+  { href: "/add-page-numbers-to-pdf", label: "Add Page Numbers" },
+  { href: "/watermark-pdf", label: "Watermark PDF" },
+  { href: "/id-card-front-back-print", label: "ID Card Front & Back" },
+  { href: "/love-coupon-maker", label: "Love Coupon Maker" },
 ];
 
 interface Props {
