@@ -62,7 +62,7 @@ export const ProfileMenu = ({ user }: Props) => {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0">
             <Avatar className="h-9 w-9 border border-border">
-              <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-primary-foreground text-xs font-semibold">
+              <AvatarFallback className="bg-gradient-to-br from-primary to-primary text-primary-foreground text-xs font-semibold">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -121,7 +121,7 @@ export const ProfileMenu = ({ user }: Props) => {
           <AlertDialogHeader>
             <AlertDialogTitle>Sign out of PDFly?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your API keys and usage stay exactly as they are — sign back in any time to reach them.
+              Your API keys and usage stay exactly as they are, sign back in any time to reach them.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -65,13 +65,13 @@ const MergePdf = () => {
     <PdfToolLayout
       slug="merge-pdf"
       title="Merge PDF"
-      metaTitle="Merge PDF Free — Combine Multiple PDFs in Browser | PDFly"
-      metaDescription="Merge PDF files free online. Combine unlimited PDFs into one — 100% browser-based, no upload, no signup, no watermark."
-      tagline="Combine multiple PDFs into a single file. Drop them in, drag the order, download — all inside your browser."
+      metaTitle="Merge PDF Free: Combine Multiple PDFs in Browser | PDFly"
+      metaDescription="Merge PDF files free online. Combine unlimited PDFs into one, 100% browser-based, no upload, no signup, no watermark."
+      tagline="Combine multiple PDFs into a single file. Drop them in, drag the order, download, all inside your browser."
       faqs={[
         { q: "How do I set the page order?", a: "Files merge top-to-bottom in the list below. Use the arrows next to each file to move it up or down before merging." },
         { q: "Is merging PDFs free?", a: "Yes. Unlimited merges, no signup, no watermark. Ever." },
-        { q: "Are my files uploaded?", a: "No. Merging happens entirely in your browser. Only if your device can't handle the job and you tick the consent box will it run on our cloud — in memory, deleted instantly." },
+        { q: "Are my files uploaded?", a: "No. Merging happens entirely in your browser. Only if your device can't handle the job and you tick the consent box will it run on our cloud, in memory, deleted instantly." },
         { q: "Is there a file-size limit?", a: "Only your device's memory. We check your device automatically and tell you before you hit a wall." },
       ]}
     >
@@ -81,7 +81,7 @@ const MergePdf = () => {
         <div className="mt-5 space-y-2">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Merge order — top to bottom
+              Merge order, top to bottom
             </p>
             <Button variant="ghost" size="sm" onClick={() => setFiles([])}>
               <X className="w-3.5 h-3.5 mr-1" /> Clear all

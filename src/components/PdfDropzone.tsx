@@ -42,21 +42,22 @@ export const PdfDropzone = ({ multiple = true, files, onFiles, accept = "applica
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); add(e.dataTransfer.files); }}
         onClick={() => inputRef.current?.click()}
-        className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-colors ${
-          dragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-muted/30"
-        }`}
+        className={`drop-surface cursor-pointer px-5 py-8 text-center md:py-12 ${dragging ? "border-primary bg-accent" : ""}`}
       >
-        <UploadCloud className="w-10 h-10 mx-auto mb-3 text-primary" />
-        <p className="font-medium text-foreground">
-          {accept.startsWith("image/") ? "Drop photos here or click to browse" : multiple ? "Drop PDFs here or click to browse" : "Drop a PDF here or click to browse"}
-        </p>
-        <p className="text-sm text-muted-foreground mt-1">{hint || "100% local — nothing uploaded."}</p>
+        <UploadCloud className="mx-auto mb-3 h-10 w-10 text-primary" aria-hidden="true" />
+        {/* A real button, so the keyboard can open the file picker too. */}
+        <Button type="button" className="h-12 px-8 text-base">
+          {accept.startsWith("image/") ? "Choose photos" : multiple ? "Choose PDF files" : "Choose a PDF"}
+        </Button>
+        <p className="mt-3 text-sm font-medium">or drop {accept.startsWith("image/") || multiple ? "them" : "it"} here</p>
+        <p className="mt-1 text-sm text-muted-foreground">{hint || "Your file stays on your device."}</p>
         <input
           ref={inputRef}
           type="file"
           accept={accept}
           multiple={multiple}
           className="hidden"
+          onClick={(e) => e.stopPropagation()}
           onChange={(e) => add(e.target.files)}
         />
       </div>

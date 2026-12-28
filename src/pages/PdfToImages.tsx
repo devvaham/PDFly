@@ -56,11 +56,11 @@ const PdfToImages = () => {
     <PdfToolLayout
       slug="pdf-to-images"
       title="PDF to Images"
-      metaTitle="PDF to Images Free — Convert PDF to PNG/JPG | PDFly"
-      metaDescription="Convert PDF to PNG or JPG images free. Every page becomes an image — 100% browser-based, no upload, no signup, no watermark."
-      tagline="Turn every page of a PDF into a high-resolution PNG or JPG. Download as a zip — all local, all private."
+      metaTitle="PDF to Images Free: Convert PDF to PNG/JPG | PDFly"
+      metaDescription="Convert PDF to PNG or JPG images free. Every page becomes an image, 100% browser-based, no upload, no signup, no watermark."
+      tagline="Turn every page of a PDF into a high-resolution PNG or JPG. Download as a zip, all local, all private."
       faqs={[
-        { q: "What quality do I get?", a: "You choose the DPI — 150 is print-quality, 300 is archive-quality." },
+        { q: "What quality do I get?", a: "You choose the DPI, 150 is print-quality, 300 is archive-quality." },
         { q: "PNG or JPG?", a: "PNG preserves crisp text and transparency. JPG makes smaller files for photo-heavy PDFs." },
         { q: "Are my files uploaded?", a: "No. Rendering happens entirely in your browser using pdf.js." },
       ]}
@@ -110,7 +110,7 @@ const PdfToImages = () => {
           {plan && plan.level !== "safe" && (
             <p className="text-xs text-muted-foreground">
               Rendering cost rises with the square of the resolution, so dropping 300 → 150 DPI
-              cuts this job to a quarter of its size — usually enough to bring it back within
+              cuts this job to a quarter of its size, usually enough to bring it back within
               what this device can handle.
             </p>
           )}

@@ -56,7 +56,7 @@ export const ControlPanel = ({
           onClick={onGenerate}
           disabled={disabled}
           size="lg"
-          className="md:w-auto w-full bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity"
+          className="md:w-auto w-full bg-gradient-to-r from-primary to-primary hover:opacity-90 transition-opacity"
         >
           <FileDown className="w-5 h-5 mr-2" />
           Convert to PDF

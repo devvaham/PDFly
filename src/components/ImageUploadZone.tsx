@@ -58,21 +58,12 @@ export const ImageUploadZone = ({ onFilesSelected, disabled, imageCount }: Image
 
   return (
     <div className="space-y-3">
-      <motion.div
-        className={`
-          relative border-2 border-dashed rounded-2xl p-8 md:p-12 text-center cursor-pointer
-          transition-all duration-300 group
-          ${isDragging
-            ? "border-primary bg-primary/5 scale-[1.01]"
-            : "border-border hover:border-primary/50 hover:bg-secondary/30"
-          }
-          ${disabled ? "opacity-50 cursor-not-allowed" : ""}
-        `}
+      <div
+        className={`drop-surface cursor-pointer px-5 py-8 text-center md:py-12 ${isDragging ? "border-primary bg-accent" : ""} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
         onClick={() => !disabled && inputRef.current?.click()}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        whileHover={!disabled ? { scale: 1.005 } : {}}
       >
         <input
           ref={inputRef}
@@ -80,40 +71,21 @@ export const ImageUploadZone = ({ onFilesSelected, disabled, imageCount }: Image
           multiple
           accept={ACCEPT_STRING}
           className="hidden"
+          onClick={(e) => e.stopPropagation()}
           onChange={(e) => handleFiles(e.target.files)}
           disabled={disabled}
         />
-
-        <div className="flex flex-col items-center gap-4">
-          <div className={`
-            p-4 rounded-2xl transition-colors duration-300
-            ${isDragging ? "bg-primary/10" : "bg-secondary group-hover:bg-primary/10"}
-          `}>
-            {imageCount > 0 ? (
-              <ImagePlus className="w-10 h-10 text-primary" />
-            ) : (
-              <Upload className="w-10 h-10 text-muted-foreground group-hover:text-primary transition-colors" />
-            )}
-          </div>
-
-          <div>
-            <p className="text-lg font-semibold text-foreground">
-              {imageCount > 0 ? "Add More Images" : "Drop images here or click to upload"}
-            </p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Supports 25+ formats: JPG, PNG, WebP, HEIC, TIFF, SVG, GIF, BMP, AVIF, PSD, RAW & more
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Upload 100+ images at once • Max 500MB total
-            </p>
-          </div>
-
-          <Button variant="outline" size="sm" disabled={disabled} className="mt-2">
-            <ImagePlus className="w-4 h-4 mr-2" />
-            Browse Files
-          </Button>
-        </div>
-      </motion.div>
+        {imageCount > 0 ? (
+          <ImagePlus className="mx-auto mb-3 h-10 w-10 text-primary" aria-hidden="true" />
+        ) : (
+          <Upload className="mx-auto mb-3 h-10 w-10 text-primary" aria-hidden="true" />
+        )}
+        <Button type="button" disabled={disabled} className="h-12 px-8 text-base">
+          {imageCount > 0 ? "Add more photos" : "Choose photos"}
+        </Button>
+        <p className="mt-3 text-sm font-medium">or drop them here</p>
+        <p className="mt-1 text-sm text-muted-foreground">JPG, PNG, WebP, HEIC, TIFF and more, up to 500 MB together.</p>
+      </div>
 
       <AnimatePresence>
         {dragError && (

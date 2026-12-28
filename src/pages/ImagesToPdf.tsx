@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { PageHero } from "@/components/PageHero";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -141,10 +142,10 @@ const ImagesToPdf = () => {
   const features = [
     { icon: ImagePlus, title: "25+ Formats", desc: "JPG, PNG, WebP, HEIC, TIFF, SVG, GIF, BMP, AVIF, PSD, RAW & more" },
     { icon: Layers, title: "100+ Images", desc: "Combine hundreds of images into a single PDF" },
-    { icon: Zap, title: "Client-Side", desc: "Fast processing right in your browser — no upload to server" },
+    { icon: Zap, title: "Client-Side", desc: "Fast processing right in your browser: no upload to server" },
     { icon: Shield, title: "Private & Secure", desc: "Your images never leave your device" },
     { icon: Monitor, title: "Responsive", desc: "Works on desktop, tablet, and mobile" },
-    { icon: Settings2, title: "Full Control", desc: "Page size, orientation, fit mode, quality — customize everything" },
+    { icon: Settings2, title: "Full Control", desc: "Page size, orientation, fit mode, quality: customize everything" },
   ];
 
   return (
@@ -153,32 +154,7 @@ const ImagesToPdf = () => {
       <Header />
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden py-12 md:py-20">
-          <div className="absolute inset-0 dot-pattern opacity-50" />
-          <div className="container mx-auto px-4 max-w-6xl relative">
-            <motion.div
-              className="text-center max-w-3xl mx-auto"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <Badge variant="secondary" className="mb-4 text-sm px-4 py-1 bg-primary/10 text-primary border-0">
-                <Shield className="w-3.5 h-3.5 mr-1.5" /> 100% Local · Browser-Only
-              </Badge>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold font-display tracking-tight mb-4">
-                <span className="gradient-text">Image to PDF</span>
-              </h1>
-              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-                Convert 100+ images into a single PDF. Supports 25+ formats including HEIC, WebP, TIFF, SVG, RAW & more.
-              </p>
-              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-xs sm:text-sm text-primary font-medium">
-                <Shield className="w-4 h-4" />
-                Your images never leave your browser. Zero upload. Zero leak.
-              </div>
-            </motion.div>
-          </div>
-        </section>
+        <PageHero slug="images-to-pdf" title="Image to PDF" tagline="Turn 100 or more photos into one PDF. JPG, PNG, HEIC, WebP, TIFF, SVG, RAW and more." wide />
 
         {/* Main converter area */}
         <section className="container mx-auto px-4 max-w-6xl pb-16">
@@ -326,7 +302,7 @@ const ImagesToPdf = () => {
 
                   {/* Free badge */}
                   <div className="flex justify-center">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gradient-to-r from-primary/15 to-accent/15 text-primary border border-primary/20">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gradient-to-r from-primary/15 to-primary/15 text-primary border border-primary/20">
                       <Sparkles className="w-3 h-3" /> Completely Free
                     </span>
                   </div>

@@ -90,41 +90,41 @@ const ResizeImage = ({ presetKB, defaultTab = "photo" }: Props = {}) => {
   const metaTitle = isPhotoPreset
     ? "Compress Image to 20KB: Free Photo Resizer | PDFly"
     : isSigPreset
-      ? "Resize Signature to 10KB Free — Online Tool | PDFly"
-      : "Resize Image to Exact KB — Photo & Signature | PDFly";
+      ? "Resize Signature to 10KB Free: Online Tool | PDFly"
+      : "Resize Image to Exact KB: Photo & Signature | PDFly";
   const metaDescription = isPhotoPreset
     ? "Make a JPG, PNG or HEIC photo 20KB or smaller for exam and job forms. Free, no signup. Your photo stays on your device."
     : isSigPreset
       ? "Resize a signature scan or photo to exactly 10KB or under, the size most application forms ask for. Runs in your browser, nothing uploaded."
-      : "Resize a photo or signature to an exact KB target — 10KB to 200KB presets or any custom size. Runs in your browser, nothing uploaded.";
+      : "Resize a photo or signature to an exact KB target, 10KB to 200KB presets or any custom size. Runs in your browser, nothing uploaded.";
   const tagline = isPhotoPreset
     ? "Many forms cap photo uploads at 20KB. Drop your image and we compress it to fit at the best quality that still meets the limit."
     : isSigPreset
       ? "For forms that cap signatures at 10KB. SSC and UPSC need a bigger file (10–20KB and 20–100KB), so use their pages below."
-      : "Pick a target size — 10KB to 200KB, or your own number — and we compress your photo or signature to fit, right in your browser.";
+      : "Pick a target size, 10KB to 200KB, or your own number, and we compress your photo or signature to fit, right in your browser.";
 
   const faqs = isPhotoPreset
     ? [
         { q: "Why do forms ask for a photo under 20KB?", a: "Many application and exam upload forms cap photo size to keep their systems light. 20KB is one of the most common limits." },
-        { q: "How do I compress a photo to exactly 20KB?", a: "Drop your image — the target is already set to 20KB. Hit resize and the tool searches JPEG quality (and shrinks dimensions if needed) to fit under the limit." },
+        { q: "How do I compress a photo to exactly 20KB?", a: "Drop your image, the target is already set to 20KB. Hit resize and the tool searches JPEG quality (and shrinks dimensions if needed) to fit under the limit." },
         { q: "Will the output ever be over 20KB?", a: "Only if 20KB isn't reachable without dropping below a quality floor that would make the photo unreadable. When that happens the tool says so plainly and gives you the smallest readable result instead." },
-        { q: "Does this change my photo's dimensions?", a: "Only if quality alone can't hit 20KB — then it shrinks the image (keeping aspect ratio) and tries again. It never upscales." },
+        { q: "Does this change my photo's dimensions?", a: "Only if quality alone can't hit 20KB, then it shrinks the image (keeping aspect ratio) and tries again. It never upscales." },
         { q: "What formats can I upload?", a: "JPG, PNG, HEIC (iPhone photos) and WebP. The output is always JPEG, since that's what photo-upload forms expect." },
       ]
     : isSigPreset
       ? [
-          { q: "Why do portals want a 10KB signature?", a: "10KB is a common cap for scanned-signature uploads on application and exam forms — small enough to keep their systems light." },
-          { q: "How do I get my signature under 10KB?", a: "Drop your signature image — the target is already set to 10KB. Hit resize and the tool searches quality and, if needed, shrinks the image to fit." },
-          { q: "My signature is a photo of paper, not a scan — does that matter?", a: "No, it works the same way. Larger or noisier photos may need more shrinking to reach 10KB, which the tool handles automatically." },
-          { q: "Should I use the Photo tab or Signature tab?", a: "Same engine either way — the Signature tab just pre-selects presets tuned to signature-upload limits (10KB, 20KB, 50KB) instead of photo limits." },
+          { q: "Why do portals want a 10KB signature?", a: "10KB is a common cap for scanned-signature uploads on application and exam forms, small enough to keep their systems light." },
+          { q: "How do I get my signature under 10KB?", a: "Drop your signature image, the target is already set to 10KB. Hit resize and the tool searches quality and, if needed, shrinks the image to fit." },
+          { q: "My signature is a photo of paper, not a scan, does that matter?", a: "No, it works the same way. Larger or noisier photos may need more shrinking to reach 10KB, which the tool handles automatically." },
+          { q: "Should I use the Photo tab or Signature tab?", a: "Same engine either way, the Signature tab just pre-selects presets tuned to signature-upload limits (10KB, 20KB, 50KB) instead of photo limits." },
           { q: "Will heavy compression blur my signature?", a: "The tool stops lowering quality at a floor meant to keep strokes legible, even if that means the file lands a bit over 10KB. It tells you plainly when that happens instead of pretending the target was hit." },
         ]
       : [
-          { q: "What's the difference between the Photo and Signature tabs?", a: "Same resizing engine — the tabs just switch the preset KB buttons to the sizes each use case actually asks for: 20-200KB for photos, 10-50KB for signatures. Pick whichever matches your form." },
+          { q: "What's the difference between the Photo and Signature tabs?", a: "Same resizing engine, the tabs just switch the preset KB buttons to the sizes each use case actually asks for: 20-200KB for photos, 10-50KB for signatures. Pick whichever matches your form." },
           { q: "Does this crop my image or force a specific size?", a: "No. It only lowers quality, and if needed shrinks the image, to reach your KB target. Aspect ratio is preserved and the image is never upscaled." },
           { q: "What if my target can't be reached?", a: "The tool has a quality floor it won't go below, since an unreadable file is worse than an oversized one. If your target can't be hit above that floor, it says so and gives you the smallest readable result instead of silently missing the target." },
           { q: "What formats can I upload?", a: "JPG, PNG, HEIC (iPhone photos) and WebP. Output is always JPEG." },
-          { q: "Is my photo uploaded anywhere?", a: "No. Resizing runs on your device via canvas — the file never leaves your browser." },
+          { q: "Is my photo uploaded anywhere?", a: "No. Resizing runs on your device via canvas, the file never leaves your browser." },
         ];
 
   return (
@@ -151,7 +151,7 @@ const ResizeImage = ({ presetKB, defaultTab = "photo" }: Props = {}) => {
         <>
           {file.size > LARGE_FILE_WARN_BYTES && (
             <p className="mt-3 text-sm text-amber-600 dark:text-amber-400 inline-flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0" /> That's a large file ({formatBytes(file.size)}) — resizing may take a moment.
+              <AlertTriangle className="w-4 h-4 shrink-0" /> That's a large file ({formatBytes(file.size)}), resizing may take a moment.
             </p>
           )}
 
@@ -223,7 +223,7 @@ const ResizeImage = ({ presetKB, defaultTab = "photo" }: Props = {}) => {
               <p className="inline-flex items-start gap-2 text-foreground">
                 <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
                 Couldn't hit {targetKB}KB without going below a readable quality floor. This is the
-                smallest result we'd actually recommend — {formatBytes(result.blob.size)}.
+                smallest result we'd actually recommend, {formatBytes(result.blob.size)}.
               </p>
             ) : (
               <p className="inline-flex items-start gap-2 text-foreground">

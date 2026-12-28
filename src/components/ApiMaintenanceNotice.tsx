@@ -27,10 +27,10 @@ export const ApiMaintenanceNotice = ({ className = "" }: { className?: string })
         <p className="text-muted-foreground mt-1 leading-relaxed">
           As of <span className="font-medium text-foreground">{POSTED}</span>, API requests are not
           being served. We expect it live within two business days, during business hours. You can
-          still create and manage keys — they'll work the moment it's up.
+          still create and manage keys, they'll work the moment it's up.
         </p>
         <p className="text-muted-foreground mt-2 leading-relaxed">
-          Every PDF tool on the site is unaffected — those run entirely in your browser and never
+          Every PDF tool on the site is unaffected. Those run entirely in your browser and never
           touched the API. Sorry for the inconvenience.
         </p>
       </div>

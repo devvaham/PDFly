@@ -32,7 +32,7 @@ export const CapabilityNotice = ({
             : "If it fails here, finish it on our secure cloud"}
         </span>
         <br />
-        Processed in memory and sent straight back to you. Never stored, never logged — deleted
+        Processed in memory and sent straight back to you. Never stored, never logged, deleted
         instantly (well under 15 minutes).
       </span>
     </label>
@@ -44,7 +44,7 @@ export const CapabilityNotice = ({
         <ShieldCheck className="w-4 h-4 text-primary mt-0.5 shrink-0" />
         <div className="text-xs">
           <p className="font-medium text-foreground">
-            Runs 100% locally on your device — nothing is uploaded.
+            Runs 100% locally on your device, nothing is uploaded.
           </p>
           <p className="text-muted-foreground mt-0.5">
             {formatBytes(plan.totalBytes)} selected · uses about {plan.usagePct}% of what this
@@ -62,7 +62,7 @@ export const CapabilityNotice = ({
           <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
           <div className="text-xs">
             <p className="font-medium text-foreground">
-              Heavy for this device — about {plan.failureRisk}% chance it fails or freezes.
+              Heavy for this device, about {plan.failureRisk}% chance it fails or freezes.
             </p>
             <p className="text-muted-foreground mt-0.5">
               {formatBytes(plan.totalBytes)} selected · your device comfortably handles up to{" "}

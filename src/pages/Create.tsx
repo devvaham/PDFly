@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
-import { TOOLS } from "@/lib/toolsList";
-import { ArrowRight, ShieldCheck, Zap, BadgeCheck } from "lucide-react";
+import { CATEGORIES, toolsIn } from "@/lib/categories";
+import { ToolCard } from "@/components/ToolCard";
+import { ArrowRight } from "lucide-react";
 
 const Create = () => {
   return (
@@ -11,50 +12,22 @@ const Create = () => {
       <SEOHead />
       <Header />
 
-      <main className="container mx-auto px-5 py-12 md:py-16 max-w-6xl flex-1">
-        <div className="max-w-2xl">
-          <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-            Choose a PDF tool
-          </h1>
-          <p className="mt-3 text-lg text-muted-foreground">
-            Six tools, zero uploads. Everything below runs locally in your browser — free, no
-            watermark, no account needed.
-          </p>
-        </div>
+      <main className="container mx-auto px-4 sm:px-5 py-10 md:py-16 max-w-6xl flex-1">
+        <h1 className="text-3xl font-extrabold tracking-tight md:text-5xl">All PDF tools</h1>
+        <p className="mt-3 max-w-2xl text-muted-foreground md:text-lg">
+          Every tool here runs in your browser. It is free, adds no watermark and needs no account.
+        </p>
 
-        <div className="mt-6 flex flex-wrap gap-2.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-primary/25 bg-primary/5 text-foreground">
-            <ShieldCheck className="w-3.5 h-3.5 text-primary" /> Files never leave your device
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-muted-foreground">
-            <Zap className="w-3.5 h-3.5 text-primary" /> Instant, offline-capable
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-muted-foreground">
-            <BadgeCheck className="w-3.5 h-3.5 text-primary" /> Free forever
-          </span>
-        </div>
-
-        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {TOOLS.map((tool) => (
-            <Link
-              key={tool.href}
-              to={tool.href}
-              className="group relative p-6 rounded-2xl border border-border bg-card hover:border-primary/50 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] transition-all"
-            >
-              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                <tool.icon className="w-5 h-5 text-primary" />
-              </div>
-              <h2 className="font-display text-lg font-semibold text-foreground">{tool.label}</h2>
-              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{tool.desc}</p>
-              <div className="mt-4 flex items-center justify-between">
-                <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                  {tool.accepts}
-                </span>
-                <ArrowRight className="w-4 h-4 text-primary opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-              </div>
-            </Link>
-          ))}
-        </div>
+        {CATEGORIES.map((c) => (
+          <section key={c.id} className="mt-10">
+            <h2 className="mb-3 text-lg font-extrabold">{c.title}</h2>
+            <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+              {toolsIn(c).map((t) => (
+                <li key={t.href}><ToolCard tool={t} /></li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
         <div className="mt-12 rounded-2xl border border-border bg-muted/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

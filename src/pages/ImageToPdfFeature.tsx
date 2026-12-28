@@ -43,23 +43,23 @@ const ImageToPdfFeature = () => {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="py-20 md:py-28 relative overflow-hidden">
+        <section className="py-10 md:py-16 relative overflow-hidden">
           <div className="absolute inset-0 dot-pattern opacity-40" />
           <div className="container mx-auto px-4 max-w-7xl relative">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <motion.div initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: 0.1 } } }}>
-                <motion.div variants={fadeUp} custom={0} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-accent text-sm font-medium mb-6">
+                <motion.div variants={fadeUp} custom={0} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-primary text-sm font-medium mb-6">
                   <ImagePlus className="w-4 h-4" /> Image to PDF
                 </motion.div>
                 <motion.h1 variants={fadeUp} custom={1} className="text-4xl md:text-6xl font-extrabold font-display text-foreground mb-6 tracking-tight">
                   Convert Images to <span className="gradient-text">PDF</span>
                 </motion.h1>
                 <motion.p variants={fadeUp} custom={2} className="text-lg text-muted-foreground mb-8 leading-relaxed max-w-xl">
-                  Upload 100+ images in 25+ formats — JPG, PNG, HEIC, WebP, RAW, TIFF, and more. Combine them into a single PDF document. Client-side processing for speed and privacy.
+                  Upload 100+ images in 25+ formats, JPG, PNG, HEIC, WebP, RAW, TIFF, and more. Combine them into a single PDF document. Client-side processing for speed and privacy.
                 </motion.p>
                 <motion.div variants={fadeUp} custom={3} className="flex flex-wrap gap-4">
-                  <Button size="lg" asChild className="btn-gradient-sweep bg-gradient-to-r from-accent via-primary to-accent bg-[length:200%_100%]">
-                    <Link to="/images-to-pdf"><ImagePlus className="w-5 h-5 mr-2" /> Convert Images — Free</Link>
+                  <Button size="lg" asChild className="btn-gradient-sweep bg-gradient-to-r from-primary via-primary to-primary bg-[length:200%_100%]">
+                    <Link to="/images-to-pdf"><ImagePlus className="w-5 h-5 mr-2" /> Convert Images, Free</Link>
                   </Button>
                   <Button size="lg" variant="outline" asChild>
                     <Link to="/docs"><BookOpen className="w-5 h-5 mr-2" /> API Docs</Link>
@@ -68,7 +68,7 @@ const ImageToPdfFeature = () => {
               </motion.div>
               <motion.div className="hidden lg:block" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.3 }}>
                 <div className="relative">
-                  <div className="absolute -inset-4 bg-gradient-to-br from-accent/15 to-primary/15 rounded-3xl blur-2xl" />
+                  <div className="absolute -inset-4 bg-gradient-to-br from-primary/15 to-primary/15 rounded-3xl blur-2xl" />
                   <img src={imgHeroImg} alt="Image to PDF conversion" width={1024} height={768} className="relative rounded-2xl shadow-2xl border border-border/30" />
                 </div>
               </motion.div>
@@ -85,13 +85,13 @@ const ImageToPdfFeature = () => {
                 { icon: FileImage, title: "25+ Image Formats", desc: "JPEG, PNG, WebP, HEIC, TIFF, RAW (CR2, NEF, ARW, DNG), GIF, BMP, SVG, AVIF, PSD and more" },
                 { icon: Layers, title: "100+ Images Per PDF", desc: "Upload and combine over 100 images into a single PDF. No artificial limits on file count" },
                 { icon: RotateCcw, title: "Drag & Drop Reorder", desc: "Rearrange images in your preferred order with intuitive drag-and-drop before conversion" },
-                { icon: Monitor, title: "Client-Side Processing", desc: "All conversion happens in your browser. Your images never leave your device — fast and private" },
+                { icon: Monitor, title: "Client-Side Processing", desc: "All conversion happens in your browser. Your images never leave your device: fast and private" },
                 { icon: Maximize, title: "Fit Modes", desc: "Choose how images fit pages: Fit (maintain aspect), Fill (cover page), or Original (actual size)" },
                 { icon: Shield, title: "REST API", desc: "Programmatic access via API. Send base64-encoded images and get a PDF back. Up to 20 images per API call" },
               ].map((f, i) => (
                 <motion.div key={f.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}>
                   <Card className="p-6 h-full premium-card glass">
-                    <f.icon className="w-8 h-8 text-accent mb-4" />
+                    <f.icon className="w-8 h-8 text-primary mb-4" />
                     <h3 className="font-semibold font-display text-foreground mb-2">{f.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
                   </Card>
@@ -127,7 +127,7 @@ const ImageToPdfFeature = () => {
                 { step: "3", title: "Download PDF", desc: "Click convert and download your PDF instantly. All processing happens in your browser." },
               ].map((s, i) => (
                 <motion.div key={s.step} className="text-center" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }}>
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-primary flex items-center justify-center text-2xl font-bold text-primary-foreground mx-auto mb-4 shadow-lg">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary flex items-center justify-center text-2xl font-bold text-primary-foreground mx-auto mb-4 shadow-lg">
                     {s.step}
                   </div>
                   <h3 className="text-lg font-semibold font-display text-foreground mb-2">{s.title}</h3>
@@ -140,12 +140,12 @@ const ImageToPdfFeature = () => {
 
         {/* CTA & Backlinks */}
         <section className="py-20 relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-primary/5" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-primary/5" />
           <div className="container mx-auto px-4 max-w-3xl text-center relative">
             <h2 className="text-3xl font-bold font-display text-foreground mb-4">Convert Your Images to PDF Now</h2>
-            <p className="text-muted-foreground mb-8">Free — no signup required for basic conversion. Create an account for API access.</p>
+            <p className="text-muted-foreground mb-8">Free, no signup required for basic conversion. Create an account for API access.</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
-              <Button size="lg" asChild className="btn-gradient-sweep bg-gradient-to-r from-accent via-primary to-accent bg-[length:200%_100%]">
+              <Button size="lg" asChild className="btn-gradient-sweep bg-gradient-to-r from-primary via-primary to-primary bg-[length:200%_100%]">
                 <Link to="/images-to-pdf"><ImagePlus className="w-5 h-5 mr-2" /> Convert Images</Link>
               </Button>
               <Button size="lg" variant="outline" asChild>

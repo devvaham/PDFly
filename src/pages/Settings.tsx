@@ -102,7 +102,7 @@ const Settings = () => {
         .map((d) => {
           const v = d.data();
           return {
-            month: d.id, // "YYYY-MM" — the document ID is the month
+            month: d.id, // "YYYY-MM", the document ID is the month
             pdfs: v.pdfsGenerated ?? 0,
             apiCalls: v.apiCalls ?? 0,
             bytes: v.bytesProcessed ?? 0,
@@ -147,7 +147,7 @@ const Settings = () => {
       setCreated(result);
       setNewKeyName("");
       await loadKeys();
-      toast({ title: "API key created", description: "Copy it now — it can't be shown again." });
+      toast({ title: "API key created", description: "Copy it now: it can't be shown again." });
     } catch (err) {
       toast({
         title: "Couldn't create key",
@@ -275,7 +275,7 @@ const Settings = () => {
               <p className="text-muted-foreground text-sm">No API usage yet.</p>
               <p className="text-xs text-muted-foreground/70 mt-1 max-w-sm mx-auto">
                 PDFs you generate in the browser are processed on your own device and aren't
-                metered — only REST API calls appear here.
+                metered, only REST API calls appear here.
               </p>
             </div>
           ) : (
@@ -297,7 +297,7 @@ const Settings = () => {
             </ResponsiveContainer>
           )}
           <p className="text-xs text-muted-foreground mt-4">
-            We record counts, not contents. PDFly never stores what you generated — only how many.
+            We record counts, not contents. PDFly never stores what you generated, only how many.
           </p>
         </Card>
 
@@ -323,10 +323,10 @@ const Settings = () => {
           {created && (
             <div className="mt-4 p-4 bg-primary/5 border border-primary/20 rounded-lg">
               <p className="text-sm font-medium text-foreground mb-1">
-                Copy this key now — it won't be shown again.
+                Copy this key now. It won't be shown again.
               </p>
               <p className="text-xs text-muted-foreground mb-3">
-                We only store a SHA-256 hash of it, so we genuinely cannot show it to you later —
+                We only store a SHA-256 hash of it, so we genuinely cannot show it to you later,
                 not even if you ask.
               </p>
               <div className="flex items-center gap-2">
@@ -379,7 +379,7 @@ const Settings = () => {
           <p className="text-xs text-muted-foreground mt-4 flex items-start gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
             Revoking is immediate and permanent. Because only the hash is stored, a revoked key can
-            never be recovered — by you or by us.
+            never be recovered, by you or by us.
           </p>
         </Card>
 

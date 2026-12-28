@@ -1,19 +1,15 @@
-import { LogIn, LogOut, Menu, X, ChevronDown , KeyRound} from "lucide-react";
+import { LogIn, LogOut, Menu, KeyRound, Search, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { signOut } from "@/lib/firebase/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ProfileMenu } from "@/components/ProfileMenu";
-import { motion, AnimatePresence } from "framer-motion";
-import { TOOLS } from "@/lib/toolsList";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { CATEGORIES, toolsIn } from "@/lib/categories";
+
+const ToolSearch = lazy(() => import("@/components/ToolSearch"));
 
 // Blog was reachable only by typing /blog. It is the content surface the whole
 // SEO strategy depends on, and nothing on the site linked to it from the top
@@ -26,173 +22,130 @@ const NAV = [
   { to: "/pricing", label: "Pricing" },
 ];
 
+export const Brand = () => (
+  <Link to="/" className="flex items-center gap-2 rounded-md">
+    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+      <FileText className="h-5 w-5" aria-hidden="true" />
+    </span>
+    <span className="flex flex-col leading-none">
+      <span className="text-lg font-extrabold tracking-tight">PDFly</span>
+      <span className="mt-0.5 text-[10px] text-muted-foreground">by 3idhMinds</span>
+    </span>
+  </Link>
+);
+
 export const Header = () => {
   const { user, loading: authLoading } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchUsed, setSearchUsed] = useState(false);
   const navigate = useNavigate();
 
+  const openSearch = () => { setSearchUsed(true); setSearchOpen(true); };
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const handleLogout = async () => { await signOut(); navigate("/"); };
-  const closeMenu = () => setMobileOpen(false);
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <>
-      <header
-        className={`sticky top-0 z-50 transition-shadow duration-300 backdrop-blur-xl bg-background/85 border-b ${
-          scrolled ? "border-border shadow-[0_1px_3px_rgba(0,0,0,0.06)]" : "border-transparent"
-        }`}
-      >
-        <div className="container mx-auto px-5 py-3.5 flex items-center justify-between max-w-7xl">
-          <Link to="/" className="flex flex-col leading-none group">
-            <span className="font-display font-bold text-[22px] text-foreground tracking-tight group-hover:text-primary transition-colors">PDFly</span>
-            <span className="text-[10px] text-muted-foreground mt-0.5">by 3idhMinds</span>
-          </Link>
+    <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+      <div className="container mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-5">
+        <Brand />
 
-          <nav className="hidden md:flex items-center gap-0.5">
-            <DropdownMenu>
-              <DropdownMenuTrigger className="nav-link inline-flex items-center gap-1 outline-none">
-                All Tools <ChevronDown className="w-3.5 h-3.5" />
-              </DropdownMenuTrigger>
-              {/* max-h + scroll: 11 tools plus the "view all" link overflowed
-                  past the viewport with nothing to cap it, so the dropdown
-                  covered the page underneath with no way to reach the rest of
-                  the list. Radix doesn't cap DropdownMenuContent height by
-                  default — has to be set explicitly, and grows with every
-                  tool we add, so it needs to stay generous, not a fixed guess. */}
-              <DropdownMenuContent align="start" className="w-72 max-h-[70vh] overflow-y-auto">
-                {TOOLS.map((t) => (
-                  <DropdownMenuItem key={t.href} asChild>
-                    <Link to={t.href} className="flex items-start gap-2.5 cursor-pointer">
-                      <t.icon className="w-4 h-4 mt-0.5 text-primary shrink-0" />
-                      <span>
-                        <span className="block text-sm font-medium">{t.label}</span>
-                        <span className="block text-xs text-muted-foreground">{t.desc}</span>
-                      </span>
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuItem asChild>
-                  <Link to="/create" className="text-sm font-medium text-primary cursor-pointer">
-                    View all tools →
-                  </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            {NAV.map(n => (
-              <Link key={n.to} to={n.to} className="nav-link">{n.label}</Link>
-            ))}
-          </nav>
+        <button
+          type="button"
+          onClick={openSearch}
+          className="ml-auto flex h-11 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm text-muted-foreground hover:border-primary/50 md:ml-6 md:w-64"
+          aria-label="Search tools"
+        >
+          <Search className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Search tools</span>
+          <kbd className="ml-auto hidden rounded border border-border px-1.5 font-mono text-[11px] md:inline">Ctrl K</kbd>
+        </button>
 
-          <div className="hidden md:flex items-center gap-2">
-            <ThemeToggle />
-            {/* While Firebase restores the session we render a neutral
-                placeholder, not the signed-out button. Showing "Sign in" first
-                and swapping to the avatar a moment later is what read as
-                "it didn't detect my login instantly". Same footprint, so it
-                doesn't shift layout either. */}
+        <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Main">
+          <Link to="/create" className="nav-link">All tools</Link>
+          {NAV.map((n) => (
+            <Link key={n.to} to={n.to} className="nav-link">{n.label}</Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-1 md:ml-auto lg:ml-2">
+          <ThemeToggle />
+          {/* While Firebase restores the session we render a neutral placeholder of the
+              same size, so "Sign in" never flashes before the avatar. */}
+          <div className="hidden md:block">
             {authLoading ? (
-              <div className="h-9 w-9 rounded-full bg-muted animate-pulse" aria-hidden="true" />
+              <div className="h-9 w-9 animate-pulse rounded-full bg-muted" aria-hidden="true" />
             ) : user ? (
               <ProfileMenu user={user} />
             ) : (
-              <Button
-                size="sm"
-                asChild
-                className="text-[13px] rounded-full px-4 h-9 font-semibold tracking-tight bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-colors"
-              >
-                <Link to="/auth"><LogIn className="w-3.5 h-3.5 mr-1.5" /> Sign in</Link>
+              <Button size="sm" asChild>
+                <Link to="/auth"><LogIn className="mr-1.5 h-4 w-4" /> Sign in</Link>
               </Button>
-
             )}
           </div>
 
-          <div className="flex md:hidden items-center gap-1">
-            <ThemeToggle />
-            <Button variant="ghost" size="sm" onClick={() => setMobileOpen(true)} aria-label="Open menu">
-              <Menu className="w-5 h-5" />
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      {/* Fullscreen mobile menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[100] bg-background md:hidden flex flex-col"
-          >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-              <span className="font-display font-bold text-[22px]">PDFly</span>
-              <Button variant="ghost" size="sm" onClick={closeMenu} aria-label="Close menu"><X className="w-5 h-5" /></Button>
-            </div>
-            <nav className="flex-1 overflow-y-auto px-6 py-6">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">All tools</p>
-              <div className="grid grid-cols-2 gap-2 mb-7">
-                {TOOLS.map((t) => (
-                  <Link
-                    key={t.href}
-                    to={t.href}
-                    onClick={closeMenu}
-                    className="p-3 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors"
-                  >
-                    <t.icon className="w-4 h-4 text-primary mb-1.5" />
-                    <span className="block text-sm font-medium leading-tight">{t.label}</span>
-                  </Link>
-                ))}
-              </div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">More</p>
-              <div className="flex flex-col">
-                {NAV.map((n) => (
-                  <Link
-                    key={n.to}
-                    to={n.to}
-                    onClick={closeMenu}
-                    className="font-display text-2xl font-bold tracking-tight py-2.5 text-foreground hover:text-primary transition-colors"
-                  >
-                    {n.label}
-                  </Link>
-                ))}
-              </div>
-            </nav>
-            <div className="p-6 border-t border-border">
-              {user ? (
-                /*
-                  A signed-in user on mobile previously got exactly one control
-                  here: Sign out. The account area existed only inside the
-                  desktop ProfileMenu dropdown, which never renders at this
-                  breakpoint — so on a phone the account was unreachable, and
-                  /settings could only be opened by typing the URL. Usage,
-                  keys and downloads now all live behind this one button.
-                */
-                <div className="flex flex-col gap-2">
-                  <Button className="w-full h-12 rounded-full text-base font-semibold" asChild onClick={closeMenu}>
-                    <Link to="/settings"><KeyRound className="w-4 h-4 mr-2" /> API dashboard</Link>
-                  </Button>
-                  <Button variant="ghost" className="w-full h-11 text-muted-foreground" onClick={() => { handleLogout(); closeMenu(); }}>
-                    <LogOut className="w-4 h-4 mr-2" /> Sign out
-                  </Button>
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" className="h-11 w-11 p-0 lg:hidden" aria-label="Open menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-sm">
+              <SheetTitle className="border-b border-border px-5 py-4">Menu</SheetTitle>
+              <nav className="flex-1 overflow-y-auto px-5 py-4" aria-label="All pages">
+                <div className="mb-4 grid grid-cols-2 gap-2">
+                  <Link to="/create" onClick={closeMenu} className="chip justify-center">All tools</Link>
+                  {NAV.map((n) => (
+                    <Link key={n.to} to={n.to} onClick={closeMenu} className="chip justify-center">{n.label}</Link>
+                  ))}
                 </div>
-              ) : (
-                <Button className="w-full h-12 text-base rounded-full font-semibold bg-primary text-primary-foreground hover:bg-primary/90" asChild onClick={closeMenu}>
-                  <Link to="/auth"><LogIn className="w-4 h-4 mr-2" /> Sign in</Link>
-                </Button>
-
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+                {CATEGORIES.map((c) => (
+                  <div key={c.id} className="mb-4">
+                    <p className="mb-1 text-xs font-bold text-muted-foreground">{c.title}</p>
+                    {toolsIn(c).map((t) => (
+                      <Link key={t.href} to={t.href} onClick={closeMenu} className="flex min-h-11 items-center gap-3 rounded-lg px-1 text-sm font-medium hover:bg-muted">
+                        <t.icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                        {t.label}
+                      </Link>
+                    ))}
+                  </div>
+                ))}
+              </nav>
+              <div className="border-t border-border p-4">
+                {user ? (
+                  // The API dashboard has no other way in on a phone.
+                  <div className="flex flex-col gap-2">
+                    <Button className="h-12 w-full" asChild onClick={closeMenu}>
+                      <Link to="/settings"><KeyRound className="mr-2 h-4 w-4" /> API dashboard</Link>
+                    </Button>
+                    <Button variant="ghost" className="h-11 w-full" onClick={() => { handleLogout(); closeMenu(); }}>
+                      <LogOut className="mr-2 h-4 w-4" /> Sign out
+                    </Button>
+                  </div>
+                ) : (
+                  <Button className="h-12 w-full" asChild onClick={closeMenu}>
+                    <Link to="/auth"><LogIn className="mr-2 h-4 w-4" /> Sign in</Link>
+                  </Button>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+      {searchUsed && (
+        <Suspense fallback={null}>
+          <ToolSearch open={searchOpen} onOpenChange={setSearchOpen} />
+        </Suspense>
+      )}
+    </header>
   );
 };

@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { PageHero } from "@/components/PageHero";
 import { Header } from "@/components/Header";
 import { InputSection } from "@/components/InputSection";
 import { ControlPanel } from "@/components/ControlPanel";
@@ -118,49 +119,11 @@ const Index = () => {
       <SEOHead />
       <Header />
 
-      <main className="container mx-auto px-4 py-8 max-w-7xl flex-1">
-        <div className="mb-6">
-          <h1 className="text-4xl md:text-5xl font-bold font-display text-foreground mb-3">
-            <span className="gradient-text">Text to PDF</span>
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Turn plain text into a beautiful PDF — 15 templates, right in your browser. Nothing is uploaded.
-          </p>
-        </div>
+      <PageHero slug="app" title="Text to PDF" tagline="Type or paste your text, pick a look and get a PDF. 15 templates, up to 5 documents at once." wide />
 
-
-        {/* Privacy badge */}
-        <div className="mb-8 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-5">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-primary/10 shrink-0">
-              <ShieldCheck className="w-5 h-5 text-primary" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="font-semibold text-foreground flex items-center gap-2 flex-wrap">
-                100% Local · Browser-Only Processing
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
-                  Zero Upload
-                </span>
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Your text never leaves your device. Nothing is uploaded, stored, or logged. No login required.
-              </p>
-              <div className="flex flex-wrap gap-3 mt-2 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1"><Lock className="w-3 h-3 text-primary" /> Zero leak</span>
-                <span className="inline-flex items-center gap-1"><Wifi className="w-3 h-3 text-primary" /> Works offline</span>
-                <span className="inline-flex items-center gap-1"><ShieldCheck className="w-3 h-3 text-primary" /> No account needed</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
+      <main className="container mx-auto px-4 sm:px-5 pb-10 max-w-6xl flex-1">
         <TemplateSelector selectedTemplate={selectedTemplate} onTemplateChange={setSelectedTemplate} />
 
-        <div className="mb-2 flex justify-end">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-gradient-to-r from-primary/15 to-accent/15 text-primary border border-primary/20">
-            <Sparkles className="w-3 h-3" /> Completely Free · No limits · No watermark
-          </span>
-        </div>
         <ControlPanel
           language={language}
           setLanguage={setLanguage}

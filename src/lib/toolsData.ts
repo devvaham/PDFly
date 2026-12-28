@@ -106,14 +106,14 @@ export const TOOLS_DATA: ToolData[] = [
     href: "/app",
     slug: "app",
     label: "Text to PDF",
-    desc: "Beautiful, multi-language PDFs from plain text — 15 templates.",
+    desc: "Beautiful, multi-language PDFs from plain text, 15 templates.",
     accepts: "Text",
   },
   {
     href: "/resize-image",
     slug: "resize-image",
     label: "Resize Image to KB",
-    desc: "Shrink a photo or signature to an exact KB target — for exam and portal uploads.",
+    desc: "Shrink a photo or signature to an exact KB target, for exam and portal uploads.",
     accepts: "JPG, PNG, HEIC…",
   },
   {
@@ -127,7 +127,7 @@ export const TOOLS_DATA: ToolData[] = [
     href: "/rotate-pdf",
     slug: "rotate-pdf",
     label: "Rotate PDF",
-    desc: "Fix sideways or upside-down pages — rotate all or just the ones you pick.",
+    desc: "Fix sideways or upside-down pages, rotate all or just the ones you pick.",
     accepts: "One PDF",
   },
   {

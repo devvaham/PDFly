@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -11,9 +11,11 @@ import { useToast } from "@/hooks/use-toast";
 import { fs, getDb } from "@/lib/firebase/firestore";
 import { SITE_URL } from "@/lib/config";
 import { TOOLS } from "@/lib/toolsList";
+import { CATEGORIES, matches, toolsIn } from "@/lib/categories";
+import { ToolCard, ToolIcon } from "@/components/ToolCard";
 import { stashFiles } from "@/lib/handoff";
 import { recentTools } from "@/lib/recent";
-import { Send, Star, UploadCloud, X } from "lucide-react";
+import { Check, Search, Send, Star, UploadCloud, X } from "lucide-react";
 
 /** What can be done with what was dropped. `many` actions accept several files. */
 const PDF_ACTIONS = [
@@ -36,17 +38,6 @@ const IMAGE_ACTIONS = [
   { href: "/id-photo-crop", label: "Crop for Aadhaar, PAN or Voter ID" },
 ];
 
-const GROUPS: { title: string; slugs: string[] }[] = [
-  { title: "Working with AI and private files", slugs: ["pdf-safety-check", "redact-pdf", "pdf-to-markdown", "bank-statement-to-excel"] },
-  { title: "Pages", slugs: ["organize-pdf", "sign-pdf", "protect-pdf", "unlock-pdf", "add-page-numbers-to-pdf", "watermark-pdf", "merge-pdf", "split-pdf", "rotate-pdf", "delete-pdf-pages", "reorder-pdf-pages"] },
-  { title: "Size and format", slugs: ["compress-pdf", "resize-image", "id-photo-crop", "images-to-pdf", "pdf-to-images", "app"] },
-  { title: "Print and celebrate", slugs: ["2027-calendar", "2027-photo-calendar", "id-card-front-back-print", "love-coupon-maker"] },
-];
-const grouped = new Set(GROUPS.flatMap((g) => g.slugs));
-// A tool added without a group still shows up.
-const rest = TOOLS.filter((t) => !grouped.has(t.slug));
-if (rest.length) GROUPS.push({ title: "More", slugs: rest.map((t) => t.slug) });
-
 const GUIDES = [
   { href: "/exam/upsc-photo-signature-size", label: "Exam photo and signature sizes" },
   { href: "/photo/us-visa-photo-size", label: "US visa photo" },
@@ -55,6 +46,15 @@ const GUIDES = [
   { href: "/photo/canada-passport-photo-size", label: "Canada passport photo" },
   { href: "/tax/income-tax-attachment-size", label: "Income tax portal limits (India)" },
   { href: "/tax/tax-return-pdf-attachments", label: "IRS e-file PDFs (US)" },
+];
+
+const JOBS = [
+  { href: "/compress-pdf-to-200kb", label: "PDF under 200 KB" },
+  { href: "/compress-image-to-20kb", label: "Photo under 20 KB" },
+  { href: "/protect-pdf", label: "Add a password" },
+  { href: "/bank-statement-to-excel", label: "Bank statement to Excel" },
+  { href: "/images-to-pdf", label: "Photos to PDF" },
+  { href: "/redact-pdf", label: "Hide Aadhaar or PAN" },
 ];
 
 const FAQS = [
@@ -70,51 +70,111 @@ const HomeDrop = () => {
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
-  const take = (list: FileList | null) => {
+  const take = useCallback((list: FileList | null) => {
     const picked = Array.from(list ?? []);
     const pdfs = picked.filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
     // One kind at a time: PDFs win over photos in a mixed drop.
     const next = pdfs.length ? pdfs : picked.filter((f) => f.type.startsWith("image/") || /\.(heic|heif|tiff?)$/i.test(f.name));
     if (next.length) setFiles(next);
-  };
+  }, []);
+
+  // A file dropped anywhere on the page, or pasted, counts too.
+  useEffect(() => {
+    const drag = (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); };
+    const drop = (e: DragEvent) => { if (e.dataTransfer?.files.length) { e.preventDefault(); setOver(false); take(e.dataTransfer.files); } };
+    const paste = (e: ClipboardEvent) => { if (e.clipboardData?.files.length) take(e.clipboardData.files); };
+    window.addEventListener("dragover", drag);
+    window.addEventListener("drop", drop);
+    window.addEventListener("paste", paste);
+    return () => { window.removeEventListener("dragover", drag); window.removeEventListener("drop", drop); window.removeEventListener("paste", paste); };
+  }, [take]);
   const isPdf = files[0] && (files[0].type === "application/pdf" || /\.pdf$/i.test(files[0].name));
   const actions = (isPdf ? PDF_ACTIONS : IMAGE_ACTIONS).filter((a) => files.length === 1 || a.many);
 
   return (
     <div
-      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragOver={() => setOver(true)}
       onDragLeave={() => setOver(false)}
-      onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}
-      className={`rounded-3xl border-2 border-dashed p-5 md:p-8 bg-card transition-colors ${over ? "border-primary bg-primary/5" : "border-primary/40"}`}
+      className={`drop-surface p-4 shadow-[var(--shadow-medium)] md:p-6 ${over ? "border-primary bg-accent" : ""}`}
     >
       <input ref={input} type="file" multiple accept="application/pdf,image/*,.heic,.heif" className="hidden" onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
       {files.length === 0 ? (
-        <button type="button" onClick={() => input.current?.click()} className="w-full py-6 text-center">
-          <UploadCloud className="w-12 h-12 mx-auto mb-3 text-primary" />
-          <span className="block text-lg font-semibold">Drop a PDF or photo here</span>
-          <span className="block text-sm text-muted-foreground mt-1">or tap to choose. It stays on your device.</span>
+        <button type="button" onClick={() => input.current?.click()} className="w-full rounded-xl py-4 text-center md:py-6">
+          <UploadCloud className="mx-auto mb-3 h-10 w-10 text-primary" aria-hidden="true" />
+          <span className="inline-flex min-h-12 items-center rounded-lg bg-primary px-8 text-base font-bold text-primary-foreground">Choose a file</span>
+          <span className="mt-3 block text-sm text-muted-foreground">or drop or paste a PDF or photo</span>
         </button>
       ) : (
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <p className="flex-1 min-w-0 truncate text-sm font-semibold">
+        <div className="text-left">
+          <div className="mb-4 flex items-center gap-2">
+            <p className="min-w-0 flex-1 truncate text-sm font-bold">
               {files.length === 1 ? files[0].name : `${files.length} files`}
             </p>
             <Button variant="ghost" size="sm" className="h-11 w-11 p-0" onClick={() => setFiles([])} aria-label="Choose a different file">
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground mb-2">What do you want to do?</p>
-          <div className="grid sm:grid-cols-2 gap-2">
-            {actions.map((a) => (
-              <Button key={a.href} variant="outline" className="h-12 justify-start whitespace-normal text-left" onClick={() => { stashFiles(files); navigate(a.href); }}>
-                {a.label}
-              </Button>
-            ))}
+          <p className="mb-2 text-sm text-muted-foreground">What do you want to do?</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {actions.map((a) => {
+              const tool = TOOLS.find((t) => t.href === a.href);
+              return (
+                <button
+                  key={a.href}
+                  type="button"
+                  className="card-link flex min-h-14 items-center gap-3 p-2 text-left text-sm font-semibold"
+                  onClick={() => { stashFiles(files); navigate(a.href); }}
+                >
+                  {tool && <ToolIcon tool={tool} />}
+                  {a.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
     </div>
+  );
+};
+
+/** Every tool, searchable and filtered by kind. */
+const ToolBrowser = () => {
+  const [query, setQuery] = useState("");
+  const [cat, setCat] = useState("all");
+  const words = query.trim().toLowerCase();
+  const shown = CATEGORIES.filter((c) => words || cat === "all" || c.id === cat)
+    .map((c) => ({ ...c, tools: toolsIn(c).filter((t) => matches(t, words)) }))
+    .filter((c) => c.tools.length);
+
+  return (
+    <section id="tools" className="container mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-5" aria-label="All tools">
+      <div className="relative mx-auto max-w-xl">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a tool, like password" aria-label="Find a tool" className="h-12 bg-card pl-10 text-base" />
+      </div>
+      <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Kind of tool">
+        {[{ id: "all", short: "All" }, ...CATEGORIES].map((c) => {
+          const on = !words && cat === c.id;
+          return (
+            <button key={c.id} type="button" aria-pressed={on} onClick={() => { setCat(c.id); setQuery(""); }} className={`chip ${on ? "border-foreground bg-foreground text-background hover:border-foreground" : ""}`}>
+              {c.short}
+            </button>
+          );
+        })}
+      </div>
+
+      {shown.map((c) => (
+        <div key={c.id} className="mt-8">
+          <h2 className="mb-3 text-lg font-extrabold">{c.title}</h2>
+          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+            {c.tools.map((t) => (
+              <li key={t.href}><ToolCard tool={t} /></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {!shown.length && <p className="mt-8 text-center text-muted-foreground" role="status">No tool matches that. Try another word.</p>}
+    </section>
   );
 };
 
@@ -168,7 +228,7 @@ const Landing = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
-        title="PDFly — Free PDF Tools. Files Never Leave Your Browser."
+        title="PDFly: Free PDF Tools. Files Never Leave Your Browser."
         description="Merge, compress, redact and convert PDFs free, in your browser. Turn bank statements into Excel, check files for hidden text, and size photos for forms."
         canonical={SITE_URL}
       />
@@ -176,66 +236,55 @@ const Landing = () => {
       <Header />
 
       <main className="flex-1">
-        <section className="container mx-auto px-5 max-w-3xl pt-10 md:pt-16 pb-10 text-center">
-          <h1 className="font-display font-bold tracking-tight text-[32px] sm:text-[42px] md:text-[52px] leading-[1.08]">
-            Drop a file.{" "}
-            <span className="font-serif-display italic text-primary font-normal">It stays with you.</span>
-          </h1>
-          <p className="text-muted-foreground mt-3 mb-7 md:text-lg">
-            Free PDF tools that run on your own device. No upload, no account, no watermark.
-          </p>
-          <HomeDrop />
-          {recent.length > 0 && (
-            <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
-              <span className="self-center text-muted-foreground">Used recently:</span>
-              {recent.map((t) => (
-                <Link key={t.href} to={t.href} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 hover:border-primary/40">
-                  {t.label}
-                </Link>
+        <section className="hero-wash">
+          <div className="container mx-auto max-w-3xl px-4 pb-4 pt-8 text-center sm:px-5 md:pt-14">
+            <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-tight sm:text-[44px] md:text-[54px]">
+              Drop a file. <span className="text-primary">It stays with you.</span>
+            </h1>
+            <p className="mb-6 mt-3 text-muted-foreground md:text-lg">
+              Free PDF tools that run on your own phone or computer.
+            </p>
+            <HomeDrop />
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <span className="w-full text-sm text-muted-foreground sm:w-auto">Common jobs:</span>
+              {JOBS.map((j) => (
+                <Link key={j.href} to={j.href} className="chip">{j.label}</Link>
               ))}
             </div>
-          )}
-        </section>
-
-        <section className="container mx-auto px-5 max-w-6xl pb-10" aria-label="All tools">
-          {GROUPS.map((g) => (
-            <div key={g.title} className="mt-8">
-              <h2 className="font-display text-xl font-bold mb-3">{g.title}</h2>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {g.slugs.map((slug) => TOOLS.find((t) => t.slug === slug)).filter((t) => t !== undefined).map((t) => (
-                  <li key={t.href}>
-                    <Link to={t.href} className="flex h-full gap-3 rounded-2xl border border-border bg-card p-4 hover:border-primary/40 hover:bg-primary/5 transition-colors">
-                      <t.icon className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
-                      <span>
-                        <span className="block font-semibold text-sm">{t.label}</span>
-                        <span className="block text-xs text-muted-foreground mt-1">{t.desc}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          <div className="mt-8">
-            <h2 className="font-display text-xl font-bold mb-3">Sizes and limits for forms</h2>
-            <ul className="flex flex-wrap gap-2">
-              {GUIDES.map((x) => (
-                <li key={x.href}>
-                  <Link to={x.href} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-primary/40">{x.label}</Link>
-                </li>
+            <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-medium">
+              {["No upload", "No account", "No watermark", "Open source"].map((x) => (
+                <li key={x} className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" aria-hidden="true" />{x}</li>
               ))}
             </ul>
+            {recent.length > 0 && (
+              <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
+                <span className="self-center text-muted-foreground">Used recently:</span>
+                {recent.map((t) => (
+                  <Link key={t.href} to={t.href} className="chip">{t.label}</Link>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
-        <section className="container mx-auto px-5 max-w-3xl py-10">
-          <h2 className="font-display text-2xl font-bold mb-4">Questions people ask</h2>
+        <ToolBrowser />
+
+        <section className="container mx-auto max-w-6xl px-4 py-6 sm:px-5">
+          <h2 className="mb-3 text-lg font-extrabold">Sizes and limits for forms</h2>
+          <ul className="flex flex-wrap gap-2">
+            {GUIDES.map((x) => (
+              <li key={x.href}><Link to={x.href} className="chip">{x.label}</Link></li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="container mx-auto max-w-3xl px-4 py-10 sm:px-5">
+          <h2 className="mb-4 text-2xl font-extrabold">Questions people ask</h2>
           <div className="space-y-2">
             {FAQS.map((f) => (
               <details key={f.q} className="rounded-xl border border-border bg-card p-4">
-                <summary className="font-medium cursor-pointer">{f.q}</summary>
-                <p className="text-sm text-muted-foreground mt-2">{f.a}</p>
+                <summary className="cursor-pointer font-semibold">{f.q}</summary>
+                <p className="mt-2 text-sm text-muted-foreground">{f.a}</p>
               </details>
             ))}
           </div>
@@ -245,38 +294,32 @@ const Landing = () => {
           </p>
         </section>
 
-      {/* FEEDBACK ───────────────────────────────────────── */}
-      <section className="py-24 border-t border-border bg-muted/30" id="feedback">
-        <div className="container mx-auto px-5 max-w-2xl">
-          <div className="text-center mb-10">
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-3 tracking-tight">
-              Tell us what you think.
-            </h2>
-            <p className="text-muted-foreground">Good, bad, ugly — every word helps.</p>
+        <section className="border-t border-border bg-muted/40 py-12" id="feedback">
+          <div className="container mx-auto max-w-2xl px-4 sm:px-5">
+            <h2 className="text-center text-2xl font-extrabold">Tell us what you think</h2>
+            <p className="mb-6 mt-1 text-center text-muted-foreground">A bug, an idea or a complaint. We read them all.</p>
+            <Card className="p-5 md:p-6">
+              <form onSubmit={submitFeedback} className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input aria-label="Your name" placeholder="Your name (optional)" maxLength={100} value={feedbackName} onChange={(e) => setFeedbackName(e.target.value)} className="h-11" />
+                  <Input type="email" aria-label="Your email" placeholder="Your email (optional)" maxLength={200} value={feedbackEmail} onChange={(e) => setFeedbackEmail(e.target.value)} className="h-11" />
+                </div>
+                <div className="flex items-center" role="group" aria-label="Rating">
+                  <span className="mr-2 text-sm font-medium text-muted-foreground">Rating</span>
+                  {[1, 2, 3, 4, 5].map((r) => (
+                    <button key={r} type="button" onClick={() => setFeedbackRating(r)} aria-label={`${r} out of 5`} aria-pressed={feedbackRating === r} className="flex h-11 w-9 items-center justify-center rounded-md">
+                      <Star className={`h-6 w-6 ${r <= feedbackRating ? "fill-amber-400 text-amber-500" : "text-muted-foreground/50"}`} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <Textarea aria-label="Your message" placeholder="What happened, or what would you like?" maxLength={5000} value={feedbackMsg} onChange={(e) => setFeedbackMsg(e.target.value)} rows={4} required className="resize-none" />
+                <Button type="submit" className="btn-press h-12 w-full text-base" disabled={sending}>
+                  <Send className="mr-2 h-4 w-4" /> {sending ? "Sending..." : "Send feedback"}
+                </Button>
+              </form>
+            </Card>
           </div>
-          <Card className="p-7 rounded-2xl border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
-            <form onSubmit={submitFeedback} className="space-y-4">
-              <div className="grid sm:grid-cols-2 gap-3">
-                <Input placeholder="Your name (optional)" value={feedbackName} onChange={(e) => setFeedbackName(e.target.value)} className="h-11 rounded-full px-5" />
-                <Input type="email" placeholder="Your email (optional)" value={feedbackEmail} onChange={(e) => setFeedbackEmail(e.target.value)} className="h-11 rounded-full px-5" />
-              </div>
-              <div className="flex items-center gap-2.5 pl-1">
-                <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Rating:</span>
-                {[1, 2, 3, 4, 5].map((r) => (
-                  <button key={r} type="button" onClick={() => setFeedbackRating(r)} className="transition-transform duration-150 hover:scale-110 active:scale-95">
-                    <Star className={`w-5 h-5 ${r <= feedbackRating ? "fill-primary text-primary" : "text-muted-foreground/30"}`} />
-                  </button>
-                ))}
-              </div>
-              <Textarea placeholder="Bugs, ideas, praise, criticism — anything." value={feedbackMsg} onChange={(e) => setFeedbackMsg(e.target.value)} rows={4} required className="rounded-2xl resize-none" />
-              <Button type="submit" className="w-full h-12 rounded-full text-base bg-primary hover:bg-primary/90 btn-press" disabled={sending}>
-                <Send className="w-4 h-4 mr-2" /> {sending ? "Sending..." : "Submit Feedback"}
-              </Button>
-            </form>
-          </Card>
-        </div>
-      </section>
-
+        </section>
       </main>
       <Footer />
     </div>

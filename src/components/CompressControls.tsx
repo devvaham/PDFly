@@ -152,7 +152,7 @@ export const CompressControls = ({
         </div>
         <p className="text-[11px] text-muted-foreground mt-2">
           We always deliver the <span className="text-foreground font-medium">best quality that still fits</span> your
-          target — this only sets how far we're allowed to go if it doesn't.
+          target. This only sets how far we're allowed to go if it doesn't.
         </p>
       </div>
     </div>

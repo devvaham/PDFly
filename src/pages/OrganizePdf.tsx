@@ -71,7 +71,7 @@ const OrganizePdf = () => {
     <PdfToolLayout
       slug="organize-pdf"
       title="Organize PDF Pages"
-      metaTitle="Organize PDF Pages Free — Reorder, Rotate, Delete | PDFly"
+      metaTitle="Organize PDF Pages Free: Reorder, Rotate, Delete | PDFly"
       metaDescription="Organize a PDF with page previews: drag to reorder, rotate or delete pages and download. Free, no signup, and your file is not uploaded."
       tagline="Drag your pages into order, fix the sideways ones and drop the ones you don't need."
       faqs={TOOL_FAQS["organize-pdf"]}

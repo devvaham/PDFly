@@ -113,9 +113,9 @@ const LoveCoupons = () => {
   const focusId = useRef<number | null>(null);
 
   // Every call into the 3D garden goes through here: if drawing fails, the page drops to the flat version instead of blanking.
-  const withGarden = (use: (g: Garden) => void) => {
+  const withGarden = (draw: (g: Garden) => void) => {
     try {
-      if (garden.current) use(garden.current);
+      if (garden.current) draw(garden.current);
     } catch (e) {
       console.error(e);
       setGarden3d("off");
@@ -432,14 +432,14 @@ const LoveCoupons = () => {
     <PdfToolLayout
       slug="love-coupon-maker"
       title="Love Coupon Maker"
-      metaTitle="Love Coupon Maker — Printable Valentine Coupon Book PDF | PDFly"
+      metaTitle="Love Coupon Maker: Printable Valentine Coupon Book PDF | PDFly"
       metaDescription="Make love coupons in a little 3D garden: open each flower, write a promise, then send it as a playable gift or print the PDF. Free."
       tagline="Grow a little garden of promises and give it to someone you love."
       faqs={TOOL_FAQS["love-coupon-maker"]}
       howToSteps={HOW_TO}
       hero={hero}
     >
-      <div className="-mx-2 -mt-10 rounded-[2.5rem] px-3 py-6 sm:mx-0 sm:-mt-14 sm:px-8" style={{ background: colors.paper, color: colors.ink }} data-clarity-mask="true">
+      <div className="-mx-2 rounded-[2.5rem] px-3 py-6 sm:mx-0 sm:px-8" style={{ background: colors.paper, color: colors.ink }} data-clarity-mask="true">
         <div className="mx-auto max-w-2xl space-y-8">
           <section ref={list} aria-labelledby="your-coupons" className="scroll-mt-24">
             <h2 id="your-coupons" className="text-center text-3xl font-extrabold" style={CUTE}>{gift ? "Your coupons" : "Write your coupons"}</h2>

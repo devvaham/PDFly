@@ -60,21 +60,21 @@ const ReorderPages = () => {
     <PdfToolLayout
       slug="reorder-pdf-pages"
       title="Rearrange PDF Pages"
-      metaTitle="Rearrange PDF Pages Free — Reorder in Your Browser | PDFly"
+      metaTitle="Rearrange PDF Pages Free: Reorder in Your Browser | PDFly"
       metaDescription="Rearrange or reorder PDF pages free. Move pages up or down into a new order, in your browser. Your file is not uploaded. No signup, no watermark."
       tagline="Move pages into the order you actually want. Nudge them up or down, then download the rebuilt PDF."
       faqs={[
         {
           q: "Is there a limit to how many pages I can reorder?",
-          a: "No hard limit from the tool itself — it's bounded by what your device can hold in memory, the same as any PDF you open here. The page list scrolls, so documents with hundreds of pages are still usable, just slower to nudge one at a time.",
+          a: "No hard limit from the tool itself. It's bounded by what your device can hold in memory, the same as any PDF you open here. The page list scrolls, so documents with hundreds of pages are still usable, just slower to nudge one at a time.",
         },
         {
           q: "Can I drag pages instead of clicking arrows?",
-          a: "Not currently — use the up/down arrows next to each page. It's slower for big reshuffles but doesn't risk a mis-drop.",
+          a: "Not currently, use the up/down arrows next to each page. It's slower for big reshuffles but doesn't risk a mis-drop.",
         },
         {
           q: "Does reordering change the page content?",
-          a: "No. Pages are copied as-is into the new order — nothing inside a page is modified.",
+          a: "No. Pages are copied as-is into the new order, nothing inside a page is modified.",
         },
         {
           q: "Can I replace a page in a PDF?",
@@ -93,7 +93,7 @@ const ReorderPages = () => {
         <div className="mt-6 space-y-5">
           <p className="text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">{order.length}</span> pages. Original page
-            number shown on each row — use the arrows to move it.
+            number shown on each row, use the arrows to move it.
           </p>
 
           <div className="space-y-2 max-h-96 overflow-y-auto">

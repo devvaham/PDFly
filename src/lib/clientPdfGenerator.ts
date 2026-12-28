@@ -5,7 +5,7 @@
 // jsPDF is dynamically imported inside generatePdfsClient() so the ~350KB
 // library only loads when the user actually clicks Generate (code splitting).
 import type { jsPDF as JsPdfType } from "jspdf";
-import { pageSizes, DocumentSection } from "@/types/pdf";
+import { pageSizes, pdfTemplates, DocumentSection } from "@/types/pdf";
 
 export interface ClientGeneratedPdf {
   title: string;
@@ -27,40 +27,6 @@ const RTL_LANGUAGES = new Set(["ar", "he", "fa", "ur"]);
 const PAGE_DIMS: Record<string, { w: number; h: number }> = Object.fromEntries(
   pageSizes.map((s) => [s.id, { w: s.width, h: s.height }])
 );
-
-const TEMPLATE_STYLES: Record<
-  string,
-  {
-    titleColor: [number, number, number];
-    accentColor: [number, number, number];
-    bodySize: number;
-    titleSize: number;
-    headerStyle:
-      | "none"
-      | "underline"
-      | "box"
-      | "accent-line"
-      | "double-line"
-      | "gold-line"
-      | "thick-line";
-  }
-> = {
-  minimal:      { titleColor: [50, 50, 50],    accentColor: [150, 150, 150], bodySize: 11, titleSize: 20, headerStyle: "none" },
-  professional: { titleColor: [30, 58, 138],   accentColor: [59, 130, 246],  bodySize: 11, titleSize: 22, headerStyle: "underline" },
-  creative:     { titleColor: [147, 51, 234],  accentColor: [168, 85, 247],  bodySize: 11, titleSize: 24, headerStyle: "box" },
-  modern:       { titleColor: [15, 23, 42],    accentColor: [14, 165, 233],  bodySize: 11, titleSize: 22, headerStyle: "accent-line" },
-  classic:      { titleColor: [55, 48, 32],    accentColor: [120, 100, 60],  bodySize: 12, titleSize: 24, headerStyle: "double-line" },
-  elegant:      { titleColor: [60, 60, 60],    accentColor: [180, 140, 80],  bodySize: 11, titleSize: 22, headerStyle: "gold-line" },
-  bold:         { titleColor: [0, 0, 0],       accentColor: [220, 38, 38],   bodySize: 12, titleSize: 28, headerStyle: "thick-line" },
-  tech:         { titleColor: [0, 200, 150],   accentColor: [0, 200, 150],   bodySize: 10, titleSize: 20, headerStyle: "accent-line" },
-  academic:     { titleColor: [30, 30, 30],    accentColor: [100, 100, 100], bodySize: 12, titleSize: 20, headerStyle: "underline" },
-  corporate:    { titleColor: [0, 51, 102],    accentColor: [0, 102, 178],   bodySize: 11, titleSize: 22, headerStyle: "box" },
-  artistic:     { titleColor: [180, 50, 100],  accentColor: [220, 80, 130],  bodySize: 11, titleSize: 24, headerStyle: "accent-line" },
-  clean:        { titleColor: [40, 40, 40],    accentColor: [100, 100, 100], bodySize: 11, titleSize: 20, headerStyle: "none" },
-  vibrant:      { titleColor: [234, 88, 12],   accentColor: [249, 115, 22],  bodySize: 11, titleSize: 24, headerStyle: "thick-line" },
-  dark:         { titleColor: [30, 30, 30],    accentColor: [100, 100, 100], bodySize: 11, titleSize: 22, headerStyle: "underline" },
-  light:        { titleColor: [80, 80, 80],    accentColor: [180, 180, 180], bodySize: 11, titleSize: 20, headerStyle: "none" },
-};
 
 // ─── HTML → block parser (mirrors server's parser, simplified) ──────
 interface TextBlock {
@@ -165,7 +131,7 @@ function parseHtmlToBlocks(html: string): TextBlock[] {
 
 // ─── Single PDF render ──────────────────────────────────────────────
 function renderPdf(
-  jsPDFCtor: typeof import("jspdf").jsPDF,
+  pdf: JsPdfType,
   doc: DocumentSection,
   templateId: string,
   pageSize: string,
@@ -173,88 +139,125 @@ function renderPdf(
   fontFamily: string,
 ): Blob {
   const dims = PAGE_DIMS[pageSize] || PAGE_DIMS.A4;
-  const style = TEMPLATE_STYLES[templateId] || TEMPLATE_STYLES.professional;
+  const look = pdfTemplates.find((t) => t.id === templateId) ?? pdfTemplates[1];
+  const { primary, secondary, accent, background, text } = look.colors;
+  // A script font, when one was loaded, wins over the template's typeface.
+  const font = fontFamily === "helvetica" ? look.font : fontFamily;
   const isRtl = RTL_LANGUAGES.has(language);
+  const muted = "#8a8f98";
 
-  const pdf = new jsPDFCtor({
-    orientation: dims.w > dims.h ? "landscape" : "portrait",
-    unit: "mm",
-    format: [dims.w, dims.h],
-  });
-
-  const margin = 15;
-  const maxWidth = dims.w - margin * 2;
-  const footerHeight = 12;
+  const margin = look.header === "sidebar" ? 22 : 15;
+  const maxWidth = dims.w - margin - 15;
+  const footerHeight = 14;
   const pageBottom = dims.h - footerHeight;
+  const startX = isRtl ? dims.w - 15 : margin;
+  const align = isRtl ? "right" : "left";
+  const centred = look.header === "centered" || look.header === "frame";
   let y = margin;
 
-  // Title
-  pdf.setFontSize(style.titleSize);
-  pdf.setTextColor(style.titleColor[0], style.titleColor[1], style.titleColor[2]);
-  pdf.setFont(fontFamily, "bold");
-  pdf.text(doc.title, isRtl ? dims.w - margin : margin, 25, { align: isRtl ? "right" : "left" });
+  // Page colour and the parts of a look that repeat on every page.
+  const paintPage = () => {
+    pdf.setFillColor(background);
+    pdf.rect(0, 0, dims.w, dims.h, "F");
+    pdf.setDrawColor(secondary);
+    pdf.setFillColor(primary);
+    if (look.header === "sidebar") pdf.rect(0, 0, 8, dims.h, "F");
+    if (look.header === "frame") {
+      pdf.setLineWidth(0.4);
+      pdf.rect(7, 7, dims.w - 14, dims.h - 14);
+    }
+    if (look.header === "edges") {
+      pdf.rect(0, 0, dims.w, 6, "F");
+      pdf.rect(0, dims.h - 3, dims.w, 3, "F");
+    }
+  };
+  paintPage();
 
-  // Header decoration
-  const titleWidth = pdf.getTextWidth(doc.title);
-  pdf.setDrawColor(style.accentColor[0], style.accentColor[1], style.accentColor[2]);
-  switch (style.headerStyle) {
-    case "underline":
-      pdf.setLineWidth(0.5);
-      pdf.line(margin, 28, margin + titleWidth, 28);
-      break;
-    case "thick-line":
-      pdf.setLineWidth(1.5);
-      pdf.line(margin, 29, dims.w - margin, 29);
-      break;
-    case "accent-line":
-      pdf.setLineWidth(0.8);
-      pdf.line(margin, 28, margin + 40, 28);
-      break;
-    case "box":
-      pdf.setLineWidth(0.5);
-      pdf.rect(margin - 3, 15, maxWidth + 6, 18);
-      break;
-    case "double-line":
-      pdf.setLineWidth(0.3);
-      pdf.line(margin, 28, dims.w - margin, 28);
-      pdf.line(margin, 29.5, dims.w - margin, 29.5);
-      break;
-    case "gold-line":
-      pdf.setLineWidth(1);
-      pdf.line(margin, 28, dims.w - margin, 28);
-      break;
+  // Title
+  pdf.setFont(font, "bold");
+  pdf.setFontSize(look.titleSize);
+  const titleLines: string[] = pdf.splitTextToSize(doc.title, maxWidth);
+  const titleStep = look.titleSize * 0.42;
+  const titleTop = look.header === "frame" ? 30 : 25;
+  const titleEnd = titleTop + (titleLines.length - 1) * titleStep;
+  let titleColor = primary;
+
+  if (look.header === "band") {
+    pdf.setFillColor(primary);
+    pdf.rect(0, 0, dims.w, titleEnd + 10, "F");
+    titleColor = "#ffffff";
+  } else if (look.header === "dots") {
+    pdf.setFillColor(accent);
+    pdf.circle(dims.w - 12, 10, 18, "F");
+    pdf.setFillColor(secondary);
+    pdf.circle(dims.w - 34, 4, 9, "F");
+  } else if (look.header === "stripes") {
+    [primary, secondary, accent].forEach((c, i) => {
+      pdf.setFillColor(c);
+      pdf.rect(margin + i * 14, 8, 12, 5, "F");
+    });
+  } else if (look.header === "bar") {
+    pdf.setFillColor(primary);
+    pdf.rect(margin - 6, titleTop - look.titleSize * 0.3, 2.5, titleEnd - titleTop + look.titleSize * 0.36, "F");
   }
 
+  pdf.setTextColor(titleColor);
+  titleLines.forEach((line, i) => {
+    pdf.text(line, centred ? dims.w / 2 : startX, titleTop + i * titleStep, { align: centred ? "center" : align });
+  });
+
+  // Line under the title
+  pdf.setDrawColor(secondary);
+  const titleWidth = Math.max(...titleLines.map((l) => pdf.getTextWidth(l)));
+  if (look.header === "underline") {
+    pdf.setLineWidth(1);
+    pdf.line(margin, titleEnd + 3.5, dims.w - 15, titleEnd + 3.5);
+  } else if (look.header === "rule") {
+    pdf.setLineWidth(0.3);
+    pdf.line(margin, titleEnd + 3.5, dims.w - 15, titleEnd + 3.5);
+  } else if (look.header === "double") {
+    pdf.setLineWidth(0.4);
+    pdf.line(margin, titleEnd + 3, dims.w - 15, titleEnd + 3);
+    pdf.line(margin, titleEnd + 4.6, dims.w - 15, titleEnd + 4.6);
+  } else if (look.header === "centered" || look.header === "frame") {
+    pdf.setLineWidth(0.6);
+    pdf.line(dims.w / 2 - 14, titleEnd + 4, dims.w / 2 + 14, titleEnd + 4);
+  } else if (look.header === "box") {
+    pdf.setLineWidth(0.7);
+    pdf.rect(margin - 4, titleTop - 10, Math.min(titleWidth + 8, maxWidth + 8), titleEnd - titleTop + 15);
+  }
+
+  y = titleEnd + (look.header === "band" ? 18 : 10);
   pdf.setFontSize(9);
-  pdf.setTextColor(140, 140, 140);
-  pdf.setFont(fontFamily, "normal");
-  pdf.text(`Generated ${new Date().toLocaleDateString()} • ${templateId}`, margin, 35);
-  y = 42;
+  pdf.setTextColor(muted);
+  pdf.setFont(font, "normal");
+  pdf.text(new Date().toLocaleDateString(), centred ? dims.w / 2 : startX, y, { align: centred ? "center" : align });
+  y += 8;
 
   // Body
   const blocks = parseHtmlToBlocks(doc.content);
-  const bodySize = style.bodySize;
+  const bodySize = look.bodySize;
   const bodyLine = bodySize * 0.55;
   const headingSizes: Record<number, number> = { 1: bodySize + 8, 2: bodySize + 6, 3: bodySize + 4, 4: bodySize + 2, 5: bodySize + 1, 6: bodySize };
 
   const checkBreak = (need: number) => {
     if (y + need > pageBottom) {
       pdf.addPage();
-      y = margin;
+      paintPage();
+      y = margin + 4;
     }
   };
 
-  const writeWrapped = (text: string, size: number, bold: boolean, color: [number, number, number], indent = 0) => {
+  const writeWrapped = (content: string, size: number, bold: boolean, color: string, indent = 0) => {
     pdf.setFontSize(size);
-    pdf.setFont(fontFamily, bold ? "bold" : "normal");
-    pdf.setTextColor(color[0], color[1], color[2]);
+    pdf.setFont(font, bold ? "bold" : "normal");
     const lh = size * 0.55;
     const wrapWidth = maxWidth - indent;
-    const lines: string[] = pdf.splitTextToSize(text, wrapWidth);
+    const lines: string[] = pdf.splitTextToSize(content, wrapWidth);
     for (const line of lines) {
       checkBreak(lh);
-      const x = isRtl ? dims.w - margin - indent : margin + indent;
-      pdf.text(line, x, y, { align: isRtl ? "right" : "left" });
+      pdf.setTextColor(color); // set here: a new page repaints with other colours
+      pdf.text(line, isRtl ? startX - indent : margin + indent, y, { align });
       y += lh;
     }
   };
@@ -264,20 +267,20 @@ function renderPdf(
       case "heading": {
         const size = headingSizes[b.level || 1] || bodySize + 4;
         y += size * 0.4;
-        writeWrapped(b.content, size, true, style.titleColor);
+        writeWrapped(b.content, size, true, primary);
         y += size * 0.2;
         break;
       }
       case "paragraph":
       case "text":
-        writeWrapped(b.content, bodySize, false, [40, 40, 40]);
+        writeWrapped(b.content, bodySize, false, text);
         y += bodyLine * 0.4;
         break;
       case "bullet":
-        writeWrapped(`• ${b.content}`, bodySize, false, [40, 40, 40], 4);
+        writeWrapped(`• ${b.content}`, bodySize, false, text, 4);
         break;
       case "numbered":
-        writeWrapped(`${b.level}. ${b.content}`, bodySize, false, [40, 40, 40], 4);
+        writeWrapped(`${b.level}. ${b.content}`, bodySize, false, text, 4);
         break;
       case "linebreak":
         y += bodyLine;
@@ -290,8 +293,8 @@ function renderPdf(
   for (let p = 1; p <= total; p++) {
     pdf.setPage(p);
     pdf.setFontSize(8);
-    pdf.setTextColor(150, 150, 150);
-    pdf.setFont(fontFamily, "normal");
+    pdf.setTextColor(muted);
+    pdf.setFont(font, "normal");
     pdf.text(`Page ${p} of ${total}`, dims.w / 2, dims.h - 6, { align: "center" });
   }
 
@@ -405,7 +408,7 @@ export async function generatePdfsClient(opts: GenerateClientOptions): Promise<C
 
     onProgress?.(i, total, `Generating "${doc.title}"...`);
     // We use the probe doc itself as our render target (already has font loaded)
-    const blob = renderPdfWithDoc(probe, doc, template, pageSize, language, fontFamily);
+    const blob = renderPdf(probe, doc, template, pageSize, language, fontFamily);
     const url = URL.createObjectURL(blob);
     results.push({ title: doc.title, url, blob, sizeBytes: blob.size });
   }
@@ -413,20 +416,3 @@ export async function generatePdfsClient(opts: GenerateClientOptions): Promise<C
   onProgress?.(total, total, "Complete!");
   return results;
 }
-
-// Renders into an existing pdf doc (so we can pre-load fonts).
-function renderPdfWithDoc(
-  pdf: JsPdfType,
-  doc: DocumentSection,
-  templateId: string,
-  pageSize: string,
-  language: string,
-  fontFamily: string,
-): Blob {
-  // Just delegate to renderPdf body via a constructor wrapper — simplest:
-  // re-implement by replacing the constructor call with our pre-built doc.
-  // To avoid duplication, we monkey-patch a tiny shim:
-  const FakeCtor = function () { return pdf; } as unknown as typeof import("jspdf").jsPDF;
-  return renderPdf(FakeCtor, doc, templateId, pageSize, language, fontFamily);
-}
-
