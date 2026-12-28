@@ -1,5 +1,6 @@
 // The 3D world of the love game on /love-coupon-maker. Plain three.js, no React; loaded only when the page opens.
 import * as THREE from "three";
+import { makeBloom } from "./flowers";
 
 export type Bud = { id: number; color: string; open: boolean; kind: number; hidden?: boolean };
 export type Catch = "heart" | "gold" | "drop";
@@ -55,7 +56,7 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   // ── shared materials and shapes ────────────────────────────────────────
   const steps = new THREE.DataTexture(new Uint8Array([165, 215, 255]), 3, 1, THREE.RedFormat);
   steps.needsUpdate = true;
-  const toon = (color: string) => new THREE.MeshToonMaterial({ color, gradientMap: steps });
+  const toon = (color: string, extra?: Partial<THREE.MeshToonMaterialParameters>) => new THREE.MeshToonMaterial({ color, gradientMap: steps, ...extra });
   const flat = (color: string) => new THREE.MeshBasicMaterial({ color });
   const ball = new THREE.SphereGeometry(1, 24, 18);
   const tube = new THREE.CylinderGeometry(1, 1, 1, 10);
@@ -105,7 +106,7 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   // ── the floating island ────────────────────────────────────────────────
   const grass = toon(LOOK.Rose.grass);
   const rim = toon(LOOK.Rose.rim);
-  const leaf = toon(LOOK.Rose.leaf);
+  const leaf = toon(LOOK.Rose.leaf, { side: THREE.DoubleSide }); // flower leaves are flat blades
   const blossom = toon(LOOK.Rose.blossom);
   const soil = toon("#B97F5E");
   const rock = toon("#8E5C4A");
@@ -336,7 +337,7 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
 
   // Bunting from the cottage to the tree.
   const flagGeo = new THREE.ConeGeometry(0.19, 0.36, 3);
-  const flagMats = ["#FF6B8B", "#FFC531", "#4FBDEB", "#A983FF", "#FF9F4A"].map(toon);
+  const flagMats = ["#FF6B8B", "#FFC531", "#4FBDEB", "#A983FF", "#FF9F4A"].map((c) => toon(c));
   const string = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-4.3, 3.0, -3.8), new THREE.Vector3(0, 4.7, -6.6), new THREE.Vector3(4.4, 2.7, -4));
   mesh(new THREE.TubeGeometry(string, 40, 0.018, 5), cream, [0, 0, 0], 1, scene);
   const flags = Array.from({ length: 19 }, (_, i) => {
@@ -512,16 +513,12 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   let ouch = 0;
 
   // ── flowers ────────────────────────────────────────────────────────────
-  const SHAPES = [
-    { rings: [{ n: 5, len: 0.34, wide: 0.26, open: 0.2, turn: 0 }, { n: 4, len: 0.24, wide: 0.2, open: 0.85, turn: 0.6 }], centre: "#FFD54A" },
-    { rings: [{ n: 6, len: 0.33, wide: 0.22, open: 0.95, turn: 0 }], centre: "#FFD54A" },
-    { rings: [{ n: 13, len: 0.37, wide: 0.1, open: 0.14, turn: 0 }], centre: "#C98A4B" },
-    { rings: [{ n: 9, len: 0.36, wide: 0.13, open: 0.1, turn: 0 }], centre: "#FFC531" },
-  ].map((shape) => ({ ...shape, mat: toon(shape.centre) }));
-  type Flower = Bud & { group: THREE.Group; head: THREE.Group; sepals: THREE.Group; petals: THREE.Group[]; petalMat: THREE.MeshToonMaterial; face: THREE.Group; marker: THREE.Sprite; hit: THREE.Mesh; k: number; size: number };
+  type Flower = Bud & { group: THREE.Group; bloom: THREE.Group; head: THREE.Group; sepals: THREE.Group; petals: THREE.Group[]; face: THREE.Group; bud: THREE.Group; glints: THREE.Group; marker: THREE.Sprite; hit: THREE.Mesh; own: { dispose(): void }[]; k: number; size: number };
   const flowers = new Map<number, Flower>();
-  const petalGeo = new THREE.SphereGeometry(1, 16, 12);
-  const grinGeo = new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI);
+  // Three little stars that circle an opened flower.
+  const glintGeo = new THREE.OctahedronGeometry(1);
+  const glintMat = flat("#FFF6B0");
+  const bloomMats = { toon, leaf, dark, white: flat("#ffffff"), blush: flat("#FF86A6"), ball };
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   const ringMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthWrite: false });
   const ring = mesh(new THREE.RingGeometry(0.62, 0.76, 40), ringMat, [0, 0.035, 0], 1, scene);
@@ -531,71 +528,43 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   const makeFlower = (bud: Bud): Flower => {
     const group = new THREE.Group();
     shadow(group, 1.3);
-    mesh(tube, leaf, [0, 0.38, 0], [0.055, 0.76, 0.055], group);
-    for (const side of [-1, 1]) mesh(ball, leaf, [side * 0.22, 0.3, 0], [0.26, 0.055, 0.13], group).rotation.z = side * 0.55;
-    const head = new THREE.Group();
-    head.position.y = 0.85;
-    head.rotation.x = 0.5;
-    const petalMat = toon(bud.color);
-    const shape = SHAPES[bud.kind] ?? SHAPES[0];
-    const petals = shape.rings.flatMap((ring) =>
-      Array.from({ length: ring.n }, (_, i) => {
-        const around = new THREE.Group();
-        around.rotation.y = (i / ring.n) * TAU + ring.turn;
-        const hinge = new THREE.Group();
-        hinge.userData.open = ring.open;
-        mesh(petalGeo, petalMat, [ring.len, 0, 0], [ring.len, 0.1, ring.wide], hinge);
-        around.add(hinge);
-        head.add(around);
-        return hinge;
-      }),
-    );
-    const sepals = new THREE.Group();
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * TAU + 0.5;
-      const sepal = mesh(petalGeo, leaf, [Math.cos(a) * 0.16, 0.12, Math.sin(a) * 0.16], [0.1, 0.27, 0.1], sepals);
-      sepal.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4);
-    }
-    head.add(sepals);
-    const face = new THREE.Group();
-    mesh(ball, shape.mat, [0, 0.06, 0], [0.27, 0.19, 0.27], face);
-    for (const x of [-0.085, 0.085]) mesh(ball, dark, [x, 0.235, 0.085], 0.034, face);
-    for (const x of [-0.165, 0.165]) mesh(ball, pink, [x, 0.2, 0.14], [0.045, 0.025, 0.035], face);
-    const grin = mesh(grinGeo, dark, [0, 0.215, 0.16], 1, face);
-    grin.rotation.set(-0.9, 0, Math.PI);
-    head.add(face);
-    group.add(head);
+    const { bloom, head, petals, sepals, face, bud: closed, own } = makeBloom(bud.kind, bud.color, bloomMats);
+    group.add(bloom);
+    const glints = new THREE.Group();
+    glints.position.y = 1.05;
+    for (let i = 0; i < 3; i++) mesh(glintGeo, glintMat, [Math.cos((i / 3) * TAU) * 0.62, (i - 1) * 0.14, Math.sin((i / 3) * TAU) * 0.62], [0.035, 0.07, 0.035], glints);
+    group.add(glints);
     const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, color: "#FF5A80" }));
     marker.position.y = 1.85;
     group.add(marker);
     const hit = mesh(ball, hitMat, [0, 0.9, 0], 0.8, group);
     hit.userData.id = bud.id;
     scene.add(group);
-    return { ...bud, group, head, sepals, petals, petalMat, face, marker, hit, k: bud.open ? 1 : 0, size: 1 };
+    return { ...bud, group, bloom, head, sepals, petals, face, bud: closed, glints, marker, hit, own, k: bud.open ? 1 : 0, size: 1 };
+  };
+  const dropFlower = (f: Flower) => {
+    scene.remove(f.group);
+    f.own.forEach((o) => o.dispose());
+    (f.marker.material as THREE.Material).dispose();
   };
 
   const setFlowers = (list: Bud[]) => {
     for (const [id, f] of flowers) {
       if (list.some((b) => b.id === id)) continue;
-      scene.remove(f.group);
-      f.petalMat.dispose();
-      (f.marker.material as THREE.Material).dispose();
+      dropFlower(f);
       flowers.delete(id);
     }
     const n = list.length;
     list.forEach((bud, i) => {
       let f = flowers.get(bud.id);
-      if (f && f.kind !== bud.kind) {
-        scene.remove(f.group);
-        f.petalMat.dispose();
-        (f.marker.material as THREE.Material).dispose();
+      if (f && (f.kind !== bud.kind || f.color !== bud.color)) {
+        dropFlower(f); // petal colours are baked into the geometry
         f = undefined;
       }
       if (!f) flowers.set(bud.id, (f = makeFlower(bud)));
       else if (bud.open && !f.open) burst(f.group.position, bud.color, 14);
       f.open = bud.open;
       f.group.visible = !bud.hidden;
-      f.petalMat.color.set(bud.color);
       // One tidy ring for a few flowers, a sunflower spiral when there are many.
       const spiral = n > 12;
       const r = spiral ? Math.sqrt(2.1 ** 2 + (5.4 ** 2 - 2.1 ** 2) * ((i + 0.5) / n)) : n === 1 ? 2.6 : 4.1;
@@ -979,13 +948,25 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     for (const f of flowers.values()) {
       f.k = opts.still ? Number(f.open) : THREE.MathUtils.clamp(f.k + (f.open ? dt * 1.6 : -dt * 2), 0, 1);
       const k = f.open ? easeBack(f.k) : f.k;
-      for (const p of f.petals) p.rotation.z = THREE.MathUtils.lerp(1.25, p.userData.open, k);
+      const beat = opts.still ? 0 : amb;
+      for (const p of f.petals) {
+        p.rotation.z = THREE.MathUtils.lerp(1.6, p.userData.open, k) + Math.sin(beat * 3.5 + p.userData.i * 1.3) * 0.05 * f.k;
+        p.position.x = p.userData.out * (0.45 + 0.55 * k);
+        p.scale.setScalar(Math.max(0.001, k)); // tucked inside while it is a bud
+      }
       f.sepals.scale.setScalar(Math.max(0.001, 1 - f.k));
-      f.head.scale.setScalar(1 + 0.2 * (1 - f.k) + 0.08 * f.k);
-      f.face.scale.setScalar(0.45 + 0.55 * k);
-      f.head.rotation.z = Math.sin(amb * 1.7 + f.id) * 0.07;
+      f.bud.scale.setScalar(Math.max(0.001, 1 - f.k));
+      // Open flowers dance: a sway from the root and a little bounce.
+      const hop = opts.still ? 0 : (Math.abs(Math.sin(beat * 2.6 + f.id)) - 0.6) * 0.09 * f.k;
+      const size = 1.2 + 0.2 * f.k;
+      f.head.scale.set(size * (1 - hop * 0.5), size * (1 + hop), size * (1 - hop * 0.5));
+      f.face.scale.setScalar(Math.max(0.001, k));
+      f.bloom.rotation.z = opts.still ? 0 : Math.sin(beat * 2.6 + f.id) * (0.03 + 0.05 * f.k);
+      f.glints.visible = f.k === 1;
+      f.glints.rotation.y = beat * 1.2 + f.id;
+      f.glints.scale.setScalar(1 + Math.sin(beat * 5 + f.id) * 0.08);
       f.marker.visible = !f.open;
-      f.marker.position.y = 1.75 + Math.sin(amb * 3 + f.id) * 0.12;
+      f.marker.position.y = 1.85 + Math.sin(amb * 3 + f.id) * 0.12;
       f.marker.scale.setScalar(0.42);
     }
 
