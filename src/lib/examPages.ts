@@ -34,7 +34,7 @@ export const EXAM_PAGES: ExamPage[] = [
   {
     slug: "jkssb-photo-signature-size",
     name: "JKSSB 2027: signature and certificate size",
-    title: "JKSSB 2027 Signature Size (10-20 KB) for SI and Junior Assistant | PDFly",
+    title: "JKSSB 2027 Signature Size (10-20 KB): SI, Junior Assistant | PDFly",
     description:
       "JKSSB Advt 13 and 14 of 2026: signature 10-20 KB, certificates PDF up to 200 KB, photo is captured live. Free resizer that runs in your browser.",
     lang: "en",

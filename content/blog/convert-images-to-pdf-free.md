@@ -1,5 +1,6 @@
 ---
 title: Converting Images to PDF Without Losing an Afternoon to Format Errors
+metaTitle: Convert Images to PDF Without Format Errors (HEIC, RAW)
 excerpt: Most free converters choke on HEIC photos from an iPhone or RAW files from a camera. Here is what actually happens to each format on the way into a PDF, and why that matters for the result you get back.
 category: Image Tools
 tags: Image to PDF, HEIC, RAW

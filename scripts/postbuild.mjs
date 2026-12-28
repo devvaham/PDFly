@@ -325,7 +325,7 @@ const allRoutes = [
   ...ROUTES,
   ...blogPosts.map((p) => ({
     path: `/blog/${p.slug}`,
-    title: `${p.title} | PDFly`,
+    title: `${p.metaTitle ?? p.title} | PDFly`,
     description: p.excerpt,
     priority: 0.6,
     changefreq: "monthly",

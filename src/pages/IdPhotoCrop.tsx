@@ -71,7 +71,7 @@ const IdPhotoCrop = () => {
     <PdfToolLayout
       slug="id-photo-crop"
       title="ID Photo Crop for PVC Card Printing"
-      metaTitle="Aadhaar/PAN Photo Crop for PVC Printing — Free, In Your Browser | PDFly"
+      metaTitle="Aadhaar/PAN Photo Crop for PVC Printing — Free | PDFly"
       metaDescription="Crop and resize a photo to exact Aadhaar, PAN, or Voter ID PVC card dimensions at 600 DPI. Centre-crop, exact pixel output, target file size. 100% browser-based, no upload."
       tagline="Crop a photo to the exact pixel dimensions PVC card printers expect for Aadhaar, PAN, or Voter ID — right in your browser."
       faqs={[

@@ -1,5 +1,6 @@
 ---
 title: Devanagari and Arabic Now Render on Both Sides. Here's Exactly What Changed.
+metaTitle: Hindi (Devanagari) and Arabic Text in PDFs: What Changed
 excerpt: For months the API only rendered Latin text while the browser tool handled Hindi and Arabic. That gap is closed. This is what still isn't covered, and why, stated plainly rather than left for you to discover mid-project.
 category: API & Developers
 tags: Devanagari, Arabic, internationalization

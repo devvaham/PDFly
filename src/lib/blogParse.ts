@@ -7,6 +7,8 @@
 export interface BlogPost {
   slug: string;
   title: string;
+  /** Shorter <title> for search results; the H1 keeps `title`. */
+  metaTitle?: string;
   excerpt: string;
   content: string;
   category: string;
@@ -36,6 +38,7 @@ export function parsePost(slug: string, raw: string): BlogPost {
   return {
     slug,
     title: meta.title,
+    metaTitle: meta.metaTitle,
     excerpt: meta.excerpt,
     content,
     category: meta.category ?? "",
