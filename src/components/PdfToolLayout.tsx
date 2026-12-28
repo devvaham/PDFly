@@ -19,6 +19,8 @@ const OTHER_TOOLS = [
   { href: "/rotate-pdf", label: "Rotate PDF" },
   { href: "/delete-pdf-pages", label: "Delete PDF Pages" },
   { href: "/reorder-pdf-pages", label: "Reorder PDF Pages" },
+  { href: "/2027-calendar", label: "2027 Calendar" },
+  { href: "/2027-photo-calendar", label: "2027 Photo Calendar" },
 ];
 
 interface Props {
