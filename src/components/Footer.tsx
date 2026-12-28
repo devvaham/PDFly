@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Github, Mail } from "lucide-react";
 import { CATEGORIES, toolsIn } from "@/lib/categories";
 import { Brand } from "@/components/Header";
-import { EXAM_PAGES, pagePath } from "@/lib/examPages";
 import { ApiStatusBadge } from "@/components/ApiStatusBadge";
 
 export const Footer = () => {
@@ -38,9 +37,7 @@ export const Footer = () => {
                 <li><Link to="/blog" className="text-muted-foreground hover:text-foreground transition-colors">Blog</Link></li>
                 <li><Link to="/exam/ssc-signature-size" className="text-muted-foreground hover:text-foreground transition-colors">SSC signature size</Link></li>
                 <li><Link to="/exam/upsc-photo-signature-size" className="text-muted-foreground hover:text-foreground transition-colors">UPSC photo &amp; signature</Link></li>
-                {EXAM_PAGES.map((e) => (
-                  <li key={e.slug}><Link to={pagePath(e)} className="text-muted-foreground hover:text-foreground transition-colors">{e.dir ? e.name.split(":")[0] : `${e.name.split(":")[0]} upload size`}</Link></li>
-                ))}
+                <li><Link to="/upload-limits" className="text-muted-foreground hover:text-foreground transition-colors">Upload size limits by country</Link></li>
                 <li><Link to="/id-photo-crop" className="text-muted-foreground hover:text-foreground transition-colors">Aadhaar / PAN photo crop</Link></li>
               </ul>
             </div>

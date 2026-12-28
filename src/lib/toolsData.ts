@@ -50,7 +50,7 @@ export const TOOLS_DATA: ToolData[] = [
     href: "/sign-pdf",
     slug: "sign-pdf",
     label: "Sign PDF",
-    desc: "Draw your signature, tap where it goes and download.",
+    desc: "Draw or upload your signature, tap where it goes and download.",
     accepts: "One PDF",
   },
   {

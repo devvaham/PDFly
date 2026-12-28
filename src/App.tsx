@@ -49,6 +49,7 @@ const ReorderPages = lazy(() => import("./pages/ReorderPages"));
 const SscSignatureSize = lazy(() => import("./pages/exam/SscSignatureSize"));
 const UpscPhotoSignatureSize = lazy(() => import("./pages/exam/UpscPhotoSignatureSize"));
 const ExamGuidePage = lazy(() => import("./pages/exam/ExamGuidePage"));
+const UploadLimits = lazy(() => import("./pages/UploadLimits"));
 
 import { COUNTRY_PAGES } from "./lib/calendarData";
 
@@ -136,6 +137,8 @@ const App = () => (
                 <Route path="/exam/:slug" element={<ExamGuidePage />} />
                 <Route path="/photo/:slug" element={<ExamGuidePage />} />
                 <Route path="/tax/:slug" element={<ExamGuidePage />} />
+                <Route path="/upload/:slug" element={<ExamGuidePage />} />
+                <Route path="/upload-limits" element={<UploadLimits />} />
                 <Route path="/2027-calendar" element={<Calendar2027 key="print" mode="print" />} />
                 <Route path="/2027-photo-calendar" element={<Calendar2027 key="photo" mode="photo" />} />
                 <Route path="/julian-calendar-2027" element={<Calendar2027 key="julian" mode="julian" />} />

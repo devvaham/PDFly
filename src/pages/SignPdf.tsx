@@ -4,61 +4,77 @@ import { PdfToolLayout } from "@/components/PdfToolLayout";
 import { PdfDropzone } from "@/components/PdfDropzone";
 import { NextSteps } from "@/components/NextSteps";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DrawPad } from "@/components/DrawPad";
 import { useToast } from "@/hooks/use-toast";
 import { downloadBlob, openPdf, renderPage } from "@/lib/pdfTools/render";
-import type { Placement } from "@/lib/pdfTools/sign";
+import { readSignaturePhoto } from "@/lib/imageTools/signature";
 
 type Page = { canvas: HTMLCanvasElement; rotate: number; toPdf: (x: number, y: number) => number[]; width: number; height: number };
-type Placed = Placement & { id: number; left: number; top: number; wide: number };
+type Placed = { id: number; page: number; left: number; top: number; wide: number };
 
-/** A box to draw a signature in with a finger or mouse. Gives back a PNG with a clear background. */
-const Pad = ({ onChange }: { onChange: (png: string) => void }) => {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const down = useRef(false);
-  const point = (e: React.PointerEvent) => {
-    const c = ref.current!;
-    const r = c.getBoundingClientRect();
-    return [((e.clientX - r.left) * c.width) / r.width, ((e.clientY - r.top) * c.height) / r.height] as const;
+/** Sign on paper, photograph it, and lift the ink off the page. */
+const Upload = ({ onChange }: { onChange: (signature: HTMLCanvasElement | null) => void }) => {
+  const [file, setFile] = useState<Blob | null>(null);
+  const [removePaper, setRemovePaper] = useState(true);
+  const [preview, setPreview] = useState<HTMLCanvasElement | null>(null);
+  const [error, setError] = useState("");
+  const run = useRef(0);
+
+  const read = async (picked: Blob, remove: boolean) => {
+    const mine = ++run.current;
+    setError("");
+    setPreview(null);
+    onChange(null);
+    try {
+      const signature = await readSignaturePhoto(picked, remove);
+      if (mine !== run.current) return;
+      signature.className = "max-h-40 max-w-full mx-auto";
+      signature.setAttribute("aria-label", "Your signature");
+      setPreview(signature);
+      onChange(signature);
+    } catch (e) {
+      if (mine === run.current) setError((e as Error).message.startsWith("No signature") ? (e as Error).message : "Could not open this image. Try a JPG or PNG.");
+    }
   };
+
   return (
-    <div>
-      <canvas
-        ref={ref}
-        width={600}
-        height={200}
-        aria-label="Draw your signature here"
-        className="w-full rounded-xl border-2 border-dashed border-border bg-white touch-none cursor-crosshair"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          down.current = true;
-          const g = ref.current!.getContext("2d")!;
-          g.lineWidth = 4;
-          g.lineCap = g.lineJoin = "round";
-          g.strokeStyle = "#0b1f66";
-          g.beginPath();
-          g.moveTo(...point(e));
-        }}
-        onPointerMove={(e) => {
-          if (!down.current) return;
-          const g = ref.current!.getContext("2d")!;
-          g.lineTo(...point(e));
-          g.stroke();
-        }}
-        onPointerUp={() => {
-          down.current = false;
-          onChange(ref.current!.toDataURL("image/png"));
-        }}
-      />
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => {
-          ref.current!.getContext("2d")!.clearRect(0, 0, 600, 200);
-          onChange("");
-        }}
-      >
-        Clear
-      </Button>
+    <div className="space-y-3">
+      <label className="block text-sm">
+        <span className="sr-only">Choose a photo of your signature</span>
+        <input
+          type="file"
+          accept="image/*"
+          className="w-full text-sm file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:text-primary-foreground"
+          onChange={async (e) => {
+            let picked: Blob | undefined = e.target.files?.[0];
+            if (!picked) return;
+            const { isHeic, convertHeicToJpeg } = await import("@/lib/imageConverter");
+            if (isHeic(picked.type, (picked as File).name)) picked = await convertHeicToJpeg(picked as File).catch(() => picked!);
+            setFile(picked);
+            void read(picked, removePaper);
+          }}
+        />
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={removePaper}
+          onChange={(e) => {
+            setRemovePaper(e.target.checked);
+            if (file) void read(file, e.target.checked);
+          }}
+        />
+        Remove the white paper behind it
+      </label>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {/* A canvas, not an <img>: a data URL in the page could end up in a session recording. */}
+      {preview && (
+        <div
+          className="rounded-xl border border-border bg-white p-3"
+          ref={(el) => el && el.firstChild !== preview && el.replaceChildren(preview)}
+        />
+      )}
     </div>
   );
 };
@@ -66,7 +82,7 @@ const Pad = ({ onChange }: { onChange: (png: string) => void }) => {
 const SignPdf = () => {
   const [files, setFiles] = useState<File[]>([]);
   const [pages, setPages] = useState<Page[]>([]);
-  const [png, setPng] = useState("");
+  const [sig, setSig] = useState<HTMLCanvasElement | null>(null);
   const [placed, setPlaced] = useState<Placed[]>([]);
   const [size, setSize] = useState(30);
   const [busy, setBusy] = useState(false);
@@ -102,19 +118,24 @@ const SignPdf = () => {
     }
   };
 
+  const sign = (signature: HTMLCanvasElement | null) => {
+    setSig(signature);
+    setMade(null);
+  };
+
+  /** How tall the signature is as a share of the page, for a width given as a share of the page. */
+  const tallOn = (page: Page, wide: number) => (sig ? (wide * page.width * sig.height) / sig.width / page.height : 0);
+
   const place = (e: React.MouseEvent<HTMLDivElement>, index: number) => {
-    if (!png) {
-      toast({ title: "Draw your signature first" });
+    if (!sig) {
+      toast({ title: "Add your signature first" });
       return;
     }
-    const page = pages[index];
     const r = e.currentTarget.getBoundingClientRect();
     const wide = size / 100;
-    const tall = (wide * page.width) / 3 / page.height; // the pad is 3 wide to 1 high
     const left = Math.min(1 - wide, Math.max(0, (e.clientX - r.left) / r.width - wide / 2));
-    const top = Math.min(1 - tall, Math.max(0, (e.clientY - r.top) / r.height - tall / 2));
-    const [x, y] = page.toPdf(left * page.width, (top + tall) * page.height);
-    setPlaced((all) => [...all, { id: nextId.current++, page: index, x, y, width: wide * page.width, rotate: page.rotate, left, top, wide }]);
+    const top = Math.max(0, Math.min(1 - tallOn(pages[index], wide), (e.clientY - r.top) / r.height - tallOn(pages[index], wide) / 2));
+    setPlaced((all) => [...all, { id: nextId.current++, page: index, left, top, wide }]);
     setMade(null);
   };
 
@@ -122,7 +143,13 @@ const SignPdf = () => {
     setBusy(true);
     try {
       const { signPdf } = await import("@/lib/pdfTools/sign");
-      const blob = await signPdf(files[0], png, placed);
+      // Worked out now, from the signature as it is, so the file always matches what is on screen.
+      const places = placed.map((s) => {
+        const page = pages[s.page];
+        const [x, y] = page.toPdf(s.left * page.width, (s.top + tallOn(page, s.wide)) * page.height);
+        return { page: s.page, x, y, width: s.wide * page.width, rotate: page.rotate };
+      });
+      const blob = await signPdf(files[0], sig!.toDataURL("image/png"), places);
       const name = files[0].name.replace(/\.pdf$/i, "") + "_signed.pdf";
       setMade(new File([blob], name, { type: "application/pdf" }));
       downloadBlob(blob, name);
@@ -137,13 +164,14 @@ const SignPdf = () => {
     <PdfToolLayout
       slug="sign-pdf"
       title="Sign PDF"
-      metaTitle="Sign PDF Free: Draw and Place Your Signature | PDFly"
-      metaDescription="Draw your signature, tap the page where it goes and download. Free, no account, and your document stays on your device."
-      tagline="Draw your signature, tap where it goes, download. Your document is not sent anywhere."
-      howToSteps={["Choose a PDF.", "Draw your signature in the box.", "Tap each place on the page where it should appear, then download."]}
+      metaTitle="Sign PDF Free: Draw or Upload Your Signature | PDFly"
+      metaDescription="Draw your signature or upload a photo of it, tap the page where it goes and download. Free, no account, and your document stays on your device."
+      tagline="Draw your signature or upload a photo of it, tap where it goes, download. Your document is not sent anywhere."
+      howToSteps={["Choose a PDF.", "Draw your signature in the box, or upload a photo of it signed on white paper.", "Tap each place on the page where it should appear, then download."]}
       faqs={[
         { q: "Is this a digital signature?", a: "No. It places a picture of your signature on the page. That is enough for many forms and letters. If you are asked for a certificate-based or Aadhaar e-sign, use that service instead." },
-        { q: "Can I sign on my phone?", a: "Yes. Draw with your finger, then tap the page." },
+        { q: "Can I sign on my phone?", a: "Yes. Draw with your finger or take a photo of your signature, then tap the page." },
+        { q: "Can I upload a photo of my signature?", a: "Yes. Sign on white paper with a dark pen, photograph it and upload it. PDFly removes the paper and keeps the ink. If the result looks wrong, turn that option off." },
         { q: "Is my signature saved?", a: "No. It stays in this tab and is gone when you close it." },
         { q: "Is my file uploaded?", a: "No. The signature is added inside your browser." },
       ]}
@@ -156,7 +184,14 @@ const SignPdf = () => {
       )}
       {pages.length > 0 && (
         <div className="mt-6 space-y-4">
-          <Pad onChange={(p) => { setPng(p); setMade(null); }} />
+          <Tabs defaultValue="draw" onValueChange={() => sign(null)}>
+            <TabsList className="grid grid-cols-2 w-full max-w-xs">
+              <TabsTrigger value="draw">Draw it</TabsTrigger>
+              <TabsTrigger value="upload">Upload a photo</TabsTrigger>
+            </TabsList>
+            <TabsContent value="draw"><DrawPad ink="Blue" onChange={sign} /></TabsContent>
+            <TabsContent value="upload"><Upload onChange={sign} /></TabsContent>
+          </Tabs>
           <label className="flex items-center gap-3 text-sm">
             Signature width
             <input type="range" min={15} max={60} value={size} onChange={(e) => setSize(Number(e.target.value))} className="flex-1" />
@@ -166,23 +201,18 @@ const SignPdf = () => {
             <div key={i} className="relative rounded-lg overflow-hidden border border-border bg-white">
               <div ref={(el) => el && el.firstChild !== p.canvas && el.replaceChildren(p.canvas)} />
               <div className="absolute inset-0 cursor-pointer" onClick={(e) => place(e, i)}>
-                {placed.filter((s) => s.page === i).map((s) => (
+                {sig && placed.filter((s) => s.page === i).map((s) => (
                   <div key={s.id} className="absolute ring-1 ring-primary" style={{ left: `${s.left * 100}%`, top: `${s.top * 100}%`, width: `${s.wide * 100}%` }}>
-                    {/* A canvas, not an <img>: a data URL in the page could end up in a session recording. */}
                     <canvas
-                      width={600}
-                      height={200}
+                      width={sig.width}
+                      height={sig.height}
                       aria-label="Your signature"
                       className="block w-full"
                       ref={(el) => {
-                        if (!el || !png) return;
-                        const img = new Image();
-                        img.onload = () => {
-                          const g = el.getContext("2d")!;
-                          g.clearRect(0, 0, 600, 200);
-                          g.drawImage(img, 0, 0);
-                        };
-                        img.src = png;
+                        const g = el?.getContext("2d");
+                        if (!g) return;
+                        g.clearRect(0, 0, sig.width, sig.height);
+                        g.drawImage(sig, 0, 0);
                       }}
                     />
                     <button
@@ -198,9 +228,9 @@ const SignPdf = () => {
               </div>
             </div>
           ))}
-          <Button onClick={save} disabled={busy || !png || !placed.length} size="lg" className="w-full">
+          <Button onClick={save} disabled={busy || !sig || !placed.length} size="lg" className="w-full">
             <Download className="w-5 h-5 mr-2" />
-            {!png ? "Draw your signature" : !placed.length ? "Tap a page to place it" : "Download signed PDF"}
+            {!sig ? "Draw or upload your signature" : !placed.length ? "Tap a page to place it" : "Download signed PDF"}
           </Button>
           {made && <NextSteps file={made} from="/sign-pdf" />}
         </div>

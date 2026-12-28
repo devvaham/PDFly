@@ -12,6 +12,7 @@ Tool, exam and blog pages have a Markdown copy at the same URL with `.md` added,
 - [BPSC signature size](/exam/bpsc-signature-size): under 20 KB, photo captured live.
 - [IPPB 2026-27 upload sizes](/exam/ippb-photo-signature-size): photo, signature, thumb impression, declaration.
 - [DSSSB upload sizes](/exam/dsssb-photo-signature-size): photo 480x672 px 50-300 KB, signature and thumb up to 40 KB.
+- [All upload size limits by country and form](/upload-limits): India state exams, visa and passport photos, portal PDF limits, each with its official source.
 
 ## Exact-size tools
 

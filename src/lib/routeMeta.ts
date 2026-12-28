@@ -18,7 +18,7 @@
  * by luck rather than by construction.
  */
 
-import { EXAM_PAGES, pagePath } from "./examPages.ts";
+import { EXAM_PAGES, LIMITS_HUB, pagePath } from "./examPages.ts";
 import { COUNTRY_PAGES } from "./calendarData.ts";
 
 export interface RouteMeta {
@@ -95,9 +95,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/sign-pdf",
-    title: "Sign PDF Free: Draw and Place Your Signature | PDFly",
+    title: "Sign PDF Free: Draw or Upload Your Signature | PDFly",
     description:
-      "Draw your signature, tap the page where it goes and download. Free, no account, and your document stays on your device.",
+      "Draw your signature or upload a photo of it, tap the page where it goes and download. Free, no account, and your document stays on your device.",
     priority: 0.9,
     changefreq: "monthly",
   },
@@ -258,6 +258,7 @@ export const ROUTES: RouteMeta[] = [
     priority: 0.75,
     changefreq: "monthly",
   },
+  { path: LIMITS_HUB.path, title: LIMITS_HUB.metaTitle, description: LIMITS_HUB.description, priority: 0.85, changefreq: "weekly" },
   ...EXAM_PAGES.map((e): RouteMeta => ({
     path: pagePath(e),
     title: e.title,

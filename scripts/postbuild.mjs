@@ -51,7 +51,7 @@ const { ROUTES, SITE_ORIGIN } = await import(
 
 const { TOOL_FAQS } = await import(pathToFileURL(join(root, "src/lib/toolCopy.ts")).href);
 const cal = await import(pathToFileURL(join(root, "src/lib/calendarData.ts")).href);
-const { EXAM_PAGES, pagePath } = await import(pathToFileURL(join(root, "src/lib/examPages.ts")).href);
+const { EXAM_PAGES, LIMITS_HUB, pagePath, REGIONS } = await import(pathToFileURL(join(root, "src/lib/examPages.ts")).href);
 const { parsePost, publishedPosts, renderMarkdown } = await import(
   pathToFileURL(join(root, "src/lib/blogParse.ts")).href
 );
@@ -185,7 +185,16 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
       exam.notes.map((n) => `<p>${esc(n)}</p>`).join("") +
       `<p>Official source, checked ${exam.checked}: ` +
       exam.sources.map((x) => `<a href="${esc(x.url)}">${esc(x.label)}</a>`).join(", ") +
-      ".</p>";
+      `.</p><p>${link(LIMITS_HUB.path, "All upload limits")}</p>`;
+  } else if (path === LIMITS_HUB.path) {
+    body =
+      `<p>${esc(LIMITS_HUB.intro)}</p>` +
+      REGIONS.map(
+        (region) =>
+          `<h2>${esc(region)}</h2><ul>` +
+          EXAM_PAGES.filter((e) => e.region === region).map((e) => `<li>${link(pagePath(e), e.name)}</li>`).join("") +
+          "</ul>",
+      ).join("");
   } else if (calendarFacts(path).length) {
     body = calendarFacts(path)
       .map(([head, lines]) => `<p>${esc(head)}</p>` + (lines.length ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""))
@@ -248,7 +257,7 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
   // JavaScript can get from any page to every tool and guide.
   const nav = [
     ...TOOLS_DATA.map((x) => link(x.href, x.label)),
-    ...ROUTES.filter((r) => /^\/(exam|photo|tax)\//.test(r.path)).map((r) => link(r.path, r.title.replace(/ \| PDFly$/, ""))),
+    link(LIMITS_HUB.path, "Upload size limits"),
     link("/blog", "Blog"),
   ];
   if (path === "/blog") nav.push(...blogPosts.map((p) => link(`/blog/${p.slug}`, p.title)));
