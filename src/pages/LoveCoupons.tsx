@@ -247,11 +247,11 @@ const LoveCoupons = () => {
             ref={canvas}
             tabIndex={0}
             aria-label="A small 3D garden. Use the arrow keys or WASD to walk Pip to a flower bud. The flower buttons below the garden do the same."
-            className={`block w-full touch-pan-y select-none outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white ${garden3d === "off" ? "h-40" : "h-[460px] cursor-pointer sm:h-[560px]"}`}
+            className={`block w-full touch-pan-y select-none outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white ${garden3d === "off" ? "h-36" : "h-[460px] cursor-pointer sm:h-[560px]"}`}
             onKeyDown={(e) => e.key === "Escape" && setSelected(null)}
           />
           {garden3d !== "ready" && (
-            <p className="absolute inset-0 flex items-center justify-center gap-2 px-6 text-center text-sm font-medium" style={{ color: theme === "Midnight" ? "#fff" : "#47172A" }}>
+            <p className={`absolute inset-x-0 top-0 flex items-center justify-center gap-2 px-6 text-center text-sm font-medium ${garden3d === "off" ? "h-36 pt-12" : "h-full"}`} style={{ color: theme === "Midnight" ? "#fff" : "#47172A" }}>
               {garden3d === "loading" ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" /> Planting your garden…
@@ -287,7 +287,8 @@ const LoveCoupons = () => {
           )}
 
           {current && (
-            <div ref={panel} className="absolute inset-x-2 bottom-2 animate-in slide-in-from-bottom-6 sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2">
+            /* Without 3D the stage is short, so the card sits under it instead of on top. */
+            <div ref={panel} className={garden3d === "off" ? "mx-auto max-w-[26rem] p-2" : "absolute inset-x-2 bottom-2 animate-in slide-in-from-bottom-6 sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"}>
               <div className="relative rounded-3xl border-2 border-dashed p-4 shadow-2xl" style={{ background: colors.card, borderColor: colors.accent, color: colors.ink }}>
                 <button type="button" aria-label="Close coupon" className="absolute right-2 top-2 inline-flex h-10 w-10 items-center justify-center rounded-full" onClick={() => setSelected(null)}>
                   <X className="h-4 w-4" />

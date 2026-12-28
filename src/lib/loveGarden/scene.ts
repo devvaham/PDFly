@@ -450,8 +450,8 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     steer();
     wanted = id;
     // Stand just in front of the flower, a little to the side, so the bloom stays visible.
-    const side = f.group.position.x > 0 ? -0.55 : 0.55;
-    goal.set(f.group.position.x + side, f.group.position.z + 0.75);
+    const side = f.group.position.x > 0 ? -1 : 1;
+    goal.set(f.group.position.x + side * f.size, f.group.position.z + 0.45 * f.size);
     if (opts.still) pip.position.set(goal.x, 0, goal.y);
   };
   const walkTo = (e: PointerEvent) => {
