@@ -5,7 +5,7 @@
  * statistical uniformity a human writer rarely produces by accident.
  *
  * ── Why this exists as a separate script, not just the server-side BANNED list ───
- * `api/_lib/handlers/blogHandler.ts` already rejects a handful of banned phrases
+ * The old blog API rejected a handful of banned phrases
  * with a 400 on publish — that check has to be cheap and unambiguous, since it
  * runs on every request. This script is the heavier pass: it also catches
  * leftover template artifacts (an unfilled `{{name}}`, a truncated suffix like
@@ -37,7 +37,7 @@ import { readFileSync } from "node:fs";
 
 /* --------------------------------------------------------- banned phrases */
 /**
- * Superset of api/_lib/handlers/blogHandler.ts's BANNED list, plus more of
+ * The old blog API's banned list, plus more of
  * the specific tells GPT-style models default to when not told otherwise.
  * Keep the two lists in sync when adding to either — the server list must
  * stay conservative (a false positive there is a hard 400 on a real publish

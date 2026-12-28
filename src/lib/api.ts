@@ -108,13 +108,6 @@ export interface FeedbackEntry {
   createdAt: string | null;
 }
 
-export interface AdminPost {
-  slug: string;
-  title: string;
-  category?: string;
-  publishAt?: string;
-  status?: string;
-}
 
 /** Every one of these 403s for a non-admin caller, server-side. */
 export const admin = {
@@ -125,11 +118,4 @@ export const admin = {
       method: "DELETE",
     }),
 
-  // `all=1` includes drafts and future-dated posts, which the public read hides.
-  posts: () => request<{ posts: AdminPost[]; count: number }>("/api/blog?all=1"),
-
-  deletePost: (slug: string) =>
-    request<{ deleted: string }>(`/api/blog?slug=${encodeURIComponent(slug)}`, {
-      method: "DELETE",
-    }),
 };

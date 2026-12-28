@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { loadBlogPosts, sortByDate, postDate, type BlogPost } from "@/lib/blogData";
+import { renderMarkdown } from "@/lib/blogParse";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -87,11 +88,10 @@ const BlogPost = () => {
           </div>
           
           <Card className="p-8 glass">
-            <div className="prose prose-sm max-w-none">
-              {content.split("\n\n").map((p, i) => (
-                <p key={i} className="text-sm text-muted-foreground leading-relaxed mb-4">{p}</p>
-              ))}
-            </div>
+            <div
+              className="prose prose-sm max-w-none dark:prose-invert prose-pre:overflow-x-auto"
+              dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }}
+            />
           </Card>
         </article>
 
@@ -111,7 +111,7 @@ const BlogPost = () => {
           <h3 className="text-lg font-semibold font-display text-foreground mb-4">Related Articles</h3>
           <div className="grid gap-4">
             {related.map((post) => (
-              <Link key={post.slug} to={`/blog/${post.slug}`} className="group">
+              <Link key={post.slug} to={`/blog/${post.slug}`} className="group min-w-0">
                 <Card className="p-4 flex items-center gap-4 hover:shadow-md transition-shadow">
                   
                   <div className="flex-1 min-w-0">

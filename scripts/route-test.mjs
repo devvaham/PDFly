@@ -124,7 +124,6 @@ const EXPECT = {
   "/api/health": null,
   "/api/report-issue": null,
   "/api/system?op=sweep": null,
-  "/api/blog": null,
 
   "/api/account/me": "me",
   "/api/account/keys": "keys",

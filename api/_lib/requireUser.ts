@@ -109,9 +109,8 @@ export async function requireUser(req: VercelRequest, res: VercelResponse): Prom
  * PDF generated. This resolves it on demand instead, so only the handful of
  * admin-gated routes pay for it.
  *
- * One API, not two: a key minted by the admin account can publish blog posts.
- * A key minted by anyone else cannot, no matter what it asks for — the answer
- * comes from the owner's Firebase-verified email, never from the request.
+ * The answer comes from the owner's Firebase-verified email, never from the
+ * request.
  *
  * NOT used for the feedback inbox or the security log. Those carry other
  * users' email addresses, and an API key is a long-lived string that ends up in

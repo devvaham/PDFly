@@ -15,10 +15,8 @@ import { useEffect, useState } from "react";
 
 const Blog = () => {
   /*
-   * Posts come from /blog-index.json, written by scripts/postbuild.mjs from the
-   * same list that produced the prerendered HTML and the sitemap. They used to
-   * be a hardcoded array here, which silently stopped matching the moment the
-   * build started reading Firestore.
+   * Posts are the markdown files in content/blog/, the same ones
+   * scripts/postbuild.mjs prerenders and lists in the sitemap.
    */
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
 

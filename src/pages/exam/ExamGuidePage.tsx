@@ -1,0 +1,124 @@
+import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { PdfToolLayout } from "@/components/PdfToolLayout";
+import NotFound from "@/pages/NotFound";
+import { EXAM_PAGES, type UploadSpec } from "@/lib/examPages";
+import { padJpeg } from "@/lib/imageTools/padJpeg";
+
+/** One upload box of the form: pick a file, get it back inside the limits. */
+const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullable<UploadSpec["image"]> }) => {
+  const [out, setOut] = useState<{ url: string; kb: number; width: number; height: number; over: boolean } | null>(null);
+  const [error, setError] = useState("");
+  const name = item.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, "");
+
+  const fit = async (file: File) => {
+    setError("");
+    setOut(null);
+    try {
+      const { resizeToTarget } = await import("@/lib/imageTools/resizeToTarget");
+      const r = await resizeToTarget(file, {
+        targetBytes: image.maxKB * 1024,
+        exactWidth: image.width,
+        exactHeight: image.height,
+      });
+      const bytes = padJpeg(new Uint8Array(await r.blob.arrayBuffer()), (image.minKB ?? 0) * 1024);
+      setOut({
+        url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: "image/jpeg" })),
+        kb: bytes.length / 1024,
+        width: r.width,
+        height: r.height,
+        over: bytes.length > image.maxKB * 1024,
+      });
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  return (
+    <div className="p-5 rounded-2xl border border-border bg-card">
+      <p className="font-semibold">{item}</p>
+      <p className="text-sm text-muted-foreground mt-1">{rule}</p>
+      <label className="block mt-3 text-sm">
+        <span className="sr-only">Choose your {item} image</span>
+        <input
+          type="file"
+          accept="image/*"
+          className="w-full text-sm file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:text-primary-foreground"
+          onChange={(e) => e.target.files?.[0] && void fit(e.target.files[0])}
+        />
+      </label>
+      {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+      {out && (
+        <div className="mt-3 flex items-center gap-3 text-sm">
+          <img src={out.url} alt={`Your resized ${item}`} className="h-20 w-auto max-w-[50%] rounded border border-border" />
+          <div>
+            <p>{out.width} x {out.height} px, {out.kb.toFixed(1)} KB</p>
+            {out.over && <p className="text-destructive">Still over {image.maxKB} KB. Try a plainer, cropped original.</p>}
+            <a href={out.url} download={`${name}.jpg`} className="text-primary font-medium underline">Download</a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ExamGuidePage = () => {
+  const { slug } = useParams();
+  const page = EXAM_PAGES.find((p) => p.slug === slug);
+  if (!page) return <NotFound />;
+  const closed = page.closes && Date.now() > Date.parse(`${page.closes}T23:59:59+05:30`);
+
+  return (
+    <PdfToolLayout
+      key={page.slug}
+      slug={`exam/${page.slug}`}
+      title={page.name}
+      metaTitle={page.title}
+      metaDescription={page.description}
+      tagline={page.intro}
+    >
+      {closed && (
+        <p className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
+          The last date for this application has passed. Check the official site for the next notice.
+        </p>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {page.specs.map((s) =>
+          s.image ? (
+            <FitToSpec key={s.item} {...s} image={s.image} />
+          ) : (
+            <div key={s.item} className="p-5 rounded-2xl border border-border bg-card">
+              <p className="font-semibold">{s.item}</p>
+              <p className="text-sm text-muted-foreground mt-1">{s.rule}</p>
+            </div>
+          ),
+        )}
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">
+        Images are cropped from the centre to the required shape, so check the preview. A file below the minimum size
+        is padded with blank data; the picture does not change.
+      </p>
+
+      <ul className="mt-8 list-disc pl-5 space-y-2 text-sm text-muted-foreground">
+        {page.notes.map((n) => <li key={n}>{n}</li>)}
+      </ul>
+
+      <div className="mt-8 rounded-2xl border border-border bg-card p-5 text-sm">
+        <h2 className="font-display font-bold mb-2">Official source, checked {page.checked}</h2>
+        <ul className="space-y-1">
+          {page.sources.map((s) => (
+            <li key={s.url}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-primary underline">{s.label}</a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-muted-foreground">
+          PDFly is not connected to any recruiting body. If the official notice says something different, follow the notice.
+        </p>
+      </div>
+    </PdfToolLayout>
+  );
+};
+
+export default ExamGuidePage;

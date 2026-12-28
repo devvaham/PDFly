@@ -138,7 +138,7 @@ const ROUTE_MATRIX = {
     ["upload"],
   ],
   account: [["me"], ["keys"], ["documents"]],
-  admin: [["feedback"], ["events"], ["activity"], ["blog"]],
+  admin: [["feedback"], ["events"], ["activity"]],
 };
 
 let failed = 0;

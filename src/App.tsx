@@ -46,6 +46,7 @@ const DeletePages = lazy(() => import("./pages/DeletePages"));
 const ReorderPages = lazy(() => import("./pages/ReorderPages"));
 const SscSignatureSize = lazy(() => import("./pages/exam/SscSignatureSize"));
 const UpscPhotoSignatureSize = lazy(() => import("./pages/exam/UpscPhotoSignatureSize"));
+const ExamGuidePage = lazy(() => import("./pages/exam/ExamGuidePage"));
 
 const queryClient = new QueryClient();
 
@@ -105,6 +106,7 @@ const App = () => (
                 <Route path="/reorder-pdf-pages" element={<ReorderPages />} />
                 <Route path="/exam/ssc-signature-size" element={<SscSignatureSize />} />
                 <Route path="/exam/upsc-photo-signature-size" element={<UpscPhotoSignatureSize />} />
+                <Route path="/exam/:slug" element={<ExamGuidePage />} />
                 <Route path="/pdf-to-images" element={<PdfToImages />} />
                 <Route path="/api-playground" element={<ApiPlayground />} />
                 <Route path="/admin/security" element={<AdminSecurity />} />

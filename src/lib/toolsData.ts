@@ -146,6 +146,16 @@ export const EXAM_GUIDES: Record<string, RelatedGuide[]> = {
   ],
   "resize-image": [
     {
+      href: "/exam/jkssb-photo-signature-size",
+      label: "JKSSB 2027 signature size",
+      blurb: "Signature 10-20 KB, certificates up to 200 KB. Applications open January 2027.",
+    },
+    {
+      href: "/exam/dsssb-photo-signature-size",
+      label: "DSSSB photo and signature size",
+      blurb: "Photo 480 x 672 pixels at 50-300 KB, signature and thumb up to 40 KB.",
+    },
+    {
       href: "/exam/upsc-photo-signature-size",
       label: "UPSC photo and signature sizes",
       blurb: "Photo 20-200KB, signature 20-100KB, certificates 50-300KB.",

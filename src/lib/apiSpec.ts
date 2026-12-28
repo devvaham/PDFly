@@ -274,59 +274,6 @@ export const ENDPOINTS: Endpoint[] = [
     ],
   },
 
-  /* ----------------------------------------------------------------- blog */
-  {
-    id: "blog-read",
-    group: "Blog",
-    name: "Read posts",
-    method: "GET",
-    path: "/api/blog",
-    auth: "none",
-    summary: "Published posts, newest first. Add ?slug= for one post.",
-    note: "Public and unauthenticated on purpose: the build calls it to prerender one static HTML file per post. Scheduled posts stay hidden until their publishAt date.",
-    response: [
-      { name: "posts[].slug", type: "string", desc: "URL segment." },
-      { name: "posts[].title", type: "string", desc: "" },
-      { name: "posts[].excerpt", type: "string", desc: "" },
-      { name: "posts[].content", type: "string", desc: "Markdown body." },
-      { name: "posts[].category", type: "string", desc: "One of six fixed categories." },
-      { name: "posts[].tags", type: "string[]", desc: "" },
-      { name: "posts[].publishAt", type: "string", desc: "ISO. Future dates are hidden." },
-      { name: "count", type: "number", desc: "" },
-    ],
-  },
-  {
-    id: "blog-write",
-    group: "Blog",
-    name: "Publish, update, delete a post",
-    method: "POST",
-    path: "/api/blog",
-    auth: "admin",
-    summary: "POST creates, PUT updates, DELETE removes. All need the admin account.",
-    note: "One API, not two. There is no separate blog key: any key belonging to the admin account may publish, and a key from any other account may not. The em dash and several machine-written stock phrases are rejected with a 400 rather than stripped silently, so the habit has to be fixed rather than hidden.",
-    request: [
-      { name: "slug", type: "string", required: true, desc: "Lowercase with hyphens. Becomes the URL." },
-      { name: "title", type: "string", required: true, desc: "" },
-      { name: "excerpt", type: "string", required: true, desc: "Shown on the index and in search results." },
-      { name: "content", type: "string", required: true, desc: "Markdown." },
-      { name: "category", type: "string", required: true, desc: "Exam Guides, Government IDs, PDF Tools, Image Tools, API & Developers, Product Updates." },
-      { name: "publishAt", type: "string", desc: "ISO. A future date schedules the post." },
-    ],
-    response: [
-      { name: "slug", type: "string", desc: "" },
-      { name: "url", type: "string", desc: "Path the post will live at." },
-      { name: "created", type: "boolean", desc: "False when an existing post was updated." },
-      { name: "note", type: "string", desc: "Reminds you a rebuild is needed to publish." },
-    ],
-    exampleBody: {
-      slug: "resize-signature-for-ssc",
-      title: "Resizing a signature for SSC uploads",
-      excerpt: "What the portal actually checks.",
-      content: "## The short answer\\n\\nBetween 10KB and 20KB, JPEG.",
-      category: "Exam Guides",
-    },
-  },
-
   /* --------------------------------------------------------------- system */
   {
     id: "health",
@@ -387,7 +334,7 @@ export const ENDPOINTS: Endpoint[] = [
   },
 ];
 
-export const GROUPS = ["Generate", "Basic", "Optimise", "Convert", "Account", "Blog", "System"] as const;
+export const GROUPS = ["Generate", "Basic", "Optimise", "Convert", "Account", "System"] as const;
 
 /** Real platform limits, not policy. Stated so nobody discovers them at 3am. */
 export const LIMITS = [
@@ -404,11 +351,10 @@ export const LIMITS = [
 /** Error codes a caller should handle, taken from api/_lib/http.ts and the handlers. */
 export const ERRORS = [
   { status: 400, code: "INVALID_INPUT", meaning: "A required field is missing or malformed. The message names it." },
-  { status: 400, code: "INVALID_POST", meaning: "Blog only. The `errors` array lists every reason, including banned phrasing." },
   { status: 401, code: "UNAUTHENTICATED", meaning: "No Authorization header, or it is not `Bearer <token>`." },
   { status: 401, code: "INVALID_KEY", meaning: "The key does not exist or was revoked. Deliberately the same message for both." },
   { status: 401, code: "INVALID_TOKEN", meaning: "A signed-in session expired. Sign in again." },
-  { status: 403, code: "FORBIDDEN", meaning: "Authenticated, but not allowed to do this. Managing keys with a key, or publishing without the admin account." },
+  { status: 403, code: "FORBIDDEN", meaning: "Authenticated, but not allowed to do this. Managing keys with a key." },
   { status: 404, code: "UNKNOWN_OPERATION", meaning: "No such endpoint under this namespace. The response lists the valid ones." },
   { status: 405, code: "METHOD_NOT_ALLOWED", meaning: "Right path, wrong verb." },
   { status: 429, code: "LIMIT_EXCEEDED", meaning: "Rate limit or monthly quota. Nothing was charged and nothing was silently dropped." },

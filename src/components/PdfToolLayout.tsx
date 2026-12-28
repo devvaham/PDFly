@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/config";
-import { ShieldCheck, Lock, Wifi, Sparkles } from "lucide-react";
+import { ShieldCheck, Lock, Wifi, Sparkles, Share2 } from "lucide-react";
 
 const OTHER_TOOLS = [
   { href: "/merge-pdf", label: "Merge PDF" },
@@ -103,6 +103,17 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
         </div>
 
         {children}
+
+        <p className="mt-6 text-center">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`${title} ${canonical}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40"
+          >
+            <Share2 className="w-4 h-4" /> Share on WhatsApp
+          </a>
+        </p>
 
         {faqs && faqs.length > 0 && (
           <section className="mt-16">

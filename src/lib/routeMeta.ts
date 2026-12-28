@@ -18,6 +18,8 @@
  * by luck rather than by construction.
  */
 
+import { EXAM_PAGES } from "./examPages.ts";
+
 export interface RouteMeta {
   /** Path as served, no trailing slash. "/" for the homepage. */
   path: string;
@@ -26,6 +28,8 @@ export interface RouteMeta {
   /** Sitemap priority, 0.0–1.0. */
   priority: number;
   changefreq: "daily" | "weekly" | "monthly";
+  /** <html lang> for the prerendered page. Defaults to the shell's "en". */
+  lang?: string;
   /** Excluded from the sitemap — private or no search value. Still prerendered. */
   noindex?: boolean;
 }
@@ -189,6 +193,14 @@ export const ROUTES: RouteMeta[] = [
     priority: 0.75,
     changefreq: "monthly",
   },
+  ...EXAM_PAGES.map((e): RouteMeta => ({
+    path: `/exam/${e.slug}`,
+    title: e.title,
+    description: e.description,
+    lang: e.lang,
+    priority: 0.8,
+    changefreq: "weekly",
+  })),
   {
     path: "/pdf-to-images",
     title: "PDF to Image Free — Convert PDF Pages to PNG or JPG | PDFly",

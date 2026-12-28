@@ -25,7 +25,7 @@
  * Run: node scripts/postbuild.mjs   (wired into `npm run build`)
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -49,79 +49,18 @@ const { ROUTES, SITE_ORIGIN } = await import(
   pathToFileURL(join(root, "src/lib/routeMeta.ts")).href
 );
 
-/**
- * Blog posts are parsed out of Blog.tsx rather than duplicated here, so adding
- * a post stays a one-file change. Brittle-by-nature, so it fails loudly: a
- * regex that silently matches nothing would quietly drop every post from both
- * the prerender and the sitemap.
- */
-/**
- * Posts come from Firestore via `api/blog.ts`, with the in-repo array as a
- * fallback.
- *
- * The fallback is not laziness. The build must not start failing the day the
- * API has a bad minute, and the very first deploy of this code runs before the
- * endpoint it wants to call exists. So: try the network, and if it does not
- * answer, prerender what is in the repo and say loudly which source was used.
- * A build that silently drops every blog URL from the sitemap is far worse than
- * one that prints which path it took.
- */
-async function fetchBlogPosts() {
-  const origin = process.env.PDFLY_BLOG_ORIGIN || SITE_ORIGIN;
-  try {
-    const res = await fetch(`${origin}/api/blog`, {
-      signal: AbortSignal.timeout(15_000),
-      headers: { accept: "application/json" },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const { posts } = await res.json();
-    if (!Array.isArray(posts) || posts.length === 0) throw new Error("no posts returned");
-    console.log(`[postbuild] blog source: Firestore (${posts.length} posts via ${origin})`);
-    return posts.map((p) => ({
-      slug: p.slug,
-      title: p.title,
-      excerpt: p.excerpt,
-      // The body travels with the post now. It is written to
-      // dist/blog-index.json for the app and injected into each prerendered
-      // page for crawlers, so neither one has to go back to the API at runtime.
-      content: p.content ?? "",
-      category: p.category ?? "",
-      tags: Array.isArray(p.tags) ? p.tags : [],
-      author: p.author ?? "3idhMinds",
-      publishAt: p.publishAt ?? null,
-      readMinutes: p.readMinutes ?? 5,
-    }));
-  } catch (err) {
-    console.warn(
-      `[postbuild] blog source: src/pages/Blog.tsx fallback — ${origin}/api/blog ` +
-        `was unreachable (${err.message}). This is expected on a first deploy.`,
-    );
-    return readBlogPosts();
-  }
-}
+const { EXAM_PAGES } = await import(pathToFileURL(join(root, "src/lib/examPages.ts")).href);
+const { parsePost, publishedPosts, renderMarkdown } = await import(
+  pathToFileURL(join(root, "src/lib/blogParse.ts")).href
+);
 
-function readBlogPosts() {
-  const src = readFileSync(join(root, "src/pages/Blog.tsx"), "utf8");
-  const posts = [];
-  const entry = /\{\s*slug:\s*"([^"]+)",\s*title:\s*"((?:[^"\\]|\\.)*)",\s*excerpt:\s*"((?:[^"\\]|\\.)*)"/g;
-  let m;
-  while ((m = entry.exec(src))) {
-    posts.push({
-      slug: m[1],
-      title: m[2].replace(/\\"/g, '"'),
-      excerpt: m[3].replace(/\\"/g, '"'),
-    });
-  }
-  if (posts.length === 0) {
-    console.error(
-      "[postbuild] Parsed 0 blog posts from src/pages/Blog.tsx.\n" +
-        "  The blogPosts array shape probably changed. Fix the regex in readBlogPosts()\n" +
-        "  rather than letting every blog URL silently vanish from the sitemap.",
-    );
-    process.exit(1);
-  }
-  return posts;
-}
+/** Posts are markdown files in the repo. A broken one fails the build. */
+const blogDir = join(root, "content/blog");
+const blogPosts = publishedPosts(
+  readdirSync(blogDir)
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => parsePost(f.slice(0, -3), readFileSync(join(blogDir, f), "utf8"))),
+);
 
 /* ------------------------------------------------------------ transformation */
 
@@ -134,12 +73,12 @@ const esc = (s) =>
 
 const shell = readFileSync(join(dist, "index.html"), "utf8");
 
-function buildHtml({ path, title, description, noindex }, post = null) {
+function buildHtml({ path, title, description, noindex, lang }, post = null) {
   const canonical = path === "/" ? SITE_ORIGIN : `${SITE_ORIGIN}${path}`;
   const t = esc(title);
   const d = esc(description);
 
-  let html = shell;
+  let html = lang ? shell.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`) : shell;
 
   // Replace, don't append — leaving the shell's homepage tags in place would
   // give every page two titles and two descriptions.
@@ -205,11 +144,18 @@ function buildHtml({ path, title, description, noindex }, post = null) {
   const link = (href, label) => `<a href="${SITE_ORIGIN}${href}">${esc(label)}</a>`;
 
   let body;
-  if (post?.content) {
-    body = post.content
-      .split(/\n{2,}/)
-      .map((para) => `<p>${esc(para.trim())}</p>`)
-      .join("");
+  const exam = EXAM_PAGES.find((e) => `/exam/${e.slug}` === path);
+  if (post) {
+    body = renderMarkdown(post.content);
+  } else if (exam) {
+    body =
+      `<p>${esc(exam.intro)}</p><ul>` +
+      exam.specs.map((x) => `<li>${esc(x.item)}: ${esc(x.rule)}</li>`).join("") +
+      "</ul>" +
+      exam.notes.map((n) => `<p>${esc(n)}</p>`).join("") +
+      `<p>Official source, checked ${exam.checked}: ` +
+      exam.sources.map((x) => `<a href="${esc(x.url)}">${esc(x.label)}</a>`).join(", ") +
+      ".</p>";
   } else if (path === "/create") {
     // The tool index. Its whole purpose is the list, so the list is the content.
     body =
@@ -258,6 +204,16 @@ function buildHtml({ path, title, description, noindex }, post = null) {
 
     body = parts.join("");
   }
+
+  // Real links on every page, mirroring the footer, so a crawler that runs no
+  // JavaScript can get from any page to every tool and guide.
+  const nav = [
+    ...TOOLS_DATA.map((x) => link(x.href, x.label)),
+    ...ROUTES.filter((r) => r.path.startsWith("/exam/")).map((r) => link(r.path, r.title.replace(/ \| PDFly$/, ""))),
+    link("/blog", "Blog"),
+  ];
+  if (path === "/blog") nav.push(...blogPosts.map((p) => link(`/blog/${p.slug}`, p.title)));
+  body += `<nav><ul>${nav.map((a) => `<li>${a}</li>`).join("")}</ul></nav>`;
 
   const noscript =
     `<div id="prerender-content" style="position:absolute;width:1px;height:1px;` +
@@ -308,8 +264,6 @@ function writeRoute(path, html) {
 
 /* ---------------------------------------------------------------- prerender */
 
-const blogPosts = await fetchBlogPosts();
-
 const allRoutes = [
   ...ROUTES,
   ...blogPosts.map((p) => ({
@@ -329,22 +283,6 @@ for (const route of allRoutes) {
     : null;
   writeRoute(route.path, buildHtml(route, post));
 }
-
-/* ------------------------------------------------------------- blog data */
-/**
- * The single source the app reads at runtime.
- *
- * Posts used to be a TypeScript array compiled into the bundle, so publishing
- * meant editing code. Worse, once the build started reading Firestore the two
- * drifted immediately: a post published through the API was prerendered with
- * the right <title> and then rendered blank, because the React component was
- * still looking the slug up in its own hardcoded map and not finding it.
- * Measured on production before this fix.
- *
- * One file, written from the same list that produced the prerender and the
- * sitemap, so all three cannot disagree.
- */
-writeFileSync(join(dist, "blog-index.json"), JSON.stringify({ posts: blogPosts }), "utf8");
 
 /* ---------------------------------------------------------------- soft 404s */
 /**
@@ -436,6 +374,7 @@ writeFileSync(
     "Disallow: /api/",
     "",
     `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
+    `Sitemap: ${SITE_ORIGIN}/sitemap.txt`,
     "",
   ].join("\n"),
   "utf8",
@@ -447,6 +386,16 @@ writeFileSync(
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     `${sitemapEntries}\n` +
     `</urlset>\n`,
+  "utf8",
+);
+
+// The plain-text form of the same list, for when a search engine fails to read the XML.
+writeFileSync(
+  join(dist, "sitemap.txt"),
+  allRoutes
+    .filter((r) => !r.noindex)
+    .map((r) => (r.path === "/" ? SITE_ORIGIN : `${SITE_ORIGIN}${r.path}`))
+    .join("\n") + "\n",
   "utf8",
 );
 

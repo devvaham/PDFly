@@ -12,9 +12,7 @@ import { fail, ok, handledPreflight, operationFrom } from "./_lib/http.js";
  *   GET    /api/admin/activity        who did what, across the account
  *
  * ── Why an API key cannot reach these ─────────────────────────────────────
- * Blog publishing accepts an admin-owned API key, because a post is public
- * content and the write is auditable. These three are different: they return
- * other people's email addresses and error traces. An API key is a long-lived
+ * These return other people's email addresses and error traces. An API key is a long-lived
  * string that ends up in scripts, CI variables and shell history, so reading
  * other users' data always requires an interactive sign-in. The gate is
  * therefore `authType === "idToken"` AND admin, not just admin.
@@ -150,12 +148,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       console.error("[api/admin/events] failed:", (err as Error).name);
       return fail(res, 500, "INTERNAL_ERROR", "Could not load the security feed.");
     }
-  }
-
-  /* ------------------------------------------------------------------ blog */
-  if (key === "blog") {
-    const mod = await import("./_lib/handlers/blogHandler.js");
-    return (mod.default as (q: VercelRequest, s: VercelResponse) => Promise<unknown>)(req, res);
   }
 
   return fail(res, 404, "NOT_FOUND", "Not found.");

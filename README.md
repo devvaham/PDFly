@@ -210,8 +210,7 @@ src/
 
 api/                     Vercel Functions — one file per namespace
 ├── account.ts           /me, /keys, /documents
-├── admin.ts             /feedback, /events, /activity, /blog
-├── blog.ts              Blog read and publish
+├── admin.ts             /feedback, /events, /activity
 ├── file.ts              /api/file/<token> — signed download, streamed
 ├── pdf.ts               Every PDF operation, plus /upload
 ├── system.ts            Health probe and the retention sweep
@@ -251,6 +250,30 @@ two counts do not match and should not.
 Adding a route means adding it to `src/lib/routeMeta.ts` **and** `src/App.tsx`.
 
 ---
+
+## Writing a blog post
+
+Add `content/blog/my-post-slug.md`, commit, and push to `main`. Vercel builds it, adds it to the sitemap and IndexNow is told.
+
+```
+---
+title: The title
+excerpt: One or two sentences for the list and search results.
+category: Exam Guides
+tags: SSC, photo size
+date: 2027-01-15
+---
+
+## A heading
+
+Body in markdown: **bold**, lists, links, fenced code.
+```
+
+A `date` in the future keeps the post hidden until a build after that date.
+
+## Adding an exam upload page
+
+Add one entry to `src/lib/examPages.ts`. Only with numbers read in an official document, linked in the entry.
 
 ## Scripts
 
