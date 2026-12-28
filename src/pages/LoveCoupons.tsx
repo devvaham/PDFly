@@ -21,7 +21,7 @@ const SETS: Record<string, string[]> = {
   "Love coupons": ["One free hug, no questions asked", "Breakfast in bed", "You pick the movie", "A long walk, phones away", "One argument where you win", "Dinner, cooked by me"],
 };
 const toNotes = (texts: string[]): Note[] => texts.map((text, i) => ({ text, petal: i % PETALS.length, kind: i % KINDS.length }));
-const SAMPLE: Gift = { to: "You", from: "Pip", theme: "Rose", until: 0, letter: "Now make one for someone you love. It takes two minutes.", notes: toNotes(SETS["Sweet things"]) };
+const SAMPLE: Gift = { to: "", from: "Pip", theme: "Rose", until: 0, letter: "Now make one for someone you love. It takes two minutes.", notes: toNotes(SETS["Sweet things"]) };
 const EXPIRY = [{ days: 1, label: "1 day" }, { days: 7, label: "7 days" }, { days: 30, label: "30 days" }, { days: 0, label: "Always" }];
 const LEVEL_NOTE = ["Level 1: hidden inside flowers", "Level 2: opens as they catch hearts", "Level 3: behind matching cards"];
 
