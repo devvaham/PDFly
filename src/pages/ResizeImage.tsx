@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
 import { ImageUploadZone } from "@/components/ImageUploadZone";
+import { DrawAsFile } from "@/components/DrawPad";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -145,6 +146,7 @@ const ResizeImage = ({ presetKB, defaultTab = "photo" }: Props = {}) => {
           }}
           disabled={busy}
         />
+        {tab === "signature" && <DrawAsFile onFile={(f) => { setFile(f); setResult(null); }} />}
       </div>
 
       {file && (

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
+import { DrawAsFile } from "@/components/DrawPad";
 import NotFound from "@/pages/NotFound";
 import { EXAM_PAGES, pagePath, type UploadSpec } from "@/lib/examPages";
 import { padJpeg } from "@/lib/imageTools/padJpeg";
@@ -11,7 +12,7 @@ export const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullab
   const [error, setError] = useState("");
   const name = item.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, "");
 
-  const fit = async (file: File) => {
+  const fit = async (file: File, drawn = false) => {
     setError("");
     setOut(null);
     try {
@@ -20,7 +21,7 @@ export const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullab
         targetBytes: image.maxKB * 1024,
         exactWidth: image.width,
         exactHeight: image.height,
-        pad: image.pad,
+        pad: image.pad || drawn,
       });
       const bytes = padJpeg(new Uint8Array(await r.blob.arrayBuffer()), (image.minKB ?? 0) * 1024);
       setOut({
@@ -48,10 +49,11 @@ export const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullab
           onChange={(e) => e.target.files?.[0] && void fit(e.target.files[0])}
         />
       </label>
+      {/signature/i.test(item) && <DrawAsFile tall={image.pad} onFile={(f) => void fit(f, true)} />}
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       {out && (
         <div className="mt-3 flex items-center gap-3 text-sm">
-          <img src={out.url} alt={`Your resized ${item}`} className="h-20 w-auto max-w-[50%] rounded border border-border" />
+          <img src={out.url} alt={`Your resized ${item}`} className="h-20 w-auto max-w-[50%] object-contain bg-white rounded border border-border" />
           <div>
             <p>{out.width} x {out.height} px, {out.kb.toFixed(1)} KB</p>
             {out.over && <p className="text-destructive">Still over {image.maxKB} KB. Try a plainer, cropped original.</p>}

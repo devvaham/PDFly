@@ -95,9 +95,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/sign-pdf",
-    title: "Sign PDF Free: Draw and Place Your Signature | PDFly",
+    title: "Sign PDF Free: Draw or Upload Your Signature | PDFly",
     description:
-      "Draw your signature, tap the page where it goes and download. Free, no account, and your document stays on your device.",
+      "Draw your signature or upload a photo of it, tap the page where it goes and download. Free, no account, and your document stays on your device.",
     priority: 0.9,
     changefreq: "monthly",
   },
