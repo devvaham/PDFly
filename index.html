@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!--
+      A love-garden gift link carries names and coupons after the #. Move them out of the
+      address before any tag reads it, so analytics never sees them. Must stay above GTM.
+    -->
+    <script>if(location.hash.indexOf('#gift=')===0)history.replaceState(Object.assign({},history.state,{loveGift:location.hash.slice(6)}),'',location.pathname+location.search);</script>
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
