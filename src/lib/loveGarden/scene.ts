@@ -18,6 +18,10 @@ export type Garden = {
   /** Open flowers only when tapped, not when Pip merely walks by. */
   setTapOnly(on: boolean): void;
   fireworks(): void;
+  /** Pip spins and beams, for a level won. */
+  dance(): void;
+  /** Pip droops for a moment, for a raindrop. */
+  sad(): void;
   /** Keep the island clear of a title covering the top `px` of the canvas. */
   setTop(px: number): void;
   /** Pip says a short line in a speech bubble. */
@@ -38,7 +42,7 @@ const PETALS_FX = ["#FF6B8B", "#FFC531", "#A983FF", "#4FBDEB", "#FF9F4A"];
 const TAU = Math.PI * 2;
 const easeBack = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
 
-export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; onArrive(id: number, asked: boolean): void; onCatch(what: Catch): void; onMove(): void; onBroken(broken: boolean): void }): Garden {
+export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; onArrive(id: number, asked: boolean): void; onCatch(what: Catch): void; onMove(): void; onPet?(): void; onBroken(broken: boolean): void }): Garden {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   const scene = new THREE.Scene();
@@ -385,25 +389,62 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     head.add(ear);
     return ear;
   });
+  // Big eyes set low and wide, with two catch-lights and a plum rim at the bottom.
   const openEyes: THREE.Group[] = [];
   const happyEyes: THREE.Mesh[] = [];
-  const arc = new THREE.TorusGeometry(0.1, 0.028, 8, 20, Math.PI);
-  for (const x of [-0.25, 0.25]) {
+  const arc = new THREE.TorusGeometry(0.115, 0.03, 8, 20, Math.PI);
+  const iris = toon("#8A4A6B");
+  for (const x of [-0.265, 0.265]) {
     const eye = new THREE.Group();
-    eye.position.set(x, 0.3, 0.53);
+    eye.position.set(x, 0.28, 0.525);
     eye.rotation.y = x * 0.9;
-    mesh(ball, dark, [0, 0, 0], [0.115, 0.145, 0.06], eye);
-    mesh(ball, white, [0.035, 0.055, 0.052], 0.045, eye);
-    mesh(ball, white, [-0.035, -0.055, 0.052], 0.022, eye);
+    mesh(ball, dark, [0, 0, 0], [0.14, 0.175, 0.062], eye);
+    mesh(ball, iris, [0, -0.075, 0.03], [0.09, 0.07, 0.04], eye);
+    mesh(ball, white, [0.043, 0.07, 0.056], 0.058, eye);
+    mesh(ball, white, [-0.05, -0.04, 0.066], 0.03, eye);
+    mesh(ball, white, [0.05, -0.085, 0.064], 0.017, eye);
+    for (const [dx, tilt] of [[0.11, -0.7], [0.14, -1.15]]) mesh(tube, dark, [Math.sign(x) * dx, dx > 0.12 ? 0.08 : 0.14, 0.02], [0.012, 0.09, 0.012], eye).rotation.z = Math.sign(x) * tilt;
     head.add(eye);
     openEyes.push(eye);
-    const glad = mesh(arc, dark, [x, 0.29, 0.56], 1, head);
+    const glad = mesh(arc, dark, [x, 0.27, 0.565], 1, head);
     glad.visible = false;
     happyEyes.push(glad);
   }
-  for (const x of [-0.42, 0.42]) mesh(ball, pink, [x, 0.17, 0.44], [0.12, 0.072, 0.05], head).rotation.y = x * 1.5;
-  const mouth = new THREE.TorusGeometry(0.045, 0.014, 8, 14, Math.PI);
-  for (const x of [-0.045, 0.045]) mesh(mouth, dark, [x, 0.19, 0.565], 1, head).rotation.z = Math.PI;
+  // Soft round blush that fades at the edges, with three little strokes over it.
+  const blushTex = paint(64, (c) => {
+    const g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
+    g.addColorStop(0, "rgba(255,105,140,0.95)");
+    g.addColorStop(1, "rgba(255,105,140,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+  });
+  const blushMat = new THREE.MeshBasicMaterial({ map: blushTex, transparent: true, depthWrite: false });
+  const blushGeo = new THREE.PlaneGeometry(0.34, 0.22);
+  for (const x of [-0.42, 0.42]) {
+    const cheek = mesh(blushGeo, blushMat, [x, 0.15, 0.51], 1, head);
+    cheek.rotation.set(-0.08, x * 1.55, 0);
+  }
+  const mouth = new THREE.TorusGeometry(0.043, 0.014, 8, 14, Math.PI);
+  const smile = new THREE.Group();
+  for (const x of [-0.043, 0.043]) mesh(mouth, dark, [x, 0.14, 0.57], 1, smile).rotation.z = Math.PI;
+  head.add(smile);
+  const laugh = new THREE.Group();
+  mesh(ball, dark, [0, 0.1, 0.555], [0.075, 0.072, 0.03], laugh);
+  mesh(ball, toon("#FF7D96"), [0, 0.072, 0.578], [0.048, 0.03, 0.018], laugh);
+  laugh.visible = false;
+  head.add(laugh);
+  // A ribbon on one ear and a fluffy tail that wags.
+  const ribbon = toon("#FF5A80");
+  const bow = new THREE.Group();
+  bow.position.set(0.46, 0.78, 0.22);
+  bow.rotation.z = -0.45;
+  for (const side of [-1, 1]) outline(mesh(ball, ribbon, [side * 0.11, 0, 0], [0.12, 0.085, 0.05], bow), 1.12).rotation.z = side * 0.35;
+  mesh(ball, ribbon, [0, 0, 0.03], 0.05, bow);
+  head.add(bow);
+  const tail = new THREE.Group();
+  tail.position.set(0, 0.34, -0.3);
+  outline(mesh(ball, skin, [0, 0.03, -0.1], [0.16, 0.15, 0.15], tail), 1.09);
+  body.add(tail);
   const sprout = new THREE.Group();
   sprout.position.set(0, 0.9, 0);
   mesh(tube, leaf, [0, 0.14, 0], [0.028, 0.3, 0.028], sprout);
@@ -467,6 +508,8 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     talk = 2.8;
   };
   let waving = opts.still ? 0 : 2.4;
+  let spin = 0;
+  let ouch = 0;
 
   // ── flowers ────────────────────────────────────────────────────────────
   const SHAPES = [
@@ -717,6 +760,8 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
       if (hit?.object === pipHit) {
         joy = 1.4;
         waving = 1.4;
+        spin = 1;
+        opts.onPet?.();
         burst(pip.position, "#FF6B8B", 16);
         say(["Hehe, that tickles!", "Love you too \u{1F49B}", "Let's find a bud!"][hello++ % 3]);
       } else if (hit) goTo(hit.object.userData.id);
@@ -846,9 +891,22 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     const glad = joy > 0;
     openEyes.forEach((e) => {
       e.scale.y = blink;
-      e.visible = !glad;
+      e.visible = !glad && ouch <= 0;
     });
-    happyEyes.forEach((e) => (e.visible = glad));
+    // The same arcs make happy eyes, and upside down, sorry ones.
+    happyEyes.forEach((e) => {
+      e.visible = glad || ouch > 0;
+      e.rotation.z = ouch > 0 ? Math.PI : 0;
+    });
+    smile.visible = !glad && ouch <= 0;
+    laugh.visible = glad || ouch > 0;
+    ouch = Math.max(0, ouch - dt);
+    head.rotation.x = ouch > 0 ? 0.05 : -0.24; // chin up: the camera looks down
+    // One full turn, slowing as it lands.
+    spin = Math.max(0, spin - dt * (opts.still ? 9 : 1.1));
+    body.rotation.y = spin * spin * TAU;
+    tail.rotation.y = Math.sin(amb * (glad || walking ? 16 : 4)) * (glad || walking ? 0.7 : 0.3);
+    bow.scale.setScalar(1 + Math.sin(amb * 3) * 0.04);
     // Head tilts, ears flop and a little wave hello.
     head.rotation.z = walking ? Math.sin(stride * 0.5) * 0.07 : Math.sin(amb * 1.3) * 0.06;
     ears.forEach((ear, i) => (ear.rotation.z = (i ? 1 : -1) * (Math.sin(amb * 2.2) * 0.07 + hop * 0.9 + (walking ? Math.abs(Math.sin(stride)) * 0.16 : 0))));
@@ -1014,6 +1072,16 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     },
     fireworks: () => {
       show = 5;
+    },
+    dance: () => {
+      spin = 1;
+      joy = 1.6;
+      waving = 1.6;
+      burst(pip.position, "#FFC531", 14, 2);
+    },
+    sad: () => {
+      ouch = 0.9;
+      joy = 0;
     },
     setTop: (px) => {
       if (px === top) return;
