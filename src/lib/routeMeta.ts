@@ -18,7 +18,7 @@
  * by luck rather than by construction.
  */
 
-import { EXAM_PAGES, pagePath } from "./examPages.ts";
+import { EXAM_PAGES, LIMITS_HUB, pagePath } from "./examPages.ts";
 import { COUNTRY_PAGES } from "./calendarData.ts";
 
 export interface RouteMeta {
@@ -258,6 +258,7 @@ export const ROUTES: RouteMeta[] = [
     priority: 0.75,
     changefreq: "monthly",
   },
+  { path: LIMITS_HUB.path, title: LIMITS_HUB.metaTitle, description: LIMITS_HUB.description, priority: 0.85, changefreq: "weekly" },
   ...EXAM_PAGES.map((e): RouteMeta => ({
     path: pagePath(e),
     title: e.title,
