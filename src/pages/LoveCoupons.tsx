@@ -5,16 +5,10 @@ import { PdfToolLayout } from "@/components/PdfToolLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { TOOL_FAQS } from "@/lib/toolCopy";
 import { useToast } from "@/hooks/use-toast";
 import { saveFile } from "@/lib/utils";
 import { COUPON_SETS, COUPON_THEMES, type CouponTheme, type Paper } from "@/lib/printables";
-
-const FAQS = [
-  { q: "When is Valentine week in 2027?", a: "It runs from Rose Day on 7 February to Valentine's Day on Sunday, 14 February 2027." },
-  { q: "Can I write my own coupons?", a: "Yes. Edit the list: one line makes one coupon, and four coupons fit on a page." },
-  { q: "How do I give them?", a: "Print the PDF, cut along the dashed lines and staple them into a small book, or send the PDF on WhatsApp." },
-  { q: "Are names or coupons sent anywhere?", a: "The PDF is made by your browser on your own device." },
-];
 
 const select = "min-h-11 w-full rounded-lg border border-input bg-card px-3 text-sm";
 
@@ -49,7 +43,7 @@ const LoveCoupons = () => {
       metaTitle="Love Coupon Maker — Printable Valentine Coupon Book PDF | PDFly"
       metaDescription="Make a printable love coupon book for Valentine week 2027 or any day: edit the coupons, add names and download the PDF. Free, no signup."
       tagline="Write your own promises, print them and cut them out. Or just send the PDF."
-      faqs={FAQS}
+      faqs={TOOL_FAQS["love-coupon-maker"]}
     >
       <div className="space-y-4" data-clarity-mask="true">
         <div className="grid gap-3 sm:grid-cols-2">

@@ -6,15 +6,10 @@ import { PdfDropzone } from "@/components/PdfDropzone";
 import { CapabilityNotice } from "@/components/CapabilityNotice";
 import { useProcessingPlan } from "@/hooks/useProcessingPlan";
 import { Button } from "@/components/ui/button";
+import { TOOL_FAQS } from "@/lib/toolCopy";
 import { useToast } from "@/hooks/use-toast";
 import { saveFile } from "@/lib/utils";
 import type { PagePick } from "@/lib/pdfTools/stamp";
-
-const FAQS = [
-  { q: "How do I organize the pages of a PDF?", a: "Add the PDF, then drag a page onto another to move it, or use the arrow buttons on a phone. Turn or remove any page, then download." },
-  { q: "Is my original file changed?", a: "No. You download a new PDF; the file on your device stays as it was. Bookmarks and form fields may not carry over to the new file." },
-  { q: "Are my files uploaded?", a: "No. The page previews and the new PDF are made by your browser on your device." },
-];
 
 const OrganizePdf = () => {
   const [files, setFiles] = useState<File[]>([]);
@@ -79,7 +74,7 @@ const OrganizePdf = () => {
       metaTitle="Organize PDF Pages Free — Reorder, Rotate, Delete | PDFly"
       metaDescription="Organize a PDF with page previews: drag to reorder, rotate or delete pages and download. Free, no signup, and your file is not uploaded."
       tagline="Drag your pages into order, fix the sideways ones and drop the ones you don't need."
-      faqs={FAQS}
+      faqs={TOOL_FAQS["organize-pdf"]}
     >
       <PdfDropzone multiple={false} files={files} onFiles={setFiles} hint="Choose one PDF to organize." />
 

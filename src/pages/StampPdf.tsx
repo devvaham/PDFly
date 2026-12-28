@@ -6,6 +6,7 @@ import { CapabilityNotice } from "@/components/CapabilityNotice";
 import { useProcessingPlan } from "@/hooks/useProcessingPlan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TOOL_FAQS } from "@/lib/toolCopy";
 import { useToast } from "@/hooks/use-toast";
 import { saveFile } from "@/lib/utils";
 import type { Corner, NumberFormat } from "@/lib/pdfTools/stamp";
@@ -17,11 +18,6 @@ const PAGES = {
     metaTitle: "Add Page Numbers to PDF Free — No Upload | PDFly",
     metaDescription: "Add page numbers to a PDF in your browser: choose the position, style and starting number, and skip the cover. Free, no signup, not uploaded.",
     tagline: "Pick where the numbers go and which number they start at.",
-    faqs: [
-      { q: "Can I leave the cover page without a number?", a: "Yes. Tick 'Skip the first page' and numbering starts on the second page." },
-      { q: "Can numbering start from a number other than 1?", a: "Yes. Set 'Start at', for example when this file continues another one." },
-      { q: "Are my files uploaded?", a: "No. The numbers are added by your browser on your own device." },
-    ],
   },
   watermark: {
     slug: "watermark-pdf",
@@ -29,11 +25,6 @@ const PAGES = {
     metaTitle: "Watermark PDF Free — Add Text to Every Page | PDFly",
     metaDescription: "Add a text watermark such as CONFIDENTIAL or COPY to every page of a PDF, in your browser. Free, no signup, and your file is not uploaded.",
     tagline: "Put a text mark across every page before you share a document.",
-    faqs: [
-      { q: "What should I write when sharing an ID copy?", a: "Say who it is for and why, for example 'Only for SIM verification'. It makes reuse of your copy harder." },
-      { q: "Can the watermark be removed?", a: "Yes, someone with a PDF editor may be able to. Treat it as a deterrent, not a lock." },
-      { q: "Are my files uploaded?", a: "No. The watermark is added by your browser on your own device." },
-    ],
   },
 };
 
@@ -72,7 +63,7 @@ const StampPdf = ({ mode }: { mode: keyof typeof PAGES }) => {
   };
 
   return (
-    <PdfToolLayout {...page}>
+    <PdfToolLayout {...page} faqs={TOOL_FAQS[page.slug]}>
       <PdfDropzone multiple={false} files={files} onFiles={setFiles} hint="Choose one PDF." />
 
       {files.length > 0 && (

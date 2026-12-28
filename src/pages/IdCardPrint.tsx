@@ -4,16 +4,11 @@ import { FileDown, Loader2 } from "lucide-react";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
 import { PdfDropzone } from "@/components/PdfDropzone";
 import { Button } from "@/components/ui/button";
+import { TOOL_FAQS } from "@/lib/toolCopy";
 import { useToast } from "@/hooks/use-toast";
 import { saveFile } from "@/lib/utils";
 import { toJpeg } from "@/lib/toJpeg";
 import type { Paper } from "@/lib/printables";
-
-const FAQS = [
-  { q: "Will the card print at real size?", a: "Each side is placed in an 85.6 × 54 mm box, the size of Aadhaar, PAN, voter and licence cards. Print at 100% or 'Actual size', not 'Fit to page', and crop your photo to the card's edges first." },
-  { q: "Is my ID uploaded?", a: "No. The PDF is made by your browser on your own device." },
-  { q: "Should I mark the copy?", a: "If you are handing it to someone, you can add the purpose with the Watermark PDF tool after downloading." },
-];
 
 const select = "min-h-11 w-full rounded-lg border border-input bg-card px-3 text-sm";
 
@@ -62,7 +57,7 @@ const IdCardPrint = () => {
       metaTitle="Aadhaar / PAN Card Front and Back on One A4 Page — PDF | PDFly"
       metaDescription="Put the front and back of an Aadhaar, PAN, voter or licence card on one A4 page at real size and download a PDF. Free, and your ID is not uploaded."
       tagline="Add a photo of each side and print both on one sheet at real card size."
-      faqs={FAQS}
+      faqs={TOOL_FAQS["id-card-front-back-print"]}
     >
       <div className="grid gap-4 sm:grid-cols-2" data-clarity-mask="true">
         <div className="space-y-2">
