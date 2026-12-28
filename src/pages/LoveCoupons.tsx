@@ -135,10 +135,26 @@ const LoveCoupons = () => {
     };
   }, []);
 
-  useEffect(() => garden.current?.setFlowers(coupons.map((c) => ({ id: c.id, color: PETALS[c.petal].hex, open: c.open }))), [coupons, garden3d]);
-  useEffect(() => garden.current?.setTheme(theme), [theme, garden3d]);
-  useEffect(() => garden.current?.setNames(to, from), [to, from, garden3d]);
-  useEffect(() => garden.current?.setCover(selected === null ? 0 : (panel.current?.offsetHeight ?? 0)), [selected, garden3d]);
+  // Every call into the 3D garden goes through here: if drawing fails, the page drops to the flat version instead of blanking.
+  const withGarden = (use: (g: Garden) => void) => {
+    try {
+      if (garden.current) use(garden.current);
+    } catch {
+      setGarden3d("off");
+    }
+  };
+  useEffect(() => {
+    withGarden((g) => g.setFlowers(coupons.map((c) => ({ id: c.id, color: PETALS[c.petal].hex, open: c.open }))));
+  }, [coupons, garden3d]);
+  useEffect(() => {
+    withGarden((g) => g.setTheme(theme));
+  }, [theme, garden3d]);
+  useEffect(() => {
+    withGarden((g) => g.setNames(to, from));
+  }, [to, from, garden3d]);
+  useEffect(() => {
+    withGarden((g) => g.setCover(selected === null ? 0 : (panel.current?.offsetHeight ?? 0)));
+  }, [selected, garden3d]);
 
   const opened = coupons.filter((c) => c.open).length;
   const allOpen = coupons.length > 0 && opened === coupons.length;
