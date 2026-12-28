@@ -8,6 +8,8 @@ import {
   Crop,
   RotateCw,
   ListOrdered,
+  Calendar,
+  CalendarHeart,
   type LucideIcon,
 } from "lucide-react";
 import { TOOLS_DATA, type ToolData } from "./toolsData";
@@ -37,6 +39,8 @@ const ICONS: Record<string, LucideIcon> = {
   "rotate-pdf": RotateCw,
   "delete-pdf-pages": Scissors,
   "reorder-pdf-pages": ListOrdered,
+  "2027-calendar": Calendar,
+  "2027-photo-calendar": CalendarHeart,
 };
 
 export const TOOLS: ToolEntry[] = TOOLS_DATA.map((t) => ({ ...t, icon: ICONS[t.slug] }));

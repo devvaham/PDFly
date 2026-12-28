@@ -95,6 +95,20 @@ export const TOOLS_DATA: ToolData[] = [
     desc: "Move pages up or down into the order you actually want.",
     accepts: "One PDF",
   },
+  {
+    href: "/2027-calendar",
+    slug: "2027-calendar",
+    label: "2027 Calendar",
+    desc: "Printable 2027 calendar with holidays and your own dates, one page or monthly.",
+    accepts: "Your dates",
+  },
+  {
+    href: "/2027-photo-calendar",
+    slug: "2027-photo-calendar",
+    label: "2027 Photo Calendar",
+    desc: "A photo calendar or New Year card as a printable PDF. Photos stay on your device.",
+    accepts: "JPG, PNG, WebP",
+  },
 ];
 
 /** Lookup by route path, for the prerenderer and anything else keyed on URL. */

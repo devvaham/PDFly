@@ -49,6 +49,7 @@ const { ROUTES, SITE_ORIGIN } = await import(
   pathToFileURL(join(root, "src/lib/routeMeta.ts")).href
 );
 
+const cal = await import(pathToFileURL(join(root, "src/lib/calendarData.ts")).href);
 const { EXAM_PAGES } = await import(pathToFileURL(join(root, "src/lib/examPages.ts")).href);
 const { parsePost, publishedPosts, renderMarkdown } = await import(
   pathToFileURL(join(root, "src/lib/blogParse.ts")).href
@@ -61,6 +62,23 @@ const blogPosts = publishedPosts(
     .filter((f) => f.endsWith(".md"))
     .map((f) => parsePost(f.slice(0, -3), readFileSync(join(blogDir, f), "utf8"))),
 );
+
+/** Extra facts for the 2027 calendar pages, as [heading, lines]. */
+function calendarFacts(path) {
+  const page = Object.entries(cal.CALENDAR_PAGES).find(([, p]) => `/${p.slug}` === path);
+  if (!page) return [];
+  const [mode, { tagline }] = page;
+  const out = [[tagline, []]];
+  if (mode === "print") {
+    for (const [code, list] of Object.entries(cal.HOLIDAYS)) {
+      out.push([`2027 holidays, ${cal.COUNTRY_LABEL[code]}`, list.map(([m, d, n]) => `${d} ${cal.MONTHS[m - 1]}: ${n}`)]);
+    }
+  }
+  if (mode === "julian") {
+    out.push(["First day of each month, 2027", cal.MONTHS.map((n, i) => `1 ${n}: day ${cal.dayOfYear(i + 1, 1)}, code ${cal.julianCode(i + 1, 1)}`)]);
+  }
+  return out;
+}
 
 /* ------------------------------------------------------------ transformation */
 
@@ -156,6 +174,10 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
       `<p>Official source, checked ${exam.checked}: ` +
       exam.sources.map((x) => `<a href="${esc(x.url)}">${esc(x.label)}</a>`).join(", ") +
       ".</p>";
+  } else if (calendarFacts(path).length) {
+    body = calendarFacts(path)
+      .map(([head, lines]) => `<p>${esc(head)}</p>` + (lines.length ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""))
+      .join("");
   } else if (path === "/create") {
     // The tool index. Its whole purpose is the list, so the list is the content.
     body =
@@ -278,6 +300,8 @@ function markdownFor({ path, title, description }, post) {
     lines = [
       TOOLS_DATA.map((x) => `- [${x.label}](${SITE_ORIGIN}${x.href}): ${x.desc} Accepts ${x.accepts}.`).join("\n"),
     ];
+  } else if (calendarFacts(path).length) {
+    lines = calendarFacts(path).map(([head, rows]) => [head, ...rows.map((r) => `- ${r}`)].join("\n"));
   } else if (tool || /^\/(compress|resize)-/.test(path)) {
     lines = [
       ...(tool ? [`${tool.desc} Accepts ${tool.accepts}.`] : []),
