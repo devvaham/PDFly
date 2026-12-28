@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { routeByPath } from "@/lib/routeMeta";
 import {
   CALENDAR_PAGES, COUNTRY_LABEL, HOLIDAY_SOURCE, HOLIDAYS, MONTHS, type CalendarMode, type Country,
-  dayOfYear, daysIn, julianCode, COUNTRY_PAGES, longWeekends, type CountryPage,
+  dayOfYear, daysIn, julianCode, COUNTRY_PAGES, longWeekends, countryAnswers, type CountryPage,
 } from "@/lib/calendarData";
 import type { CalendarOptions, OwnDate, Paper, ThemeName } from "@/lib/calendarPdf";
 
@@ -138,7 +138,7 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
       metaTitle={meta.title}
       metaDescription={meta.description}
       tagline={page.tagline}
-      faqs={FAQS[mode]}
+      faqs={local ? countryAnswers(local).faqs : FAQS[mode]}
     >
       <nav aria-label="Calendar types" className="mb-6 flex flex-wrap justify-center gap-2">
         {Object.entries(CALENDAR_PAGES).map(([key, p]) => (
@@ -154,6 +154,8 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
           </Link>
         ))}
       </nav>
+
+      {local && <p className="mb-4 text-center text-base">{countryAnswers(local).summary}</p>}
 
       {mode === "print" && (
         <nav aria-label="Calendar by country" className="mb-6 flex flex-wrap items-center justify-center gap-x-4 text-sm">
@@ -178,12 +180,12 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
       )}
 
       {mode !== "julian" && (
-        <figure className="mb-6 text-center">
+        <figure className="mb-6 overflow-x-auto text-center">
           <img
             src={`/samples/${page.slug}.webp`}
-            alt={mode === "photo" ? "Sample 2027 photo calendar: New Year cover and February page" : `Sample ${page.title} on one page`}
-            {...(mode === "photo" ? { width: 674, height: 468 } : local?.paper === "Letter" ? { width: 510, height: 660 } : { width: 497, height: 702 })}
-            className="mx-auto h-auto max-h-80 w-auto max-w-full rounded-lg border border-border shadow-card"
+            alt={mode === "photo" ? "Sample 2027 photo calendar: New Year cover and February page" : local ? `${page.title}: one-page view and two monthly pages` : `Sample ${page.title} on one page`}
+            {...(mode === "photo" ? { width: 674, height: 468 } : local ? (local.paper === "Letter" ? { width: 1256, height: 544 } : { width: 1223, height: 578 }) : { width: 497, height: 702 })}
+            className={`mx-auto h-auto max-w-full rounded-lg border border-border shadow-card ${local ? "w-full min-w-[640px]" : "max-h-80 w-auto"}`}
           />
           <figcaption className="mt-2 text-xs text-muted-foreground">Sample. Your download uses your own choices.</figcaption>
         </figure>

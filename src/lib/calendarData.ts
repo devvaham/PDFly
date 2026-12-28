@@ -119,7 +119,7 @@ export type CountryPage = (typeof COUNTRY_PAGES)[number];
 const short = (ms: number) => `${new Date(ms).getUTCDate()} ${MONTHS[new Date(ms).getUTCMonth()].slice(0, 3)}`;
 
 /** Runs of three or more days off made by weekends touching this country's holidays. */
-export function longWeekends(country: Exclude<Country, "none">): { from: string; to: string; days: number; names: string[] }[] {
+export function longWeekends(country: Exclude<Country, "none">): { start: number; from: string; to: string; days: number; names: string[] }[] {
   const holidays = new Map<number, string[]>();
   for (const [m, d, name] of HOLIDAYS[country]) {
     const n = dayOfYear(m, d);
@@ -134,11 +134,55 @@ export function longWeekends(country: Exclude<Country, "none">): { from: string;
     const names: string[] = [];
     for (let n = start; n <= end; n++) names.push(...(holidays.get(n) ?? []));
     if (end - start >= 2 && names.length) {
-      out.push({ from: short(Date.UTC(YEAR, 0, start)), to: short(Date.UTC(YEAR, 0, end)), days: end - start + 1, names });
+      out.push({ start, from: short(Date.UTC(YEAR, 0, start)), to: short(Date.UTC(YEAR, 0, end)), days: end - start + 1, names });
     }
     start = end;
   }
   return out;
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** "Thursday, 25 November 2027" */
+const longDate = (month: number, day: number) => `${WEEKDAYS[weekday(month, day)]}, ${day} ${MONTHS[month - 1]} ${YEAR}`;
+
+const KIND: Record<CountryPage["code"], string> = {
+  US: "federal", UK: "bank", CA: "federal", AU: "national public", IN: "gazetted",
+};
+
+/** The holidays people search for by name. */
+const ASKED: Record<CountryPage["code"], string[]> = {
+  US: ["Thanksgiving", "Memorial Day", "Labor Day"],
+  UK: ["Good Friday", "Easter Monday", "Summer bank holiday"],
+  CA: ["Victoria Day", "Thanksgiving", "Truth and Reconciliation"],
+  AU: ["Good Friday", "King's Birthday (most states)", "Anzac Day"],
+  IN: ["Holi", "Diwali", "Dussehra"],
+};
+
+/** The short answer and the questions for a country page, shown on it and prerendered. */
+export function countryAnswers(page: CountryPage) {
+  const list = HOLIDAYS[page.code];
+  const weekends = longWeekends(page.code);
+  const summary =
+    `The 2027 calendar for ${page.name} has ${new Set(list.map(([m, d]) => `${m}-${d}`)).size} ` +
+    `${KIND[page.code]} holiday dates and ${weekends.length} long weekends. ` +
+    `2027 starts on a Friday and is not a leap year.`;
+  const faqs = [
+    ...ASKED[page.code].map((name) => {
+      const [month, day] = list.find(([, , n]) => n === name)!;
+      return { q: `When is ${name.replace(/ \(.*\)/, "")} 2027 in ${page.name}?`, a: `${longDate(month, day)}.` };
+    }),
+    {
+      q: `How many long weekends are there in 2027 in ${page.name}?`,
+      a: `${weekends.length}: ${weekends.map((w) => `${w.from} to ${w.to}`).join(", ")}.`,
+    },
+    {
+      q: `Is this 2027 ${page.name} calendar free to print?`,
+      a: `Yes, with no signup and no watermark. It is set to ${page.paper === "A4" ? "A4" : "US Letter"} paper with weeks starting on ${page.mondayFirst ? "Monday" : "Sunday"}. Print at 100% scale.`,
+    },
+    { q: "Where do the holiday dates come from?", a: HOLIDAY_SOURCE[page.code] },
+  ];
+  return { summary, faqs };
 }
 
 /** Routes and words shared by the page component and the prerenderer. */

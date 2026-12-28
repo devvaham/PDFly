@@ -19,6 +19,14 @@ Tool, exam and blog pages have a Markdown copy at the same URL with `.md` added,
 - [Resize Image to KB](/resize-image): Compress a photo or signature to an exact KB target via canvas quality search. Dedicated pages: [/compress-image-to-20kb](/compress-image-to-20kb), [/resize-signature-to-10kb](/resize-signature-to-10kb).
 - [ID Photo Crop](/id-photo-crop): Crop and resize a photo to Aadhaar/PAN/Voter ID PVC card dimensions at 600 DPI.
 
+## 2027 calendars (printable PDF, free, built in the browser)
+
+- [2027 calendar](/2027-calendar): one page or 12 monthly pages, holidays and your own dates.
+- [USA](/2027-calendar-usa), [UK](/2027-calendar-uk), [Canada](/2027-calendar-canada), [Australia](/2027-calendar-australia), [India](/2027-calendar-india): country holidays, long weekends and an illustrated design.
+- [2027 photo calendar](/2027-photo-calendar): your own photos, never uploaded.
+- [Julian calendar 2027](/julian-calendar-2027): day-of-year number for every date.
+- 2027 starts on a Friday and is not a leap year. It has the same calendar as 2021, 2010 and 1999.
+
 ## Other browser tools
 
 - [PDF Generator App](/app): Generate PDFs from text using 15 templates.

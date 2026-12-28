@@ -67,11 +67,13 @@ const blogPosts = publishedPosts(
 function calendarFacts(path) {
   const local = cal.COUNTRY_PAGES.find((c) => `/${c.slug}` === path);
   if (local) {
+    const { summary, faqs } = cal.countryAnswers(local);
     return [
+      [summary, []],
       [local.tagline, []],
       [`2027 holidays, ${cal.COUNTRY_LABEL[local.code]}`, cal.HOLIDAYS[local.code].map(([m, d, n]) => `${d} ${cal.MONTHS[m - 1]}: ${n}`)],
       [`Long weekends in 2027: ${local.name}`, cal.longWeekends(local.code).map((w) => `${w.from} to ${w.to} (${w.days} days): ${w.names.join(", ")}`)],
-      [`Source: ${cal.HOLIDAY_SOURCE[local.code]}`, []],
+      ["Frequently asked", faqs.map((f) => `${f.q} ${f.a}`)],
     ];
   }
   const page = Object.entries(cal.CALENDAR_PAGES).find(([, p]) => `/${p.slug}` === path);

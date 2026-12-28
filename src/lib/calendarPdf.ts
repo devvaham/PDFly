@@ -1,13 +1,12 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, type rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import {
   COUNTRY_LABEL, HOLIDAYS, MONTHS, YEAR, type Country,
-  dayOfYear, daysIn, julianCode, monthGrid, weekdayNames,
+  dayOfYear, daysIn, julianCode, longWeekends, monthGrid, weekdayNames,
 } from "./calendarData.ts";
+import { drawScene, hex, type SceneCountry } from "./calendarArt.ts";
 
 export const PAPER = { A4: [595.28, 841.89], Letter: [612, 792] } as const;
 export type Paper = keyof typeof PAPER;
-
-const hex = (h: string) => rgb(...(h.match(/\w\w/g)!.map((x) => parseInt(x, 16) / 255) as [number, number, number]));
 
 export const THEMES = {
   Teal: { paper: "#FBFAF7", ink: "#14211F", accent: "#00857B", soft: "#E3F2F0", spark: "#FF6B35" },
@@ -81,7 +80,7 @@ const newPage = (x: Ctx) => {
   return page;
 };
 
-/** Each country's own border: a garland or bunting along the top, or a horizon along the bottom. */
+/** A garland or bunting along the top, for the countries that hang one. */
 function scene(x: Ctx, page: PDFPage) {
   const top = x.H - 13;
   const bunting = (colors: ReturnType<typeof rgb>[]) => {
@@ -107,19 +106,6 @@ function scene(x: Ctx, page: PDFPage) {
       }
       break;
     }
-    case "Maple":
-      // A pine forest.
-      for (let left = 0, i = 0; left < x.W; left += 13, i++) {
-        const h = [16, 24, 19, 28, 14, 22][i % 6];
-        page.drawSvgPath(`M0 0 L8 -${h} L16 0 Z`, { x: left, y: 0, color: hex(i % 2 ? "#2F5D45" : "#44755A") });
-      }
-      break;
-    case "Southern":
-      // Sunset over Uluru.
-      page.drawCircle({ x: x.W - 190, y: 6, size: 17, color: hex("#F2A33C") });
-      page.drawSvgPath("M0 0 L14 -15 C28 -27 44 -22 62 -25 C86 -29 104 -23 122 -25 C140 -26 150 -16 172 0 Z", { x: x.W - 178, y: 0, color: x.c.accent });
-      page.drawRectangle({ x: 0, y: 0, width: x.W, height: 5, color: x.c.accent });
-      break;
   }
 }
 
@@ -166,7 +152,8 @@ function emblem(x: Ctx, page: PDFPage, cx: number, cy: number, r: number) {
   }
 }
 
-const isCountryTheme = (t: ThemeName) => ["Liberty", "Heritage", "Maple", "Southern", "Rangoli"].includes(t);
+/** The five country looks carry pictures; the plain colour themes do not. */
+const SCENES: Partial<Record<ThemeName, SceneCountry>> = { Liberty: "US", Heritage: "UK", Maple: "CA", Southern: "AU", Rangoli: "IN" };
 
 /** Draw text with y measured from the top of the page. */
 function text(
@@ -205,17 +192,23 @@ function monthPage(x: Ctx, month: number, photo?: PDFImage) {
   const M = 32;
   const inner = x.W - M * 2;
   let top = M;
+  const country = photo ? undefined : SCENES[x.o.theme];
 
   if (photo) {
     const h = inner / PHOTO_ASPECT;
     page.drawImage(photo, { x: M, y: x.H - top - h, width: inner, height: h });
     top += h + 14;
+  } else if (country) {
+    const h = x.H * 0.265;
+    drawScene(page, { x: M, top: 30, w: inner, h }, country, month);
+    scene(x, page);
+    top = 30 + h + 12;
   } else {
     page.drawRectangle({ x: 0, y: x.H - 14, width: x.W, height: 14, color: x.c.accent });
     top += 18;
   }
 
-  const titleSize = photo ? 26 : 40;
+  const titleSize = photo ? 26 : country ? 32 : 40;
   text(x, page, MONTHS[month - 1], M, top + titleSize * 0.8, titleSize, { font: x.bold });
   text(x, page, String(YEAR), x.W - M, top + titleSize * 0.8, titleSize, { color: x.c.accent, align: "right" });
   emblem(x, page, x.W / 2 + 45, x.H - top - titleSize * 0.5, titleSize * 0.42);
@@ -228,7 +221,7 @@ function monthPage(x: Ctx, month: number, photo?: PDFImage) {
   top += 14;
 
   const grid = monthGrid(month, x.o.mondayFirst);
-  const notes = photo ? 0 : 130;
+  const notes = photo ? 0 : country ? 58 : 130;
   const ch = (x.H - top - M - notes) / grid.length;
   const m = marks(x, month);
 
@@ -260,7 +253,7 @@ function monthPage(x: Ctx, month: number, photo?: PDFImage) {
   if (notes) {
     const start = x.H - M - notes + 24;
     text(x, page, "NOTES", M, start, 8, { font: x.bold, color: x.c.accent });
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= (country ? 1 : 4); i++) {
       page.drawLine({
         start: { x: M, y: x.H - start - i * 24 }, end: { x: x.W - M, y: x.H - start - i * 24 },
         thickness: 0.4, color: x.c.ink, opacity: 0.25,
@@ -291,16 +284,17 @@ function coverPage(x: Ctx, photo?: PDFImage) {
     const h = inner / PHOTO_ASPECT;
     page.drawImage(photo, { x: M, y: x.H - M - h, width: inner, height: h });
     top = M + h + (x.H - M - h - 218) / 2 + 22;
-    if (isCountryTheme(x.o.theme)) {
+    if (SCENES[x.o.theme]) {
       emblem(x, page, x.W - 78, x.H - top - 22, 30);
       emblem(x, page, 78, x.H - top - 66, 20);
     } else {
       firework(x, page, x.W - 78, x.H - top - 22, 34, x.c.spark);
       firework(x, page, 70, x.H - top - 66, 22, x.c.accent);
     }
-  } else if (isCountryTheme(x.o.theme)) {
-    emblem(x, page, x.W / 2, x.H * 0.77, 80);
-    top = x.H * 0.42;
+  } else if (SCENES[x.o.theme]) {
+    drawScene(page, { x: M, top: 30, w: inner, h: x.H * 0.5 }, SCENES[x.o.theme]!, x.o.theme === "Rangoli" ? 10 : 12);
+    scene(x, page);
+    top = x.H * 0.6;
   } else {
     firework(x, page, x.W * 0.24, x.H * 0.8, 70, x.c.accent);
     firework(x, page, x.W * 0.74, x.H * 0.86, 46, x.c.spark);
@@ -338,11 +332,26 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
   const x = await setup(o);
   const page = newPage(x);
   const M = 30;
-  page.drawRectangle({ x: 0, y: x.H - 12, width: x.W, height: 12, color: x.c.accent });
-  text(x, page, String(YEAR), x.W / 2, 62, 40, { font: x.bold, color: x.c.accent, align: "center" });
-  if (o.name) text(x, page, o.name, x.W / 2, 80, 11, { align: "center", width: x.W - M * 2 });
-  emblem(x, page, 70, x.H - 48, 20);
-  emblem(x, page, x.W - 70, x.H - 48, 20);
+  const country = SCENES[o.theme];
+  let head = 96;
+  if (country) {
+    const h = x.H * 0.17;
+    // The month each country's picture is at its best in.
+    const hero = { US: 7, UK: 5, CA: 9, AU: 2, IN: 10 }[country];
+    drawScene(page, { x: M, top: 28, w: x.W - M * 2, h }, country, hero);
+    scene(x, page);
+    const light = hex("#FFFFFF");
+    const shadow = hex("#000000");
+    for (const [dx, color] of [[1.5, shadow], [0, light]] as const) {
+      text(x, page, String(YEAR), M + 14 + dx, 76 + dx, 46, { font: x.bold, color });
+      if (o.name) text(x, page, o.name, M + 15 + dx, 94 + dx, 13, { font: x.bold, color, width: 220 });
+    }
+    head = 28 + h + 12;
+  } else {
+    page.drawRectangle({ x: 0, y: x.H - 12, width: x.W, height: 12, color: x.c.accent });
+    text(x, page, String(YEAR), x.W / 2, 62, 40, { font: x.bold, color: x.c.accent, align: "center" });
+    if (o.name) text(x, page, o.name, x.W / 2, 80, 11, { align: "center", width: x.W - M * 2 });
+  }
 
   const list = [
     ...o.dates.map((d) => ({ month: d.month, day: d.day, label: d.label, own: true })),
@@ -352,14 +361,25 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
   const rows = Math.min(14, Math.ceil(list.length / 3));
   const gap = 18;
   const bw = (x.W - M * 2 - gap * 2) / 3;
-  const bh = Math.min(156, (x.H - 96 - M - rows * 12 - 16) / 4);
-  const step = Math.min(17, (bh - 46) / 5.5);
+  const bh = Math.min(156, (x.H - head - M - rows * 11 - 8) / 4);
+  const step = Math.min(17, (bh - 53) / 5);
   const cw = bw / 7;
+  const away = new Set<number>();
+  if (country && o.country !== "none") {
+    for (const w of longWeekends(o.country)) for (let n = w.start; n < w.start + w.days; n++) away.add(n);
+  }
   for (let month = 1; month <= 12; month++) {
     const left = M + ((month - 1) % 3) * (bw + gap);
-    const top = 96 + Math.floor((month - 1) / 3) * bh;
+    const top = head + Math.floor((month - 1) / 3) * bh;
     const m = marks(x, month);
-    text(x, page, MONTHS[month - 1], left, top + 12, 12, { font: x.bold });
+    if (country) {
+      // A card per month, with the long weekends shaded.
+      page.drawRectangle({ x: left - 4, y: x.H - top - bh + 8, width: bw + 8, height: bh - 6, color: x.c.paper, borderColor: x.c.accent, borderWidth: 0.6, borderOpacity: 0.35 });
+      page.drawRectangle({ x: left - 4, y: x.H - top - 16, width: bw + 8, height: 18, color: x.c.accent });
+      text(x, page, MONTHS[month - 1], left + bw / 2, top + 11, 11, { font: x.bold, color: hex("#FFFFFF"), align: "center" });
+    } else {
+      text(x, page, MONTHS[month - 1], left, top + 12, 12, { font: x.bold });
+    }
     weekdayNames(o.mondayFirst).forEach((d, i) =>
       text(x, page, d[0], left + i * cw + cw / 2, top + 26, 7, { font: x.bold, color: x.c.accent, align: "center" }),
     );
@@ -369,6 +389,9 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
         const cx = left + col * cw + cw / 2;
         const base = top + 41 + row * step;
         const mark = m.get(day);
+        if (away.has(dayOfYear(month, day))) {
+          page.drawRectangle({ x: cx - cw / 2, y: x.H - base - 4, width: cw, height: 13, color: x.c.spark, opacity: 0.16 });
+        }
         if (mark) {
           page.drawCircle({
             x: cx, y: x.H - base + 3, size: 7,
@@ -386,12 +409,13 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
 
   list.slice(0, rows * 3).forEach((e, i) => {
     const left = M + Math.floor(i / rows) * (bw + gap);
-    text(x, page, `${e.day} ${MONTHS[e.month - 1].slice(0, 3)}  ${e.label}`, left, 96 + 4 * bh + 18 + (i % rows) * 12, 9, {
+    text(x, page, `${e.day} ${MONTHS[e.month - 1].slice(0, 3)}  ${e.label}`, left, head + 4 * bh + 12 + (i % rows) * 11, 8.5, {
       color: e.own ? x.c.spark : x.c.ink, width: bw,
     });
   });
-  if (o.country !== "none" && o.theme !== "Maple" && o.theme !== "Southern") {
-    text(x, page, `Holidays: ${COUNTRY_LABEL[o.country]}`, x.W / 2, x.H - 14, 7, { color: x.c.accent, align: "center" });
+  if (o.country !== "none") {
+    const key = away.size ? "  |  shaded days = long weekend" : "";
+    text(x, page, `Holidays: ${COUNTRY_LABEL[o.country]}${key}`, x.W / 2, x.H - 20, 7, { color: x.c.accent, align: "center" });
   }
   return x.doc.save();
 }
