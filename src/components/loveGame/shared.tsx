@@ -48,7 +48,7 @@ export function Flower({ petal, kind = 0, open = true, size = 40 }: { petal: num
 }
 
 /** The 3D world on a canvas. `state` is "off" where WebGL can't run, so callers can show a flat version. */
-export function useGarden(on: { onArrive?: (id: number, asked: boolean) => void; onCatch?: (what: "heart" | "gold" | "drop") => void; onMove?: () => void } = {}) {
+export function useGarden(on: { onArrive?: (id: number, asked: boolean) => void; onCatch?: (what: "heart" | "gold" | "drop") => void; onMove?: () => void; onPet?: () => void } = {}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const garden = useRef<Garden | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "off">("loading");
@@ -76,6 +76,7 @@ export function useGarden(on: { onArrive?: (id: number, asked: boolean) => void;
           onArrive: (id, asked) => handlers.current.onArrive?.(id, asked),
           onCatch: (what) => handlers.current.onCatch?.(what),
           onMove: () => handlers.current.onMove?.(),
+          onPet: () => handlers.current.onPet?.(),
           onBroken: (broken) => setState(broken ? "off" : "ready"),
         });
         garden.current = made;

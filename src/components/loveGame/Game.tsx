@@ -3,7 +3,7 @@ import { Volume2, VolumeX, X } from "lucide-react";
 import { PETALS, type Gift } from "@/lib/loveGarden/gift";
 import { deck, heartGoal, revealOnMatch, split, unlockedBy } from "@/lib/loveGarden/game";
 import { CUTE, Flower, INK, PINK, SKY, pill, useGarden } from "./shared";
-import { chime } from "./sound";
+import { chime, music, setMuted as muteSound } from "./sound";
 
 type Phase = "intro" | "find" | "catch" | "match" | "end";
 
@@ -42,9 +42,7 @@ export default function Game({ gift, preview, onClose }: Props) {
   // Checked once on opening, so a game never shuts in the middle of being played.
   const [closed] = useState(() => !preview && gift.until > 0 && Date.now() > gift.until);
 
-  const sound = (name: Parameters<typeof chime>[0]) => {
-    if (!muted) chime(name);
-  };
+  const sound = chime;
   const goal = heartGoal(b);
   const inPlay = (i: number) => i < a || (i < a + b ? phase !== "intro" && phase !== "find" : found.includes(i));
 
@@ -58,6 +56,7 @@ export default function Game({ gift, preview, onClose }: Props) {
   };
 
   const { canvas, draw, state } = useGarden({
+    onPet: () => sound("squeak"),
     onArrive: (id, asked) => {
       if (queue.length) return;
       // Read it again only when they tapped it, not each time Pip strolls past.
@@ -67,6 +66,7 @@ export default function Game({ gift, preview, onClose }: Props) {
     onCatch: (what) => {
       if (phase !== "catch" || !ready) return;
       if (what === "drop") {
+        draw((g) => g.sad());
         setSlips((s) => s + 1);
         setHearts((h) => Math.max(0, h - 1));
         sound("bad");
@@ -78,7 +78,7 @@ export default function Game({ gift, preview, onClose }: Props) {
     setHearts((h) => Math.min(goal, h + worth));
     setScore((s) => s + 10 * worth);
     navigator.vibrate?.(20);
-    sound("heart");
+    sound(worth > 1 ? "gold" : "heart");
   };
 
   // Notes in level 2 open as the hearts add up.
@@ -100,7 +100,8 @@ export default function Game({ gift, preview, onClose }: Props) {
     if (!next) return;
     setPhase(next);
     setReady(next === "end");
-    if (next === "end") sound("win");
+    sound(next === "end" ? "win" : "level");
+    draw((g) => g.dance());
   }, [phase, ready, queue.length, found, hearts, matched]);
 
   useEffect(() => {
@@ -139,6 +140,12 @@ export default function Game({ gift, preview, onClose }: Props) {
     return () => watch.disconnect();
   }, [state]);
 
+  // Background music runs from the first tap to the letter, and picks up pace while hearts fall.
+  useEffect(() => {
+    if (phase !== "intro") music({ night: theme === "Midnight", lively: phase === "catch" && ready });
+  }, [phase, ready]);
+  useEffect(() => muteSound(muted), [muted]);
+
   useEffect(() => {
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -148,6 +155,8 @@ export default function Game({ gift, preview, onClose }: Props) {
       document.body.style.overflow = before;
       window.removeEventListener("keydown", key);
       window.clearTimeout(timer.current);
+      music(null);
+      muteSound(false);
     };
   }, []);
 
@@ -155,17 +164,21 @@ export default function Game({ gift, preview, onClose }: Props) {
     if (queue.length || flipped.length === 2 || flipped.includes(at) || matched.includes(cards[at])) return;
     const next = [...flipped, at];
     setFlipped(next);
+    sound("flip");
     if (next.length < 2) return;
     const same = cards[next[0]] === cards[next[1]];
-    if (!same) setSlips((s) => s + 1);
+    if (!same) {
+      setSlips((s) => s + 1);
+      window.setTimeout(() => sound("miss"), 250);
+    }
     timer.current = window.setTimeout(() => {
       setFlipped([]);
       if (!same) return;
       setMatched((m) => [...m, cards[at]]);
       setScore((s) => s + 50);
+      sound("match");
       const opened = revealOnMatch(matched.length, cards.length / 2, c).map((i) => a + b + i);
       if (opened.length) reveal(opened);
-      else sound("heart");
     }, same ? 450 : 900);
   };
 

@@ -238,7 +238,8 @@ const LoveCoupons = () => {
     }
   };
   const leaveGame = () => {
-    window.history.replaceState({ ...window.history.state, loveGift: undefined, loveShort: undefined }, "", "/love-coupon-maker");
+    const { pathname } = window.location;
+    window.history.replaceState({ ...window.history.state, loveGift: undefined, loveShort: undefined }, "", pathname === "/g" ? "/love-coupon-maker" : pathname);
     setGift(null);
     setFetching(null);
   };
