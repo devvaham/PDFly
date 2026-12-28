@@ -47,6 +47,20 @@ export const TOOLS_DATA: ToolData[] = [
     accepts: "One statement PDF",
   },
   {
+    href: "/sign-pdf",
+    slug: "sign-pdf",
+    label: "Sign PDF",
+    desc: "Draw your signature, tap where it goes and download.",
+    accepts: "One PDF",
+  },
+  {
+    href: "/unlock-pdf",
+    slug: "unlock-pdf",
+    label: "Unlock PDF",
+    desc: "Remove a password you know, for a copy that opens straight away.",
+    accepts: "One locked PDF",
+  },
+  {
     href: "/merge-pdf",
     slug: "merge-pdf",
     label: "Merge PDF",

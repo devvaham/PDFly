@@ -17,7 +17,9 @@ import { Send, Star, UploadCloud, X } from "lucide-react";
 
 /** What can be done with what was dropped. `many` actions accept several files. */
 const PDF_ACTIONS = [
-  { href: "/organize-pdf", label: "Reorder, rotate or delete pages", many: true },
+  { href: "/organize-pdf", label: "Reorder, rotate or delete pages" },
+  { href: "/sign-pdf", label: "Sign it" },
+  { href: "/unlock-pdf", label: "Remove its password" },
   { href: "/merge-pdf", label: "Merge into one PDF", many: true },
   { href: "/compress-pdf", label: "Make it smaller" },
   { href: "/redact-pdf", label: "Black out private details" },
@@ -35,9 +37,9 @@ const IMAGE_ACTIONS = [
 
 const GROUPS: { title: string; slugs: string[] }[] = [
   { title: "Working with AI and private files", slugs: ["pdf-safety-check", "redact-pdf", "pdf-to-markdown", "bank-statement-to-excel"] },
-  { title: "Pages", slugs: ["organize-pdf", "merge-pdf", "split-pdf", "rotate-pdf", "delete-pdf-pages", "reorder-pdf-pages"] },
+  { title: "Pages", slugs: ["organize-pdf", "sign-pdf", "unlock-pdf", "add-page-numbers-to-pdf", "watermark-pdf", "merge-pdf", "split-pdf", "rotate-pdf", "delete-pdf-pages", "reorder-pdf-pages"] },
   { title: "Size and format", slugs: ["compress-pdf", "resize-image", "id-photo-crop", "images-to-pdf", "pdf-to-images", "app"] },
-  { title: "2027 calendars", slugs: ["2027-calendar", "2027-photo-calendar"] },
+  { title: "Print and celebrate", slugs: ["2027-calendar", "2027-photo-calendar", "id-card-front-back-print", "love-coupon-maker"] },
 ];
 const grouped = new Set(GROUPS.flatMap((g) => g.slugs));
 // A tool added without a group still shows up.

@@ -3,6 +3,7 @@ import { stashFiles } from "@/lib/handoff";
 
 const ACTIONS = [
   { href: "/compress-pdf", label: "Compress it" },
+  { href: "/sign-pdf", label: "Sign it" },
   { href: "/organize-pdf", label: "Reorder or delete pages" },
   { href: "/redact-pdf", label: "Black out details" },
   { href: "/pdf-to-markdown", label: "Get the text for AI" },

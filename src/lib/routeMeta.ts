@@ -94,6 +94,22 @@ export const ROUTES: RouteMeta[] = [
     changefreq: "monthly",
   },
   {
+    path: "/sign-pdf",
+    title: "Sign PDF Free: Draw and Place Your Signature | PDFly",
+    description:
+      "Draw your signature, tap the page where it goes and download. Free, no account, and your document stays on your device.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
+  {
+    path: "/unlock-pdf",
+    title: "Unlock PDF Free: Remove a Password You Know | PDFly",
+    description:
+      "Make a copy of your locked PDF that opens without a password. You type the password once, and neither it nor the file leaves your device.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
+  {
     path: "/merge-pdf",
     title: "Merge PDF Free — Combine PDF Files in Your Browser | PDFly",
     description:

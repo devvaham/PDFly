@@ -55,6 +55,8 @@ const PdfSafetyCheck = lazy(() => import("./pages/PdfSafetyCheck"));
 const PdfToMarkdown = lazy(() => import("./pages/PdfToMarkdown"));
 const BankStatement = lazy(() => import("./pages/BankStatement"));
 const Calendar2027 = lazy(() => import("./pages/Calendar2027"));
+const SignPdf = lazy(() => import("./pages/SignPdf"));
+const UnlockPdf = lazy(() => import("./pages/UnlockPdf"));
 const OrganizePdf = lazy(() => import("./pages/OrganizePdf"));
 const StampPdf = lazy(() => import("./pages/StampPdf"));
 const LoveCoupons = lazy(() => import("./pages/LoveCoupons"));
@@ -101,6 +103,8 @@ const App = () => (
                 <Route path="/pdf-to-markdown" element={<PdfToMarkdown />} />
                 <Route path="/bank-statement-to-excel" element={<BankStatement />} />
                 <Route path="/compress-pdf-to-5mb" element={<CompressPdf presetKB={5000} />} />
+                <Route path="/sign-pdf" element={<SignPdf />} />
+                <Route path="/unlock-pdf" element={<UnlockPdf />} />
                 <Route path="/merge-pdf" element={<MergePdf />} />
                 <Route path="/split-pdf" element={<SplitPdf />} />
                 <Route path="/compress-pdf" element={<CompressPdf />} />

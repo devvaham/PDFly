@@ -34,6 +34,9 @@ Tool, exam and blog pages have a Markdown copy at the same URL with `.md` added,
 - [PDF to Markdown](/pdf-to-markdown): Clean text from a PDF for ChatGPT or Claude, with an option to mask personal details. Text PDFs only, no OCR.
 - [Bank Statement to Excel](/bank-statement-to-excel): Statement PDF to XLSX or CSV, including password-protected files. Each row is checked against the running balance. Text PDFs only; not tested against every bank.
 
+- [Sign PDF](/sign-pdf): Draw a signature and place it on any page. A picture signature, not a certificate signature.
+- [Unlock PDF](/unlock-pdf): With the known password, saves an image-based copy that opens without one.
+
 ## Other browser tools
 
 - [PDF Generator App](/app): Generate PDFs from text using 15 templates.
