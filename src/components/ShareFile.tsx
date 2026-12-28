@@ -7,7 +7,8 @@ import { addMade, type Made } from "@/lib/madeFiles";
 const NONE: Made = { at: 0, files: [] };
 
 /**
- * After any tool saves a file, offers to send that file from the device's share sheet.
+ * After any tool saves a file, offers to send it: the device's share window where the
+ * browser has one, and on a computer WhatsApp Web with a plain "attach it" line.
  * Every tool saves through a download link, so watching those links covers all of them.
  * The file stays in the browser; nothing is uploaded or stored.
  */
@@ -50,7 +51,6 @@ export const ShareFile = () => {
 
   const share = async () => {
     const data = { files: made.files };
-    if (!navigator.canShare?.(data)) return setHelp(true);
     try {
       await navigator.share(data);
     } catch (e) {
@@ -59,6 +59,19 @@ export const ShareFile = () => {
   };
 
   const many = made.files.length > 1;
+  const it = many ? "them" : "it";
+  const phone = window.matchMedia("(pointer: coarse)").matches;
+  // Zip files and browsers like Firefox can't pass a file to the share window.
+  const sheet = !help && !!navigator.canShare?.({ files: made.files });
+  const attach = `drag ${it} in from your Downloads folder`;
+  let note = "Sent straight from your device. We don't upload or keep it.";
+  if (!sheet) {
+    note = phone
+      ? `This browser can't send the file for you. Open WhatsApp and attach ${it} from your Downloads folder.`
+      : `To send ${it}, open a chat in WhatsApp Web and ${attach}. A website can't attach ${it} for you.`;
+  } else if (!phone) {
+    note = `Pick WhatsApp in the share window. Not listed? Open WhatsApp Web and ${attach}. We don't upload or keep ${it}.`;
+  }
   return (
     <aside
       aria-label="Share your file"
@@ -66,19 +79,26 @@ export const ShareFile = () => {
     >
       <div className="flex items-start gap-2">
         <p className="min-w-0 flex-1 truncate text-sm font-medium" data-clarity-mask="true">
-          {many ? `${made.files.length} files saved` : `Saved: ${made.files[0].name}`}
+          {many ? `${made.files.length} files downloaded` : `Downloaded: ${made.files[0].name}`}
         </p>
         <button type="button" className="-m-2 p-2" onClick={() => setMade(NONE)} aria-label="Close">
           <X className="h-4 w-4" />
         </button>
       </div>
-      <Button className="mt-2 min-h-11 w-full" onClick={share}>
-        <Share2 className="mr-2 h-4 w-4" /> Share {many ? "files" : "file"} on WhatsApp
-      </Button>
+      {sheet && (
+        <Button className="mt-2 min-h-11 w-full" onClick={share}>
+          <Share2 className="mr-2 h-4 w-4" /> Share {many ? "files" : "file"} on WhatsApp
+        </Button>
+      )}
+      {!phone && (
+        <Button asChild variant={sheet ? "outline" : "default"} className="mt-2 min-h-11 w-full">
+          <a href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer">
+            <Share2 className="mr-2 h-4 w-4" /> Open WhatsApp Web
+          </a>
+        </Button>
+      )}
       <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
-        {help
-          ? `This browser can't send the file for you. Open WhatsApp and attach ${many ? "them" : "it"} from your Downloads folder.`
-          : "Sent straight from your device. We don't upload or keep it."}
+        {note}
       </p>
     </aside>
   );
