@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.api.json",
-    "test": "node api/_lib/apiKeys.test.ts && node api/_lib/uploadInput.test.ts && node src/lib/blogParse.test.ts && node src/lib/reportFailure.test.ts",
+    "test": "node api/_lib/apiKeys.test.ts && node api/_lib/uploadInput.test.ts && node src/lib/blogParse.test.ts && node src/lib/reportFailure.test.ts && node src/lib/calendarPdf.test.ts",
     "smoke": "node --no-experimental-require-module scripts/smoke-api.mjs",
     "verify": "npm run lint && npm run typecheck && npm test && npm run test:storage && npm run smoke && npm run routes && npm run build",
     "routes": "node --no-experimental-require-module scripts/route-test.mjs",

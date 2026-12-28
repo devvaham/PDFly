@@ -201,6 +201,31 @@ export const ROUTES: RouteMeta[] = [
     priority: 0.8,
     changefreq: "weekly",
   })),
+  // ------------------------------------------------------------ 2027 calendars
+  {
+    path: "/2027-calendar",
+    title: "Printable 2027 Calendar PDF — One Page or Monthly | PDFly",
+    description:
+      "Free printable 2027 calendar PDF: whole year on one page or 12 monthly pages, with India, US or UK holidays and your own birthdays marked. No signup.",
+    priority: 0.85,
+    changefreq: "weekly",
+  },
+  {
+    path: "/2027-photo-calendar",
+    title: "Free 2027 Photo Calendar Maker — Printable PDF | PDFly",
+    description:
+      "Make a 2027 photo calendar or a Happy New Year 2027 card with your own photos. Printable PDF, built in your browser, photos are never uploaded.",
+    priority: 0.85,
+    changefreq: "weekly",
+  },
+  {
+    path: "/julian-calendar-2027",
+    title: "Julian Calendar 2027 — Printable Day of Year PDF | PDFly",
+    description:
+      "Julian date calendar for 2027: the day-of-year number for every date, the 27DDD code, and a free one-page printable PDF in A4 or Letter.",
+    priority: 0.8,
+    changefreq: "monthly",
+  },
   {
     path: "/pdf-to-images",
     title: "PDF to Image Free — Convert PDF Pages to PNG or JPG | PDFly",

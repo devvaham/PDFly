@@ -39,7 +39,7 @@ export const PdfDropzone = ({ multiple = true, files, onFiles, accept = "applica
       >
         <UploadCloud className="w-10 h-10 mx-auto mb-3 text-primary" />
         <p className="font-medium text-foreground">
-          {multiple ? "Drop PDFs here or click to browse" : "Drop a PDF here or click to browse"}
+          {accept.startsWith("image/") ? "Drop photos here or click to browse" : multiple ? "Drop PDFs here or click to browse" : "Drop a PDF here or click to browse"}
         </p>
         <p className="text-sm text-muted-foreground mt-1">{hint || "100% local — nothing uploaded."}</p>
         <input

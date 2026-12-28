@@ -48,6 +48,8 @@ const SscSignatureSize = lazy(() => import("./pages/exam/SscSignatureSize"));
 const UpscPhotoSignatureSize = lazy(() => import("./pages/exam/UpscPhotoSignatureSize"));
 const ExamGuidePage = lazy(() => import("./pages/exam/ExamGuidePage"));
 
+const Calendar2027 = lazy(() => import("./pages/Calendar2027"));
+
 const queryClient = new QueryClient();
 
 // Full-height placeholder so swapping it for the real page does not shift
@@ -107,6 +109,9 @@ const App = () => (
                 <Route path="/exam/ssc-signature-size" element={<SscSignatureSize />} />
                 <Route path="/exam/upsc-photo-signature-size" element={<UpscPhotoSignatureSize />} />
                 <Route path="/exam/:slug" element={<ExamGuidePage />} />
+                <Route path="/2027-calendar" element={<Calendar2027 mode="print" />} />
+                <Route path="/2027-photo-calendar" element={<Calendar2027 mode="photo" />} />
+                <Route path="/julian-calendar-2027" element={<Calendar2027 mode="julian" />} />
                 <Route path="/pdf-to-images" element={<PdfToImages />} />
                 <Route path="/api-playground" element={<ApiPlayground />} />
                 <Route path="/admin/security" element={<AdminSecurity />} />
