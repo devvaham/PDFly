@@ -175,10 +175,10 @@ const CompressPdf = ({ presetKB }: Props = {}) => {
   const slug = presetKB ? `compress-pdf-to-${presetKB}kb` : "compress-pdf";
   const title = presetKbLabel ? `Compress PDF to ${presetKbLabel}` : "Compress PDF";
   const metaTitle = presetKbLabel
-    ? `Compress PDF to ${presetKbLabel} Free — Exact Size, In Your Browser | PDFly`
+    ? `Compress PDF to ${presetKbLabel} — Free PDF Compressor | PDFly`
     : "Compress PDF to a Target Size — Free, In Your Browser | PDFly";
   const metaDescription = presetKbLabel
-    ? `Compress a PDF to exactly ${presetKbLabel} or under. Best quality that still fits the limit — needed for most exam and government portal uploads. 100% browser-based, no upload.`
+    ? `Free PDF compressor to reduce PDF size to ${presetKbLabel} or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.`
     : "Compress PDF to 10 MB, 5 MB, or any size you choose. Pick your target, we deliver the best quality that fits. 100% browser-based, no upload, no signup.";
   const tagline = presetKbLabel
     ? `Most portals cap uploads at ${presetKbLabel}. Drop your PDF and we compress it to fit — at the best quality that still meets the limit.`

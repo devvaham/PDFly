@@ -6,7 +6,7 @@ import { EXAM_PAGES, type UploadSpec } from "@/lib/examPages";
 import { padJpeg } from "@/lib/imageTools/padJpeg";
 
 /** One upload box of the form: pick a file, get it back inside the limits. */
-const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullable<UploadSpec["image"]> }) => {
+export const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullable<UploadSpec["image"]> }) => {
   const [out, setOut] = useState<{ url: string; kb: number; width: number; height: number; over: boolean } | null>(null);
   const [error, setError] = useState("");
   const name = item.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, "");
@@ -20,6 +20,7 @@ const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullable<Uplo
         targetBytes: image.maxKB * 1024,
         exactWidth: image.width,
         exactHeight: image.height,
+        pad: image.pad,
       });
       const bytes = padJpeg(new Uint8Array(await r.blob.arrayBuffer()), (image.minKB ?? 0) * 1024);
       setOut({

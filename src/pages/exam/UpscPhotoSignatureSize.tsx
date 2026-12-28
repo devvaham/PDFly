@@ -1,6 +1,5 @@
-import { Link } from "react-router-dom";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
-import { Button } from "@/components/ui/button";
+import { FitToSpec } from "@/pages/exam/ExamGuidePage";
 import { AlertTriangle, ImageIcon, PenTool, FileWarning } from "lucide-react";
 
 const UpscPhotoSignatureSize = () => {
@@ -8,14 +7,14 @@ const UpscPhotoSignatureSize = () => {
     <PdfToolLayout
       slug="exam/upsc-photo-signature-size"
       title="UPSC Photo & Signature Size Requirements"
-      metaTitle="UPSC Photo & Signature Size (JPG, 20-200KB) — Free Resizer | PDFly"
-      metaDescription="UPSC portal specs: photo 20-200KB, signature 20-100KB at 350-500px, certificates 50-300KB PDF. These are minimums too — files can be rejected for being too small, not just too large."
-      tagline="UPSC's upload form rejects files outside a range on both ends — too big AND too small. Here's the exact numbers."
+      metaTitle="UPSC Photo & Triple Signature Size (20-100KB) | PDFly"
+      metaDescription="UPSC upload rules: photo JPG 20-200KB, signature signed three times one below the other in a single 20-100KB JPG (350-500px). Free resizer in your browser."
+      tagline="Sign three times, one below the other, in one image. Photo and signature must both sit inside a KB range, not just under a limit."
       howToSteps={[
-        "Confirm which file you're preparing: photo (20-200KB, JPG), signature (20-100KB, 350-500px, JPG), or certificate (50-300KB, PDF).",
-        "Use the matching PDFly tool to resize it to fit the range — never as small as possible, since UPSC rejects undersized files too.",
-        "Rename the downloaded file to exactly photo.jpg or signature.jpg before uploading — the portal checks the filename, not just the content.",
-        "Upload to the UPSC portal.",
+        "On plain white paper, sign three times with a black pen, one below the other. Scan or photograph all three as one image, cropped close.",
+        "Use the signature box on this page to get a 500 x 500 px JPG between 20KB and 100KB, named signature.jpg.",
+        "Use the photo box for a colour photo with a plain white background, 20KB to 200KB, named photo.jpg.",
+        "Check both previews, then upload them on the UPSC portal. The portal also asks for a live photo that must match.",
       ]}
       faqs={[
         {
@@ -24,7 +23,7 @@ const UpscPhotoSignatureSize = () => {
         },
         {
           q: "What size does my UPSC signature need to be?",
-          a: "20KB to 100KB, JPG format, 350-500 pixels in dimension, filename must literally be \"signature\". Same rule: too small gets rejected just as fast as too large.",
+          a: "20KB to 100KB, JPG format, 350-500 pixels, filename \"signature\". UPSC's instruction sheet asks for three signatures, one below the other, in that single image.",
         },
         {
           q: "Can UPSC reject a file for being too small?",
@@ -36,11 +35,11 @@ const UpscPhotoSignatureSize = () => {
         },
         {
           q: "My file is too small — can PDFly increase its size?",
-          a: "Not yet. Our tools currently only compress files down, not pad them up to a minimum. If your photo or signature is under UPSC's floor, you'll need to re-export it at a higher quality or resolution from the original source rather than resizing the small file — we don't want to claim a capability we haven't built.",
+          a: "The two boxes on this page do: if a picture comes out under 20KB, blank data is added to the file until it reaches 20KB. The picture itself does not change.",
         },
         {
           q: "Why does the filename matter?",
-          a: "UPSC's portal validates the filename itself, not just the file's content — it must be exactly \"photo\" or \"signature\" (with the correct extension). After you download a resized file from our tool, rename it to photo.jpg or signature.jpg before uploading; the tool doesn't currently auto-name the download for you.",
+          a: "UPSC's portal validates the filename itself, not just the file's content — it must be exactly \"photo\" or \"signature\" (with the correct extension). The boxes on this page save the files as photo.jpg and signature.jpg.",
         },
       ]}
     >
@@ -65,7 +64,7 @@ const UpscPhotoSignatureSize = () => {
         <div className="p-5 rounded-2xl border border-border bg-card">
           <PenTool className="w-5 h-5 text-primary mb-2" />
           <p className="font-semibold">Signature</p>
-          <p className="text-sm text-muted-foreground mt-1">JPG · 20KB–100KB · 350–500px</p>
+          <p className="text-sm text-muted-foreground mt-1">3 signatures in one JPG · 20KB–100KB · 350–500px</p>
           <p className="text-xs text-muted-foreground mt-1">Filename must be exactly "signature"</p>
         </div>
         <div className="p-5 rounded-2xl border border-border bg-card">
@@ -79,6 +78,7 @@ const UpscPhotoSignatureSize = () => {
         <h2 className="text-lg font-display font-bold mb-3">Why UPSC uploads get rejected</h2>
         <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
           <li>File is outside the KB range — on either end. Phone photos usually land well over 200KB; a signature scanned at high DPI often lands over 100KB too.</li>
+          <li>Only one signature in the image instead of three, one below the other.</li>
           <li>Signature isn't 350-500px in dimension — even if the file size is within range, the portal checks pixel dimensions separately.</li>
           <li>Filename isn't exactly "photo" or "signature" — the portal checks the filename string itself, not just size and format.</li>
           <li>Format isn't JPG — PNG, HEIC (common on iPhone), or WebP need converting first.</li>
@@ -86,34 +86,25 @@ const UpscPhotoSignatureSize = () => {
       </div>
 
       <div className="mt-8 grid sm:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 text-center">
-          <ImageIcon className="w-7 h-7 text-primary mx-auto mb-2" />
-          <h3 className="font-display font-bold">Photo too large?</h3>
-          <p className="text-sm text-muted-foreground mt-2">
-            Compress to fit the 20-200KB range, runs in your browser.
-          </p>
-          <Button asChild className="mt-3">
-            <Link to="/compress-image-to-20kb">Compress Photo →</Link>
-          </Button>
-        </div>
-        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 text-center">
-          <PenTool className="w-7 h-7 text-primary mx-auto mb-2" />
-          <h3 className="font-display font-bold">Signature too large?</h3>
-          <p className="text-sm text-muted-foreground mt-2">
-            Compress toward the 20-100KB range. Check the output is 350-500px — the
-            tool targets file size, not that exact pixel window, so confirm dimensions yourself.
-          </p>
-          <Button asChild className="mt-3">
-            <Link to="/resize-signature-to-10kb">Resize Signature →</Link>
-          </Button>
-        </div>
+        <FitToSpec item="Photo" rule="JPG, 20 KB to 200 KB" image={{ minKB: 20, maxKB: 200 }} />
+        <FitToSpec
+          item="Signature"
+          rule="Three signatures in one image, 20 KB to 100 KB"
+          image={{ minKB: 20, maxKB: 100, width: 500, height: 500, pad: true }}
+        />
       </div>
-
-      <div className="mt-6 rounded-xl border border-border bg-background/60 p-4 text-xs text-muted-foreground">
-        After downloading, rename the file to exactly <code className="px-1 rounded bg-muted">photo.jpg</code> or{" "}
-        <code className="px-1 rounded bg-muted">signature.jpg</code> before uploading — UPSC's
-        portal validates the filename, and neither tool auto-names the download for you yet.
-      </div>
+      <p className="mt-3 text-xs text-muted-foreground">
+        The signature picture is kept whole and placed on a white 500 x 500 px square. Rules from{" "}
+        <a
+          href="https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary underline"
+        >
+          UPSC's photo and signature instructions (PDF)
+        </a>
+        , checked 29 December 2026. PDFly is not connected to UPSC, so follow your notice if it differs.
+      </p>
     </PdfToolLayout>
   );
 };

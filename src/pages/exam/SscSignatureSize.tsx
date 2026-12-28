@@ -1,7 +1,6 @@
-import { Link } from "react-router-dom";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
-import { Button } from "@/components/ui/button";
-import { AlertTriangle, CheckCircle2, PenTool } from "lucide-react";
+import { FitToSpec } from "@/pages/exam/ExamGuidePage";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 
 // The two numbers below are not a typo — SSC CGL 2026's own 132-page notification
 // gives different signature dimensions in Section 9.6 and in the Annexure. We show
@@ -17,7 +16,7 @@ const SscSignatureSize = () => {
       tagline="SSC CGL 2026 signature upload: what the notification actually says, including the part it contradicts itself on."
       howToSteps={[
         "Check your own SSC CGL 2026 notification's Annexure — it's usually the page the upload form actually validates against, and it may say 4.0×2.0cm rather than the 6.0×2.0cm in Section 9.6.",
-        "Open the signature resizer and set the target to 10-20KB.",
+        "Choose your signature in the box on this page. It comes out between 10KB and 20KB.",
         "Upload your signature scan or photo — resizing runs in your browser, nothing is sent anywhere.",
         "Download and upload the result to the SSC portal.",
       ]}
@@ -77,16 +76,8 @@ const SscSignatureSize = () => {
         </p>
       </div>
 
-      <div className="mt-8 rounded-2xl border border-primary/30 bg-primary/5 p-6 text-center">
-        <PenTool className="w-8 h-8 text-primary mx-auto mb-3" />
-        <h2 className="text-xl font-display font-bold">Resize your signature to 10–20KB</h2>
-        <p className="text-sm text-muted-foreground mt-2 max-w-xl mx-auto">
-          Runs entirely in your browser — no upload. Set the KB target to what your
-          notification's Annexure specifies and crop to match your dimension.
-        </p>
-        <Button size="lg" asChild className="mt-4">
-          <Link to="/resize-signature-to-10kb">Open Signature Resizer →</Link>
-        </Button>
+      <div className="mt-8">
+        <FitToSpec item="Signature" rule="10 KB to 20 KB, cropped close to your signature" image={{ minKB: 10, maxKB: 20 }} />
       </div>
 
       <div className="mt-8 rounded-2xl border border-border bg-card p-6">

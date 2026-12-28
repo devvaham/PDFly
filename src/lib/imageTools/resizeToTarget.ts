@@ -25,6 +25,8 @@ export interface ResizeToTargetOptions {
    */
   exactWidth?: number;
   exactHeight?: number;
+  /** With exact dimensions: keep the whole picture and fill the rest white instead of cropping. */
+  pad?: boolean;
   /**
    * Quality never drops below this even if the target can't be hit — a
    * result nobody would accept is worse than one that's a bit over target.
@@ -55,6 +57,7 @@ function drawToCanvas(
   outW: number,
   outH: number,
   exact: boolean,
+  pad?: boolean,
 ): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = outW;
@@ -65,6 +68,13 @@ function drawToCanvas(
 
   if (!exact) {
     ctx.drawImage(img, 0, 0, outW, outH);
+    return canvas;
+  }
+
+  if (pad) {
+    const scale = Math.min(outW / img.naturalWidth, outH / img.naturalHeight);
+    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+    ctx.drawImage(img, (outW - w) / 2, (outH - h) / 2, w, h);
     return canvas;
   }
 
@@ -155,7 +165,7 @@ export async function resizeToTarget(
   }
 
   for (;;) {
-    const canvas = drawToCanvas(img, outW, outH, exact);
+    const canvas = drawToCanvas(img, outW, outH, exact, opts.pad);
     const { blob, quality } = await searchQuality(canvas, opts.targetBytes, minQuality);
 
     const fitsAtFloor = blob.size <= opts.targetBytes;

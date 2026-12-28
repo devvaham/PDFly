@@ -83,41 +83,41 @@ export const ROUTES: RouteMeta[] = [
   // own indexable title/H1. Component: src/pages/CompressPdf.tsx via presetKB prop.
   {
     path: "/compress-pdf-to-200kb",
-    title: "Compress PDF to 200KB Free — Exact Size | PDFly",
+    title: "Compress PDF to 200KB — Free PDF Compressor | PDFly",
     description:
-      "Compress a PDF to exactly 200KB or under, right in your browser. Best quality that still fits the limit — no upload, no signup.",
+      "Free PDF compressor to reduce PDF size to 200KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.85,
     changefreq: "monthly",
   },
   {
     path: "/compress-pdf-to-100kb",
-    title: "Compress PDF to 100KB Free — Exact Size | PDFly",
+    title: "Compress PDF to 100KB — Free PDF Compressor | PDFly",
     description:
-      "Compress a PDF to exactly 100KB or under, right in your browser. Best quality that still fits the limit — no upload, no signup.",
+      "Free PDF compressor to reduce PDF size to 100KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.85,
     changefreq: "monthly",
   },
   {
     path: "/compress-pdf-to-500kb",
-    title: "Compress PDF to 500KB Free — Exact Size | PDFly",
+    title: "Compress PDF to 500KB — Free PDF Compressor | PDFly",
     description:
-      "Compress a PDF to exactly 500KB or under, right in your browser. Best quality that still fits the limit — no upload, no signup.",
+      "Free PDF compressor to reduce PDF size to 500KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.8,
     changefreq: "monthly",
   },
   {
     path: "/compress-pdf-to-300kb",
-    title: "Compress PDF to 300KB Free — Exact Size | PDFly",
+    title: "Compress PDF to 300KB — Free PDF Compressor | PDFly",
     description:
-      "Compress a PDF to exactly 300KB or under, right in your browser. Best quality that still fits the limit — no upload, no signup.",
+      "Free PDF compressor to reduce PDF size to 300KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.8,
     changefreq: "monthly",
   },
   {
     path: "/compress-pdf-to-50kb",
-    title: "Compress PDF to 50KB Free — Exact Size | PDFly",
+    title: "Compress PDF to 50KB — Free PDF Compressor | PDFly",
     description:
-      "Compress a PDF to exactly 50KB or under, right in your browser. Best quality that still fits the limit — no upload, no signup.",
+      "Free PDF compressor to reduce PDF size to 50KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.75,
     changefreq: "monthly",
   },
@@ -131,9 +131,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/compress-image-to-20kb",
-    title: "Compress Image to 20KB Free — Photo Resizer | PDFly",
+    title: "Resize Image to 20KB Free — Photo Compressor | PDFly",
     description:
-      "Compress a JPG, PNG or HEIC photo to exactly 20KB or under. Best quality that still fits the limit. Runs in your browser, nothing uploaded.",
+      "Resize or compress a JPG, PNG or HEIC photo to 20KB or under. A free 20KB photo resizer that runs in your browser, nothing uploaded.",
     priority: 0.8,
     changefreq: "monthly",
   },
@@ -171,9 +171,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/reorder-pdf-pages",
-    title: "Reorder PDF Pages Free — Rearrange Pages in Browser | PDFly",
+    title: "Rearrange PDF Pages Free — Reorder in Your Browser | PDFly",
     description:
-      "Rearrange the pages of a PDF free online. Move pages up or down into any order you want — 100% browser-based, no upload, no signup, no watermark.",
+      "Rearrange or reorder PDF pages free. Move pages up or down into a new order, in your browser. Your file is not uploaded. No signup, no watermark.",
     priority: 0.8,
     changefreq: "monthly",
   },
@@ -187,9 +187,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/exam/upsc-photo-signature-size",
-    title: "UPSC Photo & Signature Size (JPG, 20-200KB) — Free Resizer | PDFly",
+    title: "UPSC Photo & Triple Signature Size (20-100KB) | PDFly",
     description:
-      "UPSC portal specs: photo 20-200KB, signature 20-100KB at 350-500px, certificates 50-300KB PDF. These are minimums too — files can be rejected for being too small, not just too large.",
+      "UPSC upload rules: photo JPG 20-200KB, signature signed three times one below the other in a single 20-100KB JPG (350-500px). Free resizer in your browser.",
     priority: 0.75,
     changefreq: "monthly",
   },

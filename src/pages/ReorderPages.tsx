@@ -59,9 +59,9 @@ const ReorderPages = () => {
   return (
     <PdfToolLayout
       slug="reorder-pdf-pages"
-      title="Reorder PDF Pages"
-      metaTitle="Reorder PDF Pages Free — Rearrange Pages in Browser | PDFly"
-      metaDescription="Rearrange the pages of a PDF free online. Move pages up or down into any order you want — 100% browser-based, no upload, no signup, no watermark."
+      title="Rearrange PDF Pages"
+      metaTitle="Rearrange PDF Pages Free — Reorder in Your Browser | PDFly"
+      metaDescription="Rearrange or reorder PDF pages free. Move pages up or down into a new order, in your browser. Your file is not uploaded. No signup, no watermark."
       tagline="Move pages into the order you actually want. Nudge them up or down, then download the rebuilt PDF."
       faqs={[
         {
@@ -75,6 +75,14 @@ const ReorderPages = () => {
         {
           q: "Does reordering change the page content?",
           a: "No. Pages are copied as-is into the new order — nothing inside a page is modified.",
+        },
+        {
+          q: "Can I replace a page in a PDF?",
+          a: "Not in one step. Use Split PDF to save the pages before and after the one you want to change, then join them with the new page in Merge PDF.",
+        },
+        {
+          q: "Can I organize a whole PDF here?",
+          a: "This tool changes the page order. To remove or turn pages, use Delete PDF Pages or Rotate PDF.",
         },
         { q: "Are my files uploaded?", a: "No. Reordering happens entirely in your browser using pdf-lib." },
       ]}

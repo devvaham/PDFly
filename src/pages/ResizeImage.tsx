@@ -83,24 +83,24 @@ const ResizeImage = ({ presetKB, defaultTab = "photo" }: Props = {}) => {
 
   const slug = isPhotoPreset ? "compress-image-to-20kb" : isSigPreset ? "resize-signature-to-10kb" : "resize-image";
   const title = isPhotoPreset
-    ? "Compress Image to 20KB"
+    ? "Resize Image to 20KB"
     : isSigPreset
       ? "Resize Signature to 10KB"
       : "Resize Image to an Exact KB Size";
   const metaTitle = isPhotoPreset
-    ? "Compress Image to 20KB Free — Photo Resizer | PDFly"
+    ? "Resize Image to 20KB Free — Photo Compressor | PDFly"
     : isSigPreset
       ? "Resize Signature to 10KB Free — Online Tool | PDFly"
       : "Resize Image to Exact KB — Photo & Signature | PDFly";
   const metaDescription = isPhotoPreset
-    ? "Compress a JPG, PNG or HEIC photo to exactly 20KB or under. Best quality that still fits the limit. Runs in your browser, nothing uploaded."
+    ? "Resize or compress a JPG, PNG or HEIC photo to 20KB or under. A free 20KB photo resizer that runs in your browser, nothing uploaded."
     : isSigPreset
       ? "Resize a signature scan or photo to exactly 10KB or under, the size most application forms ask for. Runs in your browser, nothing uploaded."
       : "Resize a photo or signature to an exact KB target — 10KB to 200KB presets or any custom size. Runs in your browser, nothing uploaded.";
   const tagline = isPhotoPreset
     ? "Many forms cap photo uploads at 20KB. Drop your image and we compress it to fit at the best quality that still meets the limit."
     : isSigPreset
-      ? "Most application and exam portals cap signature uploads at 10KB. Drop your scan and we compress it to fit."
+      ? "For forms that cap signatures at 10KB. SSC and UPSC need a bigger file (10–20KB and 20–100KB), so use their pages below."
       : "Pick a target size — 10KB to 200KB, or your own number — and we compress your photo or signature to fit, right in your browser.";
 
   const faqs = isPhotoPreset

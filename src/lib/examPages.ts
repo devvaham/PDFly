@@ -11,7 +11,7 @@ export interface UploadSpec {
   /** The rule as the source states it, for display. */
   rule: string;
   /** Set for images, which get an on-page resizer. */
-  image?: { maxKB: number; minKB?: number; width?: number; height?: number };
+  image?: { maxKB: number; minKB?: number; width?: number; height?: number; pad?: boolean };
 }
 
 export interface ExamPage {
