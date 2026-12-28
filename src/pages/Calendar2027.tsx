@@ -72,7 +72,7 @@ const Calendar2027 = ({ mode }: { mode: CalendarMode }) => {
   const page = CALENDAR_PAGES[mode];
   const meta = routeByPath(`/${page.slug}`)!;
   const { toast } = useToast();
-  const [paper, setPaper] = useState<Paper>(() => (navigator.language === "en-US" ? "Letter" : "A4"));
+  const [paper, setPaper] = useState<Paper>(() => (guessCountry() === "US" ? "Letter" : "A4"));
   const [theme, setTheme] = useState<ThemeName>("Teal");
   const [country, setCountry] = useState<Country>(guessCountry);
   const [mondayFirst, setMondayFirst] = useState(false);
@@ -155,6 +155,18 @@ const Calendar2027 = ({ mode }: { mode: CalendarMode }) => {
         <div className="mb-6">
           <PdfDropzone files={photos} onFiles={setPhotos} accept="image/*" hint="Add 1 to 12 photos. They fill January to December in this order." />
         </div>
+      )}
+
+      {mode !== "julian" && (
+        <figure className="mb-6 text-center">
+          <img
+            src={`/samples/${page.slug}.webp`}
+            alt={mode === "photo" ? "Sample 2027 photo calendar: New Year cover and February page" : "Sample 2027 calendar on one page with holidays marked"}
+            {...(mode === "photo" ? { width: 674, height: 468 } : { width: 497, height: 702 })}
+            className="mx-auto h-auto max-h-80 w-auto max-w-full rounded-lg border border-border shadow-card"
+          />
+          <figcaption className="mt-2 text-xs text-muted-foreground">Sample. Your download uses your own choices.</figcaption>
+        </figure>
       )}
 
       <div className="space-y-5">
@@ -247,9 +259,15 @@ const Calendar2027 = ({ mode }: { mode: CalendarMode }) => {
         {mode === "julian" && button("julian", "Download Julian calendar PDF", "julian-calendar-2027.pdf")}
 
         {mode !== "julian" && country !== "none" && (
-          <p className="text-xs text-muted-foreground">
-            {HOLIDAYS[country].length} holidays. Source: {HOLIDAY_SOURCE[country]}
-          </p>
+          <section className="rounded-xl border border-border bg-card p-4">
+            <h2 className="text-lg font-display font-bold">2027 holidays: {COUNTRY_LABEL[country]}</h2>
+            <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+              {HOLIDAYS[country].map(([m, d, holiday]) => (
+                <li key={holiday}>{d} {MONTHS[m - 1]}: {holiday}</li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-muted-foreground">Source: {HOLIDAY_SOURCE[country]}</p>
+          </section>
         )}
 
         {mode === "julian" && (
