@@ -12,6 +12,10 @@ export type Garden = {
   /** Shift the view up while a card covers the bottom `px` of the canvas. */
   setCover(px: number): void;
   party(): void;
+  /** Keep the island clear of a title covering the top `px` of the canvas. */
+  setTop(px: number): void;
+  /** Pip says a short line in a speech bubble. */
+  say(text: string): void;
   dispose(): void;
 };
 
@@ -27,7 +31,7 @@ const ISLAND = 7;
 const TAU = Math.PI * 2;
 const easeBack = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
 
-export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; onArrive(id: number): void; onMove(): void }): Garden {
+export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; onArrive(id: number): void; onMove(): void; onBroken(broken: boolean): void }): Garden {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   const scene = new THREE.Scene();
@@ -139,7 +143,7 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   const solid: { x: number; z: number; r: number }[] = [{ x: 0, z: -5, r: 1.35 }];
 
   // Blossom trees.
-  for (const [x, z, s] of [[-4.6, -3.9, 1.15], [4.5, -4, 1], [-6, -0.6, 0.7]] as const) {
+  for (const [x, z, s] of [[4.5, -4, 1], [-6.1, -0.4, 0.7]] as const) {
     const tree = new THREE.Group();
     tree.position.set(x, 0, z);
     tree.scale.setScalar(s);
@@ -285,47 +289,184 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   fireflies.visible = false;
   scene.add(fireflies);
 
-  // ── Pip, the little garden courier ─────────────────────────────────────
+  // A soft brown rim round a shape, like a toy.
+  const inkMat = new THREE.MeshBasicMaterial({ color: "#9A6152", side: THREE.BackSide });
+  const outline = (m: THREE.Mesh, by = 1.05) => {
+    mesh(m.geometry, inkMat, [0, 0, 0], by, m);
+    return m;
+  };
+  const puffy = new THREE.ExtrudeGeometry(heart, { depth: 0.25, bevelEnabled: true, bevelSize: 0.28, bevelThickness: 0.3, bevelSegments: 6, curveSegments: 20 });
+  puffy.center();
+
+  // The cottage where Pip lives.
+  const home = new THREE.Group();
+  home.position.set(-4.5, 0, -3.8);
+  home.rotation.y = 0.55;
+  shadow(home, 4.2);
+  outline(mesh(new THREE.CylinderGeometry(1.15, 1.25, 1.5, 24), cream, [0, 0.75, 0], 1, home), 1.035);
+  outline(mesh(new THREE.ConeGeometry(1.75, 1.45, 24), toon("#FF7A94"), [0, 2.2, 0], 1, home), 1.035);
+  for (let i = 0; i < 9; i++) mesh(ball, white, [Math.cos((i / 9) * TAU) * 1.45, 1.6, Math.sin((i / 9) * TAU) * 1.45], 0.17, home);
+  mesh(ball, toon("#FFD54A"), [0, 2.98, 0], 0.17, home);
+  mesh(new THREE.CapsuleGeometry(0.33, 0.45, 8, 16), wood, [0, 0.52, 1.14], [1, 1, 0.45], home);
+  mesh(ball, toon("#FFD54A"), [0.16, 0.55, 1.32], 0.06, home);
+  for (const side of [-1, 1]) {
+    const pane = mesh(puffy, flat("#FFE58A"), [side * 0.72, 0.95, 0.95], 0.15, home);
+    pane.rotation.y = side * 0.66;
+  }
+  mesh(new THREE.BoxGeometry(0.34, 0.75, 0.34), toon("#E9A58A"), [0.75, 2.25, -0.2], 1, home);
+  scene.add(home);
+  solid.push({ x: -4.5, z: -3.8, r: 1.45 });
+  const puffs = [0, 1, 2].map(() => {
+    const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, color: "#ffffff", transparent: true, depthWrite: false }));
+    scene.add(puff);
+    return puff;
+  });
+  const chimney = new THREE.Vector3(0.75, 2.7, -0.2).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.55).add(home.position);
+
+  // Bunting from the cottage to the tree.
+  const flagGeo = new THREE.ConeGeometry(0.19, 0.36, 3);
+  const flagMats = ["#FF6B8B", "#FFC531", "#4FBDEB", "#A983FF", "#FF9F4A"].map(toon);
+  const string = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-4.3, 3.0, -3.8), new THREE.Vector3(0, 4.7, -6.6), new THREE.Vector3(4.4, 2.7, -4));
+  mesh(new THREE.TubeGeometry(string, 40, 0.018, 5), cream, [0, 0, 0], 1, scene);
+  const flags = Array.from({ length: 19 }, (_, i) => {
+    const flag = mesh(flagGeo, flagMats[i % 5], [0, 0, 0], [1, 1, 0.25], scene);
+    flag.position.copy(string.getPoint((i + 1) / 20));
+    flag.position.y -= 0.17;
+    flag.rotation.x = Math.PI;
+    return flag;
+  });
+
+  // Heart balloons.
+  const balloons = [["#FF5A80", -7.2, 2.6, 0.5], ["#FFC531", 7.1, 2.9, -1.8], ["#A983FF", 6.6, 1.9, 3.6]].map(([color, x, y, z], i) => {
+    const balloon = new THREE.Group();
+    mesh(puffy, toon(color as string), [0, 0, 0], 0.34, balloon);
+    mesh(tube, cream, [0, -0.95, 0], [0.012, 1.3, 0.012], balloon);
+    balloon.position.set(x as number, y as number, z as number);
+    balloon.userData = { y, i };
+    scene.add(balloon);
+    return balloon;
+  });
+
+  // A duckling paddling in the heart pond.
+  const duck = new THREE.Group();
+  const yellowDuck = toon("#FFD948");
+  outline(mesh(ball, yellowDuck, [0, 0.16, 0], [0.26, 0.19, 0.32], duck), 1.07);
+  outline(mesh(ball, yellowDuck, [0, 0.45, 0.18], 0.19, duck), 1.07);
+  mesh(new THREE.ConeGeometry(0.07, 0.14, 10), toon("#FF8A3D"), [0, 0.43, 0.39], 1, duck).rotation.x = Math.PI / 2;
+  for (const x of [-0.08, 0.08]) mesh(ball, dark, [x, 0.5, 0.34], 0.03, duck);
+  scene.add(duck);
+
+  // ── Pip, the little garden courier: big head, tiny body, droopy ears, a flower on the sprout.
   const pip = new THREE.Group();
   const body = new THREE.Group();
   pip.add(body);
   shadow(pip, 1.5);
-  mesh(ball, cream, [0, 0.72, 0], [0.56, 0.6, 0.52], body);
-  const eyes = [-0.19, 0.19].map((x) => {
-    const eye = new THREE.Group();
-    eye.position.set(x, 0.86, 0.47);
-    mesh(ball, dark, [0, 0, 0], [0.085, 0.11, 0.05], eye);
-    mesh(ball, white, [0.028, 0.04, 0.045], 0.03, eye);
-    body.add(eye);
-    return eye;
+  const skin = toon("#FFF1DC");
+  const coral = toon("#FF7D96");
+  const inner = toon("#FFC2CF");
+  outline(mesh(ball, coral, [0, 0.4, 0], [0.37, 0.34, 0.32], body), 1.07);
+  mesh(puffy, white, [0, 0.38, 0.33], [0.08, 0.08, 0.05], body);
+  const head = new THREE.Group();
+  head.position.y = 0.74;
+  body.add(head);
+  outline(mesh(ball, skin, [0, 0.36, 0], [0.66, 0.57, 0.56], head), 1.045);
+  const ears = [-1, 1].map((side) => {
+    const ear = new THREE.Group();
+    ear.position.set(side * 0.5, 0.66, -0.04);
+    outline(mesh(ball, skin, [side * 0.16, -0.24, 0], [0.19, 0.36, 0.11], ear), 1.09).rotation.z = side * 0.55;
+    mesh(ball, inner, [side * 0.17, -0.26, 0.085], [0.1, 0.23, 0.05], ear).rotation.z = side * 0.55;
+    head.add(ear);
+    return ear;
   });
-  for (const x of [-0.33, 0.33]) mesh(ball, pink, [x, 0.72, 0.425], [0.095, 0.055, 0.035], body).rotation.y = x * 1.6;
-  const smile = mesh(new THREE.TorusGeometry(0.075, 0.018, 8, 16, Math.PI), dark, [0, 0.74, 0.52], 1, body);
-  smile.rotation.z = Math.PI;
-  // Sprout.
+  const openEyes: THREE.Group[] = [];
+  const happyEyes: THREE.Mesh[] = [];
+  const arc = new THREE.TorusGeometry(0.1, 0.028, 8, 20, Math.PI);
+  for (const x of [-0.25, 0.25]) {
+    const eye = new THREE.Group();
+    eye.position.set(x, 0.3, 0.53);
+    eye.rotation.y = x * 0.9;
+    mesh(ball, dark, [0, 0, 0], [0.115, 0.145, 0.06], eye);
+    mesh(ball, white, [0.035, 0.055, 0.052], 0.045, eye);
+    mesh(ball, white, [-0.035, -0.055, 0.052], 0.022, eye);
+    head.add(eye);
+    openEyes.push(eye);
+    const glad = mesh(arc, dark, [x, 0.29, 0.56], 1, head);
+    glad.visible = false;
+    happyEyes.push(glad);
+  }
+  for (const x of [-0.42, 0.42]) mesh(ball, pink, [x, 0.17, 0.44], [0.12, 0.072, 0.05], head).rotation.y = x * 1.5;
+  const mouth = new THREE.TorusGeometry(0.045, 0.014, 8, 14, Math.PI);
+  for (const x of [-0.045, 0.045]) mesh(mouth, dark, [x, 0.19, 0.565], 1, head).rotation.z = Math.PI;
   const sprout = new THREE.Group();
-  sprout.position.set(0, 1.28, 0);
-  mesh(tube, leaf, [0, 0.14, 0], [0.03, 0.3, 0.03], sprout);
-  for (const side of [-1, 1]) mesh(ball, leaf, [side * 0.16, 0.32, 0], [0.19, 0.05, 0.11], sprout).rotation.z = side * 0.5;
-  body.add(sprout);
-  // Red scarf and satchel.
-  const red = toon("#FF5A73");
-  const scarf = mesh(new THREE.TorusGeometry(0.47, 0.085, 10, 32), red, [0, 0.45, 0], [1.02, 0.95, 1], body);
+  sprout.position.set(0, 0.9, 0);
+  mesh(tube, leaf, [0, 0.14, 0], [0.028, 0.3, 0.028], sprout);
+  mesh(ball, leaf, [-0.15, 0.2, 0], [0.16, 0.045, 0.09], sprout).rotation.z = -0.5;
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * TAU;
+    mesh(ball, coral, [Math.cos(a) * 0.1, 0.34 + Math.sin(a) * 0.1, 0], [0.085, 0.085, 0.045], sprout);
+  }
+  mesh(ball, toon("#FFD54A"), [0, 0.34, 0.035], 0.065, sprout);
+  head.add(sprout);
+  const scarf = mesh(new THREE.TorusGeometry(0.29, 0.07, 10, 32), toon("#4FBDEB"), [0, 0.67, 0], 1, body);
   scarf.rotation.x = Math.PI / 2;
-  const tail = mesh(new THREE.CapsuleGeometry(0.075, 0.24, 4, 8), red, [0.26, 0.28, 0.43], 1, body);
-  tail.rotation.z = 0.45;
-  mesh(new THREE.BoxGeometry(0.3, 0.24, 0.16), toon("#B4744E"), [-0.56, 0.45, 0.06], 1, body).rotation.y = -0.3;
-  for (const x of [-0.56, 0.56]) mesh(ball, cream, [x, 0.66, 0.08], [0.11, 0.16, 0.11], body).rotation.z = x * 0.9;
-  const feet = [-0.23, 0.23].map((x) => mesh(ball, toon("#F2B98C"), [x, 0.11, 0.06], [0.17, 0.11, 0.23], pip));
+  outline(mesh(ball, toon("#B4744E"), [-0.37, 0.34, 0.14], [0.17, 0.15, 0.11], body), 1.1);
+  mesh(puffy, coral, [-0.4, 0.34, 0.26], 0.05, body);
+  const arms = [-1, 1].map((side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * 0.3, 0.52, 0.02);
+    outline(mesh(ball, skin, [side * 0.1, -0.1, 0], [0.11, 0.16, 0.11], arm), 1.12).rotation.z = side * 0.7;
+    body.add(arm);
+    return arm;
+  });
+  const boot = toon("#F2A77C");
+  const feet = [-0.19, 0.19].map((x) => outline(mesh(ball, boot, [x, 0.11, 0.07], [0.16, 0.11, 0.22], pip), 1.1));
+  const pipHit = mesh(ball, new THREE.MeshBasicMaterial({ visible: false }), [0, 0.95, 0], 0.9, pip);
   pip.position.set(0, 0, 1.3);
-  pip.scale.setScalar(1.3);
+  pip.scale.setScalar(1.25);
   scene.add(pip);
+
+  // Speech bubble.
+  const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false }));
+  bubble.renderOrder = 5;
+  bubble.visible = false;
+  scene.add(bubble);
+  let talk = 0;
+  const say = (text: string) => {
+    bubble.material.map?.dispose();
+    bubble.material.map = paint(
+      512,
+      (c) => {
+        c.font = "700 46px system-ui, sans-serif";
+        const w = Math.min(490, c.measureText(text).width + 64);
+        c.fillStyle = "#ffffff";
+        c.strokeStyle = "#9A6152";
+        c.lineWidth = 6;
+        c.beginPath();
+        c.roundRect?.(256 - w / 2, 8, w, 96, 46);
+        c.moveTo(236, 104);
+        c.lineTo(256, 134);
+        c.lineTo(280, 104);
+        c.fill();
+        c.stroke();
+        c.fillRect(239, 94, 38, 10);
+        c.fillStyle = "#47172A";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(text, 256, 58, 440);
+      },
+      144,
+    );
+    bubble.material.needsUpdate = true;
+    talk = 2.8;
+  };
+  let waving = opts.still ? 0 : 2.4;
 
   // ── flowers ────────────────────────────────────────────────────────────
   type Flower = Bud & { group: THREE.Group; head: THREE.Group; sepals: THREE.Group; petals: THREE.Group[]; petalMat: THREE.MeshToonMaterial; face: THREE.Group; marker: THREE.Sprite; hit: THREE.Mesh; k: number; size: number };
   const flowers = new Map<number, Flower>();
   const petalGeo = new THREE.SphereGeometry(1, 16, 12);
   const yellow = toon("#FFD54A");
+  const grinGeo = new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI);
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   const ringMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthWrite: false });
   const ring = mesh(new THREE.RingGeometry(0.62, 0.76, 40), ringMat, [0, 0.035, 0], 1, scene);
@@ -361,7 +502,7 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     mesh(ball, yellow, [0, 0.06, 0], [0.27, 0.19, 0.27], face);
     for (const x of [-0.085, 0.085]) mesh(ball, dark, [x, 0.235, 0.085], 0.034, face);
     for (const x of [-0.165, 0.165]) mesh(ball, pink, [x, 0.2, 0.14], [0.045, 0.025, 0.035], face);
-    const grin = mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), dark, [0, 0.215, 0.16], 1, face);
+    const grin = mesh(grinGeo, dark, [0, 0.215, 0.16], 1, face);
     grin.rotation.set(-0.9, 0, Math.PI);
     head.add(face);
     group.add(head);
@@ -424,11 +565,12 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   const keys = new Set<string>();
   let wanted: number | null = null;
   let near: number | null = null;
-  let idle = 2;
+  let idle = -5; // Pip greets you facing forward before going for a stroll
   let steered = false;
   let heading = 0;
   let stride = 0;
   let joy = 0;
+  let hello = 0;
 
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -474,8 +616,13 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   const up = (e: PointerEvent) => {
     if (press && !press.dragged) {
       aim(e);
-      const hit = ray.intersectObjects([...flowers.values()].map((f) => f.hit))[0];
-      if (hit) goTo(hit.object.userData.id);
+      const hit = ray.intersectObjects([pipHit, ...[...flowers.values()].map((f) => f.hit)])[0];
+      if (hit?.object === pipHit) {
+        joy = 1.4;
+        waving = 1.4;
+        burst(pip.position, "#FF6B8B", 16);
+        say(["Hehe, that tickles!", "Love you too \u{1F49B}", "Let's find a bud!"][hello++ % 3]);
+      } else if (hit) goTo(hit.object.userData.id);
       else walkTo(e);
     }
     press = null;
@@ -503,6 +650,8 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   let cover = 0;
   let coverNow = 0;
   let distance = 20;
+  let top = 0;
+  let intro = opts.still ? 0 : 1;
   let follow = 0.12;
   const eye = new THREE.Vector3(0, -0.1, 0);
   const tilt = 0.64;
@@ -514,7 +663,8 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const narrow = camera.aspect < 1.1;
     follow = narrow ? 0.55 : 0.12;
-    distance = Math.max(5.7 / tan, (narrow ? 4.6 : 7.9) / (tan * camera.aspect));
+    const room = Math.max(0.5, (height - top) / height);
+    distance = Math.max(5.5 / (tan * room), (narrow ? 4.5 : 7.9) / (tan * camera.aspect));
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   };
@@ -526,6 +676,15 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   let onScreen = true;
   const step = (now: number) => {
     frame = requestAnimationFrame(step);
+    try {
+      draw(now);
+    } catch (e) {
+      cancelAnimationFrame(frame);
+      console.error(e);
+      opts.onBroken(true);
+    }
+  };
+  const draw = (now: number) => {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     t += dt;
@@ -543,7 +702,7 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
       steer();
       wanted = null;
       goal.set(pip.position.x + kx * 0.8, pip.position.z + kz * 0.8).clampLength(0, ISLAND - 0.7);
-    } else if (!opts.still && idle > (steered ? 9 : 2.5) && Math.hypot(goal.x - pip.position.x, goal.y - pip.position.z) < 0.1) {
+    } else if (!opts.still && idle > (steered ? 9 : 4) && Math.hypot(goal.x - pip.position.x, goal.y - pip.position.z) < 0.1) {
       steered = false;
       idle = 0;
       const a = Math.random() * TAU;
@@ -587,7 +746,42 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     feet[1].position.z = 0.06 - Math.sin(stride) * 0.2;
     sprout.rotation.z = Math.sin(amb * 2.4) * 0.12 + Math.sin(stride) * 0.15;
     const blink = !opts.still && t % 3.7 < 0.12 ? 0.12 : 1;
-    eyes.forEach((e) => (e.scale.y = blink));
+    const glad = joy > 0;
+    openEyes.forEach((e) => {
+      e.scale.y = blink;
+      e.visible = !glad;
+    });
+    happyEyes.forEach((e) => (e.visible = glad));
+    // Head tilts, ears flop and a little wave hello.
+    head.rotation.z = walking ? Math.sin(stride * 0.5) * 0.07 : Math.sin(amb * 1.3) * 0.06;
+    ears.forEach((ear, i) => (ear.rotation.z = (i ? 1 : -1) * (Math.sin(amb * 2.2) * 0.07 + hop * 0.9 + (walking ? Math.abs(Math.sin(stride)) * 0.16 : 0))));
+    waving = Math.max(0, waving - dt);
+    arms[1].rotation.z = waving > 0 ? 1.9 + Math.sin(waving * 14) * 0.35 : walking ? Math.sin(stride) * 0.45 : 0;
+    arms[0].rotation.z = walking ? Math.sin(stride) * 0.45 : 0;
+
+    talk = Math.max(0, talk - dt);
+    bubble.visible = talk > 0;
+    if (bubble.visible) {
+      const pop = opts.still ? 1 : easeBack(Math.min(1, (2.8 - talk) * 4));
+      bubble.position.set(pip.position.x, 3.15 + hop, pip.position.z);
+      bubble.scale.set(3.3 * pop, 0.93 * pop, 1);
+      bubble.material.opacity = Math.min(1, talk * 3);
+    }
+    puffs.forEach((puff, i) => {
+      const age = (amb * 0.3 + i / 3) % 1;
+      puff.position.set(chimney.x + Math.sin(age * 5) * 0.2, chimney.y + age * 1.5, chimney.z);
+      puff.scale.setScalar(0.16 + age * 0.3);
+      puff.material.opacity = opts.still ? 0 : 0.85 * (1 - age);
+    });
+    flags.forEach((flag, i) => (flag.rotation.z = Math.sin(amb * 2.5 + i) * 0.16));
+    for (const balloon of balloons) {
+      const { y, i } = balloon.userData;
+      balloon.position.y = y + Math.sin(amb * 1.2 + i * 2) * 0.3;
+      balloon.rotation.z = Math.sin(amb * 0.9 + i) * 0.1;
+    }
+    const lap = amb * 0.45 + 1.2;
+    duck.position.set(Math.sin(lap) * 0.5, 0.03 + Math.sin(amb * 4) * 0.015, -5 + Math.cos(lap) * 0.28);
+    duck.rotation.y = Math.atan2(Math.cos(lap) * 0.5, -Math.sin(lap) * 0.28);
 
     // Did Pip reach a flower?
     let here: number | null = null;
@@ -663,9 +857,14 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     coverNow += (cover - coverNow) * Math.min(1, dt * 8);
     const followNow = coverNow > 20 ? 0.75 : follow;
     eye.lerp(hitPoint.set(pip.position.x * followNow, -0.1, pip.position.z * followNow), Math.min(1, dt * 3));
-    camera.position.set(eye.x, eye.y + distance * Math.sin(tilt), eye.z + distance * Math.cos(tilt));
+    intro = Math.max(0, intro - dt * 0.55);
+    const far = distance * (1 + intro ** 3 * 0.9);
+    const swing = intro ** 3 * 0.8;
+    camera.position.set(eye.x + Math.sin(swing) * far * Math.cos(tilt), eye.y + far * Math.sin(tilt + intro ** 3 * 0.25), eye.z + Math.cos(swing) * far * Math.cos(tilt));
     camera.lookAt(eye);
-    if (coverNow > 0.5) camera.setViewOffset(width, height, 0, coverNow / 2, width, height);
+    // Wide screens have room beside the card, so only tall ones lift the view above it.
+    const shift = ((follow > 0.5 ? coverNow : 0) - top) / 2;
+    if (Math.abs(shift) > 0.5) camera.setViewOffset(width, height, 0, shift, width, height);
     else camera.clearViewOffset();
     renderer.render(scene, camera);
   };
@@ -680,6 +879,11 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
       frame = 0;
     }
   };
+  // A phone short of memory can drop the 3D context; show the flat page until it is back.
+  const lost = () => opts.onBroken(true);
+  const restored = () => opts.onBroken(false);
+  canvas.addEventListener("webglcontextlost", lost);
+  canvas.addEventListener("webglcontextrestored", restored);
   const seen = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     run();
@@ -695,6 +899,12 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     setFlowers,
     setNames,
     goTo,
+    say,
+    setTop: (px) => {
+      if (px === top) return;
+      top = px;
+      resize();
+    },
     setCover: (px) => {
       cover = px;
     },
@@ -731,6 +941,9 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
       canvas.removeEventListener("keydown", keydown);
       canvas.removeEventListener("keyup", keyup);
       canvas.removeEventListener("blur", blur);
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+      inkMat.dispose();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();

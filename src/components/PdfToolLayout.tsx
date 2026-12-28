@@ -27,9 +27,11 @@ interface Props {
    */
   howToSteps?: string[];
   children: ReactNode;
+  /** A full-width opening of the page's own (it must hold the h1). Replaces the badge, title and tagline block. */
+  hero?: ReactNode;
 }
 
-export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline, faqs, howToSteps, children }: Props) => {
+export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline, faqs, howToSteps, children, hero }: Props) => {
   const guides = guidesForSlug(slug);
   useEffect(() => rememberTool(`/${slug}`), [slug]);
   const canonical = `${SITE_URL}/${slug}`;
@@ -85,22 +87,28 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
       )}
       <Header />
 
-      <main className="flex-1 container mx-auto px-5 py-10 md:py-14 max-w-4xl">
-        <div className="text-center mb-8">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-            <Sparkles className="w-3 h-3" /> Free · No signup · No watermark
-          </span>
-          <h1 className="text-4xl md:text-5xl font-display font-bold mt-4 tracking-tight">{title}</h1>
-          <p className="text-lg text-muted-foreground mt-3 max-w-2xl mx-auto">{tagline}</p>
-        </div>
+      {hero}
 
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-4 mb-6 flex items-center gap-3 text-sm">
-          <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-          <span className="text-foreground/90">100% local. Your files never leave your browser.</span>
-          <span className="hidden sm:inline-flex items-center gap-1 text-xs text-muted-foreground ml-auto">
-            <Lock className="w-3 h-3" /> Zero upload
-          </span>
-        </div>
+      <main className="flex-1 container mx-auto px-5 py-10 md:py-14 max-w-4xl">
+        {!hero && (
+          <>
+            <div className="text-center mb-8">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                <Sparkles className="w-3 h-3" /> Free · No signup · No watermark
+              </span>
+              <h1 className="text-4xl md:text-5xl font-display font-bold mt-4 tracking-tight">{title}</h1>
+              <p className="text-lg text-muted-foreground mt-3 max-w-2xl mx-auto">{tagline}</p>
+            </div>
+
+            <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-4 mb-6 flex items-center gap-3 text-sm">
+              <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+              <span className="text-foreground/90">100% local. Your files never leave your browser.</span>
+              <span className="hidden sm:inline-flex items-center gap-1 text-xs text-muted-foreground ml-auto">
+                <Lock className="w-3 h-3" /> Zero upload
+              </span>
+            </div>
+          </>
+        )}
 
         {children}
 

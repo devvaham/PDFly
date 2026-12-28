@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
-import { Check, Copy, FileDown, Loader2, Plus, Send, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Copy, FileDown, Loader2, Plus, Send, Trash2, Undo2, X } from "lucide-react";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { TOOL_FAQS } from "@/lib/toolCopy";
 import { useToast } from "@/hooks/use-toast";
 import { saveFile } from "@/lib/utils";
@@ -12,28 +11,49 @@ import { decodeGift, encodeGift, MAX_COUPONS, MAX_TEXT, PETALS, SKIES, type Gift
 import type { Garden } from "@/lib/loveGarden/scene";
 
 type Coupon = { id: number; text: string; petal: number; open: boolean };
-type SetName = keyof typeof COUPON_SETS;
 
 const SKY: Record<CouponTheme, string> = {
-  Rose: "linear-gradient(180deg,#FFC9DC 0%,#FFE4EA 55%,#FFF4EC 100%)",
-  Marigold: "linear-gradient(180deg,#FFC98A 0%,#FFE1B5 55%,#FFF6E4 100%)",
-  Mint: "linear-gradient(180deg,#A9E4E6 0%,#D5F5EA 55%,#F6FFF6 100%)",
-  Lavender: "linear-gradient(180deg,#C7B5FF 0%,#E7DAFF 55%,#FFF0FA 100%)",
-  Midnight: "radial-gradient(1.5px 1.5px at 12% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 33% 8%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 58% 22%,#fff 99%,transparent),radial-gradient(1px 1px at 72% 10%,#fff 99%,transparent),radial-gradient(2px 2px at 88% 26%,#fff 99%,transparent),radial-gradient(1px 1px at 46% 30%,#fff 99%,transparent),linear-gradient(180deg,#121a40 0%,#2f3a73 60%,#6a5a9c 100%)",
+  Rose: "linear-gradient(180deg,#FFBDD6 0%,#FFDCE8 50%,#FFF4EC 100%)",
+  Marigold: "linear-gradient(180deg,#FFBE7A 0%,#FFDDAE 50%,#FFF6E4 100%)",
+  Mint: "linear-gradient(180deg,#9BDDE8 0%,#CDF2EA 50%,#F6FFF6 100%)",
+  Lavender: "linear-gradient(180deg,#BCA8FF 0%,#E2D3FF 50%,#FFF0FA 100%)",
+  Midnight: "radial-gradient(1.5px 1.5px at 12% 28%,#fff 99%,transparent),radial-gradient(1px 1px at 33% 18%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 58% 34%,#fff 99%,transparent),radial-gradient(2px 2px at 88% 36%,#fff 99%,transparent),radial-gradient(1px 1px at 72% 20%,#fff 99%,transparent),linear-gradient(180deg,#121a40 0%,#2f3a73 60%,#6a5a9c 100%)",
 };
 
-const fromSet = (name: SetName, firstId: number): Coupon[] =>
-  COUPON_SETS[name].map((text, i) => ({ id: firstId + i, text, petal: i % PETALS.length, open: false }));
+const CUTE: CSSProperties = { fontFamily: "'Baloo 2', ui-rounded, system-ui, sans-serif" };
+const SAVE_KEY = "pdfly-love-garden";
+const PRAISE = ["Ooh, this one!", "So sweet 💛", "A new bloom!", "Keep going!"];
+
+const HOW_TO = [
+  "Tap a bud and Pip walks over to open it. You can also tap the grass or use the arrow keys.",
+  "Change any coupon in the list. Add, remove and reorder them the way you like.",
+  "Send the garden as a link, or download the coupons as a PDF and print them.",
+];
+
+const pill = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-bold shadow-md transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:opacity-50";
+const round = "inline-flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90 disabled:opacity-25";
 
 /** A gift link is read once; index.html has already moved it out of the address bar. */
 const readGiftCode = (): string | null =>
   (window.history.state?.loveGift as string | undefined) ?? (window.location.hash.startsWith("#gift=") ? window.location.hash.slice(6) : null);
+
+/** What this visitor was making last time, so a reload never loses work. */
+const readSaved = (): Gift | null => {
+  try {
+    return decodeGift(localStorage.getItem(SAVE_KEY) ?? "");
+  } catch {
+    return null;
+  }
+};
 
 const usedKey = (code: string) => {
   let h = 5381;
   for (let i = 0; i < code.length; i++) h = (h * 33 + code.charCodeAt(i)) >>> 0;
   return `pdfly-love-used-${h}`;
 };
+
+const toCoupons = (list: { text: string; petal: number }[], firstId: number): Coupon[] => list.map((c, i) => ({ ...c, id: firstId + i, open: false }));
+const readySet = (texts: string[]) => texts.map((text, i) => ({ text, petal: i % PETALS.length }));
 
 function Flower({ petal, open, size = 40 }: { petal: number; open: boolean; size?: number }) {
   const hex = PETALS[petal].hex;
@@ -43,8 +63,8 @@ function Flower({ petal, open, size = 40 }: { petal: number; open: boolean; size
         <>
           {[0, 60, 120, 180, 240, 300].map((a) => <circle key={a} cx={0} cy={-11} r={8} fill={hex} transform={`rotate(${a})`} />)}
           <circle r={9} fill="#FFD54A" />
-          <circle cx={-3} cy={-1} r={1.5} fill="#3A2430" />
-          <circle cx={3} cy={-1} r={1.5} fill="#3A2430" />
+          <circle cx={-3} cy={-1} r={1.6} fill="#3A2430" />
+          <circle cx={3} cy={-1} r={1.6} fill="#3A2430" />
           <path d="M -3 3 Q 0 6 3 3" fill="none" stroke="#3A2430" strokeWidth={1.4} strokeLinecap="round" />
         </>
       ) : (
@@ -57,29 +77,19 @@ function Flower({ petal, open, size = 40 }: { petal: number; open: boolean; size
   );
 }
 
-const HOW_TO = [
-  "Walk Pip to a bud: tap it, tap the ground, or use the arrow keys.",
-  "The flower opens. Write your promise on it and pick its colour.",
-  "Send the garden as a link, or download the coupons as a PDF and print them.",
-];
-
-const chip = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
-const select = "min-h-11 w-full rounded-lg border border-input bg-card px-3 text-sm";
-
 const LoveCoupons = () => {
   const { toast } = useToast();
   const [code] = useState(readGiftCode);
   const [gift] = useState<Gift | null>(() => (code ? decodeGift(code) : null));
-  const [coupons, setCoupons] = useState<Coupon[]>(() =>
-    gift ? gift.coupons.map((c, id) => ({ ...c, id, open: false })) : fromSet("Valentine week", 0),
-  );
-  const [to, setTo] = useState(gift?.to ?? "");
-  const [from, setFrom] = useState(gift?.from ?? "");
-  const [theme, setTheme] = useState<CouponTheme>(gift?.theme ?? "Rose");
-  const [set, setSet] = useState<SetName>("Valentine week");
+  const [start] = useState(() => gift ?? readSaved());
+  const [coupons, setCoupons] = useState<Coupon[]>(() => toCoupons(start?.coupons ?? readySet(COUPON_SETS["Valentine week"]), 0));
+  const [title, setTitle] = useState(start?.title ?? "");
+  const [to, setTo] = useState(start?.to ?? "");
+  const [from, setFrom] = useState(start?.from ?? "");
+  const [theme, setTheme] = useState<CouponTheme>(start?.theme ?? "Rose");
   const [paper, setPaper] = useState<Paper>(() => (navigator.language === "en-US" ? "Letter" : "A4"));
   const [selected, setSelected] = useState<number | null>(null);
-  const [draft, setDraft] = useState<string | null>(null);
+  const [undo, setUndo] = useState<{ list: Coupon[]; what: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [moved, setMoved] = useState(false);
   const [garden3d, setGarden3d] = useState<"loading" | "ready" | "off">("loading");
@@ -91,15 +101,30 @@ const LoveCoupons = () => {
     }
   });
 
-  const stage = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLElement>(null);
   const garden = useRef<Garden | null>(null);
   const nextId = useRef(1000);
   const partied = useRef(false);
+  const praised = useRef(0);
+  const focusId = useRef<number | null>(null);
+
+  // Every call into the 3D garden goes through here: if drawing fails, the page drops to the flat version instead of blanking.
+  const withGarden = (use: (g: Garden) => void) => {
+    try {
+      if (garden.current) use(garden.current);
+    } catch (e) {
+      console.error(e);
+      setGarden3d("off");
+    }
+  };
 
   const openFlower = (id: number) => {
-    setCoupons((list) => list.map((c) => (c.id === id ? { ...c, open: true } : c)));
+    if (coupons.some((c) => c.id === id && !c.open)) withGarden((g) => g.say(PRAISE[praised.current++ % PRAISE.length]));
+    setCoupons((all) => all.map((c) => (c.id === id ? { ...c, open: true } : c)));
     setSelected(id);
   };
   const arrive = useRef(openFlower);
@@ -108,7 +133,9 @@ const LoveCoupons = () => {
   useEffect(() => {
     if (code && !gift) toast({ title: "That gift link is incomplete", description: "Ask for it again. You can still make your own garden here.", variant: "destructive" });
     // A second gift link pasted into the same tab only changes the #part, so load it properly.
-    const reload = () => window.location.hash.startsWith("#gift=") && window.location.reload();
+    const reload = () => {
+      if (window.location.hash.startsWith("#gift=")) window.location.reload();
+    };
     window.addEventListener("hashchange", reload);
     return () => window.removeEventListener("hashchange", reload);
   }, [code, gift, toast]);
@@ -116,6 +143,7 @@ const LoveCoupons = () => {
   useEffect(() => {
     let made: Garden | null = null;
     let gone = false;
+    let hello = 0;
     import("@/lib/loveGarden/scene")
       .then(({ createGarden }) => {
         if (gone || !canvas.current) return;
@@ -123,26 +151,24 @@ const LoveCoupons = () => {
           still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onArrive: (id) => arrive.current(id),
           onMove: () => setMoved(true),
+          onBroken: (broken) => setGarden3d(broken ? "off" : "ready"),
         });
         garden.current = made;
         setGarden3d("ready");
+        hello = window.setTimeout(() => made?.say(gift?.to ? `Hi ${gift.to}! 🌸` : "Hi! I'm Pip 🌸"), 1500);
       })
-      .catch(() => setGarden3d("off"));
+      .catch((e) => {
+        console.error(e);
+        setGarden3d("off");
+      });
     return () => {
       gone = true;
+      window.clearTimeout(hello);
       made?.dispose();
       garden.current = null;
     };
-  }, []);
+  }, [gift]);
 
-  // Every call into the 3D garden goes through here: if drawing fails, the page drops to the flat version instead of blanking.
-  const withGarden = (use: (g: Garden) => void) => {
-    try {
-      if (garden.current) use(garden.current);
-    } catch {
-      setGarden3d("off");
-    }
-  };
   useEffect(() => {
     withGarden((g) => g.setFlowers(coupons.map((c) => ({ id: c.id, color: PETALS[c.petal].hex, open: c.open }))));
   }, [coupons, garden3d]);
@@ -155,6 +181,31 @@ const LoveCoupons = () => {
   useEffect(() => {
     withGarden((g) => g.setCover(selected === null ? 0 : (panel.current?.offsetHeight ?? 0)));
   }, [selected, garden3d]);
+  useEffect(() => {
+    const box = heading.current;
+    if (!box) return;
+    const tell = () => withGarden((g) => g.setTop(box.offsetHeight));
+    const watch = new ResizeObserver(tell);
+    watch.observe(box);
+    tell();
+    return () => watch.disconnect();
+  }, [garden3d]);
+
+  useEffect(() => {
+    if (gift) return;
+    try {
+      localStorage.setItem(SAVE_KEY, encodeGift({ to, from, theme, title, coupons: coupons.map(({ text, petal }) => ({ text, petal })) }));
+    } catch {
+      // Private mode or storage full: the work just lasts until the page closes.
+    }
+  }, [gift, to, from, theme, title, coupons]);
+
+  // A new row should be ready to type in.
+  useEffect(() => {
+    if (focusId.current === null) return;
+    document.getElementById(`coupon-${focusId.current}`)?.focus();
+    focusId.current = null;
+  }, [coupons]);
 
   const opened = coupons.filter((c) => c.open).length;
   const allOpen = coupons.length > 0 && opened === coupons.length;
@@ -162,21 +213,42 @@ const LoveCoupons = () => {
     if (!allOpen) partied.current = false;
     else if (!partied.current && selected === null) {
       partied.current = true;
-      garden.current?.party();
+      withGarden((g) => {
+        g.party();
+        g.say("All bloomed! 🌈");
+      });
     }
   }, [allOpen, selected]);
 
   const current = coupons.find((c) => c.id === selected);
   const number = current ? coupons.indexOf(current) + 1 : 0;
   const colors = COUPON_THEMES[theme];
+  const night = theme === "Midnight";
   const written = coupons.filter((c) => c.text.trim());
 
-  const change = (id: number, patch: Partial<Coupon>) => setCoupons((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const change = (id: number, patch: Partial<Coupon>) => setCoupons((all) => all.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const replace = (next: Coupon[], what: string) => {
+    setUndo({ list: coupons, what });
+    setSelected(null);
+    setCoupons(next);
+  };
+  const move = (index: number, by: number) =>
+    setCoupons((all) => {
+      const next = [...all];
+      [next[index], next[index + by]] = [next[index + by], next[index]];
+      return next;
+    });
+  const add = () => {
+    const id = nextId.current++;
+    focusId.current = id;
+    setUndo(null);
+    setCoupons((all) => [...all, { id, text: "", petal: all.length % PETALS.length, open: true }]);
+  };
 
   const visit = (id: number) => {
     setSelected(null);
-    stage.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    if (garden.current) garden.current.goTo(id);
+    stage.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (garden3d === "ready" && garden.current) withGarden((g) => g.goTo(id));
     else openFlower(id);
   };
 
@@ -188,15 +260,8 @@ const LoveCoupons = () => {
     else setSelected(null);
   };
 
-  const addFlower = () => {
-    const id = nextId.current++;
-    setCoupons((list) => [...list, { id, text: "", petal: list.length % PETALS.length, open: true }]);
-    setSelected(id);
-    stage.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  };
-
   const giftLink = () =>
-    `${window.location.origin}/love-coupon-maker#gift=${encodeGift({ to, from, theme, coupons: written.map(({ text, petal }) => ({ text: text.trim(), petal })) })}`;
+    `${window.location.origin}/love-coupon-maker#gift=${encodeGift({ to, from, theme, title, coupons: written.map(({ text, petal }) => ({ text: text.trim(), petal })) })}`;
 
   // window.open, not a link: a href would put the gift (names and coupons) into click analytics.
   const whatsapp = (text: string) => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
@@ -226,7 +291,7 @@ const LoveCoupons = () => {
     setBusy(true);
     try {
       const { couponBook } = await import("@/lib/printables");
-      const bytes = await couponBook({ coupons: written.map((c) => c.text), colors: written.map((c) => PETALS[c.petal].hex), to, from, theme, paper });
+      const bytes = await couponBook({ coupons: written.map((c) => c.text), colors: written.map((c) => PETALS[c.petal].hex), title, to, from, theme, paper });
       saveFile(bytes, "love-coupons.pdf");
     } catch (e) {
       toast({ title: "Could not make the PDF", description: (e as Error).message, variant: "destructive" });
@@ -235,239 +300,300 @@ const LoveCoupons = () => {
     }
   };
 
-  const listText = draft ?? coupons.map((c) => c.text).join("\n");
-  const editList = (value: string) => {
-    setDraft(value);
-    setSelected(null);
-    const lines = value.split("\n").filter((l) => l.trim()).slice(0, MAX_COUPONS);
-    setCoupons((list) => lines.map((text, i) => ({ id: list[i]?.id ?? nextId.current++, petal: list[i]?.petal ?? i % PETALS.length, open: list[i]?.open ?? false, text: text.slice(0, MAX_TEXT) })));
-  };
+  const card: CSSProperties = { background: colors.card, color: colors.ink };
+  const field: CSSProperties = { background: colors.soft, color: colors.ink };
+
+  const hero = (
+    <>
+      <Helmet>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" />
+      </Helmet>
+      <style>{`@keyframes love-fall{to{transform:translate(40px,105vh) rotate(360deg)}}@media (prefers-reduced-motion:reduce){.love-petal{display:none}}`}</style>
+      <section ref={stage} data-clarity-mask="true" className={`relative w-full scroll-mt-16 overflow-hidden ${garden3d === "off" ? "pb-10" : "h-[calc(100svh-4.5rem)] max-h-[880px] min-h-[540px]"}`} style={{ background: SKY[theme] }}>
+        {Array.from({ length: 12 }, (_, i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            className="love-petal pointer-events-none absolute -top-8 rounded-[60%_0_60%_0]"
+            style={{ left: `${(i * 83) % 100}%`, width: 10 + (i % 3) * 4, height: 10 + (i % 3) * 4, background: PETALS[i % 2 ? 0 : 5].hex, opacity: 0.45, animation: `love-fall ${9 + (i % 5) * 2}s linear ${-i * 1.7}s infinite` }}
+          />
+        ))}
+        <canvas
+          ref={canvas}
+          tabIndex={0}
+          aria-label="A small 3D garden with Pip. Use the arrow keys or WASD to walk to a flower bud. The coupon list below does the same."
+          className={`absolute inset-0 h-full w-full cursor-pointer touch-pan-y select-none outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white ${garden3d === "off" ? "hidden" : ""}`}
+          onKeyDown={(e) => e.key === "Escape" && setSelected(null)}
+        />
+
+        <div ref={heading} className="pointer-events-none relative px-4 pt-4 text-center sm:pt-6">
+          <h1 className="mx-auto max-w-3xl break-words text-[2.5rem] font-extrabold leading-[0.98] sm:text-6xl" style={{ ...CUTE, color: night ? "#fff" : "#6B1D42", textShadow: night ? "0 4px 0 rgba(0,0,0,.35)" : "0 4px 0 #fff, 0 10px 24px rgba(107,29,66,.18)" }}>
+            {gift ? `${gift.title || "A love garden"} for ${gift.to || "you"}` : "Love Coupon Maker"}
+          </h1>
+          <p className="mx-auto mt-2 max-w-md text-sm font-bold sm:text-lg" style={{ ...CUTE, color: night ? "#E9E4FF" : "#6B1D42", textShadow: night ? "0 1px 8px #121a40" : "0 0 8px #fff, 0 0 4px #fff" }}>
+            {gift
+              ? `${gift.from || "Someone"} hid ${gift.coupons.length} coupon${gift.coupons.length === 1 ? "" : "s"} in these flowers. Go find them!`
+              : "Grow a little garden of promises and give it to someone you love."}
+          </p>
+        </div>
+
+        {garden3d !== "ready" && (
+          <div className="relative flex flex-col items-center gap-3 px-6 pt-8 text-center text-sm font-bold" style={{ color: night ? "#fff" : "#6B1D42" }} role="status">
+            <div className="flex gap-1">
+              {[0, 1, 2, 3, 4].map((i) => <Flower key={i} petal={i} open size={i === 2 ? 64 : 46} />)}
+            </div>
+            {garden3d === "loading" ? (
+              <p className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Planting your garden…</p>
+            ) : (
+              <p>The 3D garden can't run on this device. Your flowers and coupons all work below.</p>
+            )}
+          </div>
+        )}
+
+        {!current && (
+          <div className="pointer-events-none absolute inset-x-3 bottom-9 flex flex-col items-center gap-2">
+            {!moved && garden3d === "ready" && (
+              <span className="rounded-full bg-[#47172A]/85 px-4 py-2 text-center text-xs font-bold text-white">Tap a bud to send Pip there. Tap Pip to say hi.</span>
+            )}
+            <div className="flex w-full max-w-xl items-center justify-between gap-2">
+              <div className="whitespace-nowrap rounded-full bg-white/90 px-4 py-2 text-sm font-extrabold text-[#47172A] shadow-md" style={CUTE} role="status">
+                {allOpen ? "All in bloom 🌈" : `🌷 ${opened} / ${coupons.length} open`}
+              </div>
+              <div className="pointer-events-auto flex gap-2">
+                {!allOpen && (
+                  <button type="button" className={`${pill} whitespace-nowrap bg-white/90 !px-4 text-sm text-[#47172A]`} style={CUTE} onClick={() => setCoupons((all) => all.map((c) => ({ ...c, open: true })))}>
+                    Open all
+                  </button>
+                )}
+                <button type="button" className={`${pill} whitespace-nowrap !px-4 text-sm text-white`} style={{ ...CUTE, background: "#D6336C" }} onClick={() => list.current?.scrollIntoView({ behavior: "smooth" })}>
+                  {gift ? "Coupons" : "Edit coupons"} <ArrowDown className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {current && (
+          /* Without 3D there is no garden to float over, so the card sits in the flow. */
+          <div ref={panel} className={garden3d === "off" ? "relative mx-auto mt-4 max-w-[26rem] px-3" : "absolute inset-x-2 bottom-6 animate-in slide-in-from-bottom-6 sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"}>
+            <div className="relative rounded-[2rem] border-4 border-dashed p-4 shadow-2xl" style={{ ...card, borderColor: colors.accent }}>
+              <button type="button" aria-label="Close coupon" className="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full" onClick={() => setSelected(null)}>
+                <X className="h-5 w-5" />
+              </button>
+              <div className="flex items-center gap-2 text-sm font-extrabold" style={{ ...CUTE, color: colors.accent }}>
+                <Flower petal={current.petal} open size={34} /> Coupon {number} of {coupons.length}
+              </div>
+              {gift ? (
+                <p className="my-3 break-words text-2xl font-extrabold leading-snug" style={CUTE}>{current.text}</p>
+              ) : (
+                <>
+                  <textarea
+                    key={current.id}
+                    rows={2}
+                    maxLength={MAX_TEXT}
+                    value={current.text}
+                    aria-label={`Promise on coupon ${number}`}
+                    placeholder="Write your promise"
+                    className="mt-2 w-full resize-none rounded-2xl px-3 py-2 text-base font-bold outline-none focus:ring-2"
+                    style={field}
+                    onChange={(e) => change(current.id, { text: e.target.value.replace(/\n/g, " ") })}
+                  />
+                  <div className="flex items-center justify-between" role="group" aria-label="Flower colour">
+                    {PETALS.map((p, i) => (
+                      <button key={p.name} type="button" aria-label={p.name} aria-pressed={current.petal === i} onClick={() => change(current.id, { petal: i })} className="inline-flex h-11 w-11 items-center justify-center">
+                        <span className="h-7 w-7 rounded-full transition-transform" style={{ background: p.hex, boxShadow: current.petal === i ? `0 0 0 3px ${colors.card}, 0 0 0 5px ${p.hex}` : "none", transform: current.petal === i ? "scale(1.05)" : "scale(.85)" }} />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <div className="mt-2 flex items-center gap-2">
+                {gift && (
+                  <button type="button" className={`${pill} flex-1 border-2 text-sm`} style={{ borderColor: colors.accent, color: colors.accent }} onClick={() => toggleUsed(coupons.indexOf(current), current.text)}>
+                    {used.includes(coupons.indexOf(current)) ? <><Check className="h-4 w-4" /> Used (undo)</> : <><Send className="h-4 w-4" /> Use this coupon</>}
+                  </button>
+                )}
+                <button type="button" className={`${pill} flex-1`} style={{ ...CUTE, background: colors.accent, color: colors.card }} onClick={allOpen ? () => setSelected(null) : nextFlower}>
+                  {allOpen ? "Done" : "Next flower"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <svg aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 -bottom-px h-7 w-full">
+          <path d="M0 40 Q120 0 240 30 T480 30 T720 30 T960 30 T1200 30 T1440 25 V60 H0 Z" fill={colors.paper} />
+        </svg>
+      </section>
+    </>
+  );
 
   return (
     <PdfToolLayout
       slug="love-coupon-maker"
-      title={gift ? `A love garden for ${gift.to || "you"}` : "Love Coupon Maker"}
+      title="Love Coupon Maker"
       metaTitle="Love Coupon Maker — Printable Valentine Coupon Book PDF | PDFly"
       metaDescription="Make love coupons in a little 3D garden: open each flower, write a promise, then send it as a playable gift or print the PDF. Free."
-      tagline={
-        gift
-          ? `${gift.from || "Someone"} planted ${gift.coupons.length} coupon${gift.coupons.length === 1 ? "" : "s"} for you. Walk Pip to each bud to find them.`
-          : "Each flower in this little garden holds one love coupon for someone you care about."
-      }
+      tagline="Grow a little garden of promises and give it to someone you love."
       faqs={TOOL_FAQS["love-coupon-maker"]}
       howToSteps={HOW_TO}
+      hero={hero}
     >
-      <div className="space-y-5" data-clarity-mask="true">
-        <div ref={stage} className="relative overflow-hidden rounded-[2rem] border border-black/5 shadow-xl" style={{ background: SKY[theme] }}>
-          <canvas
-            ref={canvas}
-            tabIndex={0}
-            aria-label="A small 3D garden. Use the arrow keys or WASD to walk Pip to a flower bud. The flower buttons below the garden do the same."
-            className={`block w-full touch-pan-y select-none outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white ${garden3d === "off" ? "h-36" : "h-[460px] cursor-pointer sm:h-[560px]"}`}
-            onKeyDown={(e) => e.key === "Escape" && setSelected(null)}
-          />
-          {garden3d !== "ready" && (
-            <p className={`absolute inset-x-0 top-0 flex items-center justify-center gap-2 px-6 text-center text-sm font-medium ${garden3d === "off" ? "h-36 pt-12" : "h-full"}`} style={{ color: theme === "Midnight" ? "#fff" : "#47172A" }}>
-              {garden3d === "loading" ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Planting your garden…
-                </>
-              ) : (
-                "This browser can't draw the 3D garden. The flowers below still work."
-              )}
-            </p>
-          )}
-
-          <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-            <div className="rounded-2xl bg-white/85 px-3 py-2 text-xs font-bold text-[#47172A] shadow-sm backdrop-blur" role="status">
-              {allOpen ? "Every flower is open 🌸" : `${opened} of ${coupons.length} flowers open`}
-              <div className="mt-1 h-1.5 w-32 overflow-hidden rounded-full bg-[#47172A]/10">
-                <div className="h-full rounded-full bg-gradient-to-r from-[#FF8FB1] to-[#F0405F] transition-all duration-500" style={{ width: `${coupons.length ? (opened / coupons.length) * 100 : 0}%` }} />
-              </div>
-            </div>
-            {!allOpen && (
-              <button
-                type="button"
-                className="pointer-events-auto min-h-11 rounded-full bg-white/85 px-4 text-xs font-bold text-[#47172A] shadow-sm backdrop-blur"
-                onClick={() => setCoupons((list) => list.map((c) => ({ ...c, open: true })))}
-              >
-                Open all
-              </button>
-            )}
-          </div>
-
-          {!moved && garden3d === "ready" && selected === null && (
-            <p className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4">
-              <span className="rounded-full bg-[#47172A]/85 px-4 py-2 text-center text-xs font-semibold text-white">Tap a bud to send Pip there, or tap the grass to walk</span>
-            </p>
-          )}
-
-          {current && (
-            /* Without 3D the stage is short, so the card sits under it instead of on top. */
-            <div ref={panel} className={garden3d === "off" ? "mx-auto max-w-[26rem] p-2" : "absolute inset-x-2 bottom-2 animate-in slide-in-from-bottom-6 sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2"}>
-              <div className="relative rounded-3xl border-2 border-dashed p-4 shadow-2xl" style={{ background: colors.card, borderColor: colors.accent, color: colors.ink }}>
-                <button type="button" aria-label="Close coupon" className="absolute right-2 top-2 inline-flex h-10 w-10 items-center justify-center rounded-full" onClick={() => setSelected(null)}>
-                  <X className="h-4 w-4" />
-                </button>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest" style={{ color: colors.accent }}>
-                  <Flower petal={current.petal} open size={30} /> Coupon {number} of {coupons.length}
-                </div>
-                {gift ? (
-                  <p className="my-3 break-words font-display text-xl font-bold leading-snug">{current.text}</p>
-                ) : (
-                  <>
-                    <Textarea
-                      key={current.id}
-                      rows={2}
-                      maxLength={MAX_TEXT}
-                      value={current.text}
-                      aria-label={`Promise on coupon ${number}`}
-                      placeholder="Write your promise"
-                      className="mt-2 resize-none border-0 text-base font-semibold"
-                      style={{ background: colors.soft, color: colors.ink }}
-                      onChange={(e) => {
-                        setDraft(null);
-                        change(current.id, { text: e.target.value.replace(/\n/g, " ") });
-                      }}
-                    />
-                    <div className="mt-1 flex items-center justify-between" role="group" aria-label="Flower colour">
-                      {PETALS.map((p, i) => (
-                        <button key={p.name} type="button" aria-label={p.name} aria-pressed={current.petal === i} onClick={() => change(current.id, { petal: i })} className="inline-flex h-11 w-11 items-center justify-center">
-                          <span className="h-7 w-7 rounded-full transition-transform" style={{ background: p.hex, boxShadow: current.petal === i ? `0 0 0 3px ${colors.card}, 0 0 0 5px ${p.hex}` : "none", transform: current.petal === i ? "scale(1.05)" : "scale(.85)" }} />
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-                <div className="mt-2 flex items-center gap-2">
-                  {gift ? (
-                    <button type="button" className={`${chip} flex-1 border-2`} style={{ borderColor: colors.accent, color: colors.accent }} onClick={() => toggleUsed(current.id, current.text)}>
-                      {used.includes(current.id) ? <><Check className="h-4 w-4" /> Used (tap to undo)</> : <><Send className="h-4 w-4" /> Use this coupon</>}
+      <div className="-mx-2 -mt-10 rounded-[2.5rem] px-3 py-6 sm:mx-0 sm:-mt-14 sm:px-8" style={{ background: colors.paper, color: colors.ink }} data-clarity-mask="true">
+        <div className="mx-auto max-w-2xl space-y-8">
+          <section ref={list} aria-labelledby="your-coupons" className="scroll-mt-24">
+            <h2 id="your-coupons" className="text-center text-3xl font-extrabold" style={CUTE}>{gift ? "Your coupons" : "Write your coupons"}</h2>
+            {!gift && (
+              <>
+                <p className="mt-1 text-center text-sm opacity-75">Tap any line to change it. Every line is one flower.</p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
+                  <span className="opacity-75">Start from:</span>
+                  {Object.entries(COUPON_SETS).map(([name, texts]) => (
+                    <button key={name} type="button" className="min-h-11 rounded-full px-4 font-bold shadow-sm" style={card} onClick={() => replace(toCoupons(readySet(texts), (nextId.current += 100)), `Loaded “${name}”.`)}>
+                      {name}
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label="Remove this coupon"
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full opacity-60 hover:opacity-100"
-                      onClick={() => {
-                        setDraft(null);
-                        setCoupons((list) => list.filter((c) => c.id !== current.id));
-                        setSelected(null);
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  )}
-                  <button type="button" className={`${chip} flex-1`} style={{ background: colors.accent, color: colors.card }} onClick={allOpen ? () => setSelected(null) : nextFlower}>
-                    {allOpen ? "Done" : "Next flower"}
+                  ))}
+                  <button type="button" className="min-h-11 rounded-full px-4 font-bold shadow-sm" style={card} onClick={() => replace(toCoupons([{ text: "", petal: 0 }], (nextId.current += 100)), "Started a blank list.")}>
+                    Blank
                   </button>
                 </div>
+              </>
+            )}
+
+            <ol className="mt-4 space-y-2">
+              {coupons.map((c, i) => (
+                <li key={c.id} className="flex items-center gap-2 rounded-3xl p-2 shadow-sm" style={card}>
+                  <button
+                    type="button"
+                    onClick={() => visit(c.id)}
+                    aria-label={`Show coupon ${i + 1} in the garden`}
+                    className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl text-xs font-extrabold transition active:scale-90"
+                    style={field}
+                  >
+                    <Flower petal={c.petal} open={c.open} />
+                    {i + 1}
+                  </button>
+                  {gift ? (
+                    <p className={`min-w-0 flex-1 break-words font-bold ${c.open ? "" : "opacity-60"}`}>{c.open ? c.text : "Still a bud. Tap the flower to open it."}</p>
+                  ) : (
+                    <textarea
+                      id={`coupon-${c.id}`}
+                      rows={2}
+                      maxLength={MAX_TEXT}
+                      value={c.text}
+                      aria-label={`Coupon ${i + 1}`}
+                      placeholder="Write your promise"
+                      className="min-w-0 flex-1 resize-none rounded-2xl px-3 py-2 text-[15px] font-bold leading-snug outline-none [field-sizing:content] focus:ring-2"
+                      style={field}
+                      onChange={(e) => change(c.id, { text: e.target.value.replace(/\n/g, " ") })}
+                    />
+                  )}
+                  {gift ? (
+                    used.includes(i) && <span className="shrink-0 rounded-full border-2 px-2 py-1 text-xs font-extrabold" style={{ borderColor: colors.accent, color: colors.accent }}>Used</span>
+                  ) : (
+                    <div className="flex shrink-0 items-center">
+                      <div className="flex flex-col">
+                        <button type="button" className={`${round} !h-8 !w-8`} disabled={i === 0} aria-label={`Move coupon ${i + 1} up`} onClick={() => move(i, -1)}>
+                          <ArrowUp className="h-4 w-4" />
+                        </button>
+                        <button type="button" className={`${round} !h-8 !w-8`} disabled={i === coupons.length - 1} aria-label={`Move coupon ${i + 1} down`} onClick={() => move(i, 1)}>
+                          <ArrowDown className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <button type="button" className={round} aria-label={`Remove coupon ${i + 1}`} onClick={() => replace(coupons.filter((x) => x.id !== c.id), "Coupon removed.")}>
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+
+            {undo && (
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-2xl px-4 py-2 text-sm font-bold" style={field} role="status">
+                {undo.what}
+                <button type="button" className="inline-flex min-h-11 items-center gap-1 underline" onClick={() => { setCoupons(undo.list); setUndo(null); }}>
+                  <Undo2 className="h-4 w-4" /> Undo
+                </button>
               </div>
-            </div>
-          )}
-        </div>
+            )}
 
-        <ul className="flex snap-x gap-2 overflow-x-auto pb-2" aria-label="Your flowers">
-          {coupons.map((c, i) => (
-            <li key={c.id} className="snap-start">
-              <button
-                type="button"
-                onClick={() => visit(c.id)}
-                aria-label={c.open ? `Coupon ${i + 1}: ${c.text || "empty"}${used.includes(c.id) ? ", used" : ""}` : `Coupon ${i + 1}, still a bud. Open it`}
-                className={`relative flex h-20 w-16 flex-col items-center justify-center rounded-2xl border bg-card text-xs font-semibold transition hover:-translate-y-0.5 ${selected === c.id ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
-              >
-                <Flower petal={c.petal} open={c.open} />
-                {used.includes(c.id) ? <Check className="h-4 w-4 text-primary" /> : i + 1}
+            {!gift && coupons.length < MAX_COUPONS && (
+              <button type="button" onClick={add} className="mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-3xl border-4 border-dashed text-lg font-extrabold transition active:scale-[.98]" style={{ ...CUTE, borderColor: colors.accent, color: colors.accent }}>
+                <Plus className="h-5 w-5" /> Add a coupon
               </button>
-            </li>
-          ))}
-          {!gift && coupons.length < MAX_COUPONS && (
-            <li>
-              <button type="button" onClick={addFlower} className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-primary/50 text-xs font-semibold text-primary">
-                <Plus className="h-5 w-5" /> Add yours
-              </button>
-            </li>
-          )}
-        </ul>
+            )}
+          </section>
 
-        {!gift && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm font-medium">For<Input value={to} maxLength={30} onChange={(e) => setTo(e.target.value)} placeholder="Their name" className="min-h-11" /></label>
-            <label className="text-sm font-medium">From<Input value={from} maxLength={30} onChange={(e) => setFrom(e.target.value)} placeholder="Your name" className="min-h-11" /></label>
-            <label className="text-sm font-medium">Start with
-              <select
-                className={select}
-                value={set}
-                onChange={(e) => {
-                  const next = e.target.value as SetName;
-                  setSet(next);
-                  setDraft(null);
-                  setSelected(null);
-                  setCoupons(fromSet(next, (nextId.current += 100)));
-                }}
-              >
-                {Object.keys(COUPON_SETS).map((k) => <option key={k}>{k}</option>)}
-              </select>
-            </label>
-            <div className="text-sm font-medium">Garden and PDF colours
-              <div className="flex flex-wrap" role="group" aria-label="Garden colours">
+          {!gift && (
+            <section aria-labelledby="make-it-yours" className="rounded-[2rem] p-4 shadow-sm sm:p-6" style={card}>
+              <h2 id="make-it-yours" className="text-center text-3xl font-extrabold" style={CUTE}>Make it yours</h2>
+              <label className="mt-3 block text-sm font-bold">
+                Title on the gift and PDF
+                <input value={title} maxLength={40} onChange={(e) => setTitle(e.target.value)} placeholder="Love Coupons" className="mt-1 min-h-12 w-full rounded-2xl px-4 text-base outline-none focus:ring-2" style={field} />
+              </label>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <label className="text-sm font-bold">
+                  For
+                  <input value={to} maxLength={30} onChange={(e) => setTo(e.target.value)} placeholder="Their name" className="mt-1 min-h-12 w-full rounded-2xl px-4 text-base outline-none focus:ring-2" style={field} />
+                </label>
+                <label className="text-sm font-bold">
+                  From
+                  <input value={from} maxLength={30} onChange={(e) => setFrom(e.target.value)} placeholder="Your name" className="mt-1 min-h-12 w-full rounded-2xl px-4 text-base outline-none focus:ring-2" style={field} />
+                </label>
+              </div>
+              <p className="mt-4 text-sm font-bold">Pick a garden</p>
+              <div className="mt-2 grid grid-cols-5 gap-1" role="group" aria-label="Garden colours">
                 {SKIES.map((name) => (
-                  <button key={name} type="button" aria-label={name} aria-pressed={theme === name} title={name} onClick={() => setTheme(name)} className="inline-flex h-11 w-11 items-center justify-center">
-                    <span className={`h-8 w-8 rounded-full border border-black/10 ${theme === name ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`} style={{ background: `linear-gradient(135deg, ${COUPON_THEMES[name].sky} 45%, ${COUPON_THEMES[name].accent} 100%)` }} />
+                  <button key={name} type="button" aria-pressed={theme === name} onClick={() => setTheme(name)} className="flex flex-col items-center gap-1 text-[11px] font-bold">
+                    <span className="h-12 w-12 rounded-full border-4 transition-transform" style={{ background: SKY[name], borderColor: theme === name ? COUPON_THEMES[name].accent : "rgba(0,0,0,.08)", transform: theme === name ? "scale(1.12)" : "none" }} />
+                    {name}
                   </button>
                 ))}
               </div>
-            </div>
-          </div>
-        )}
-
-        {!gift && (
-          <details className="rounded-xl border border-border bg-card p-3 text-sm">
-            <summary className="min-h-8 cursor-pointer font-medium">Edit all coupons as one list</summary>
-            <Textarea rows={9} value={listText} onChange={(e) => editList(e.target.value)} onBlur={() => setDraft(null)} aria-label="Coupons, one on each line" className="mt-2" />
-          </details>
-        )}
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {gift ? (
-            <a href="/love-coupon-maker" className={`${chip} h-14 bg-primary text-base text-primary-foreground`}>Make your own garden</a>
-          ) : (
-            <div className="flex gap-2">
-              <button type="button" disabled={!written.length} className={`${chip} h-14 flex-1 bg-primary text-base text-primary-foreground`} onClick={() => whatsapp(`I made you a little garden 🌷 Open the flowers: ${giftLink()}`)}>
-                <Send className="h-5 w-5" /> Send as a gift
-              </button>
-              <button type="button" disabled={!written.length} aria-label="Copy gift link" className={`${chip} h-14 w-14 border border-border px-0`} onClick={copyGift}>
-                <Copy className="h-5 w-5" />
-              </button>
-            </div>
+            </section>
           )}
-          <div className="flex gap-2">
-            <button type="button" className={`${chip} h-14 flex-1 border-2 border-primary text-base text-primary`} onClick={download} disabled={busy || !written.length}>
-              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileDown className="h-5 w-5" />}
-              Download PDF ({written.length})
+
+          <section aria-labelledby="give-it" className="rounded-[2rem] p-4 text-center shadow-sm sm:p-6" style={card}>
+            <h2 id="give-it" className="text-3xl font-extrabold" style={CUTE}>{gift ? "Keep or pass it on" : "Give it"}</h2>
+            <p className="mt-1 text-sm opacity-75">The link carries your names, coupons, flower colours and garden. Nothing is uploaded.</p>
+            <button type="button" disabled={!written.length} className={`${pill} mt-4 !min-h-14 w-full text-lg text-white`} style={{ ...CUTE, background: "#157F3F" }} onClick={() => whatsapp(`I made you a little garden 🌷 Open the flowers: ${giftLink()}`)}>
+              <Send className="h-5 w-5" /> Send on WhatsApp
             </button>
-            <select aria-label="Paper size" className="min-h-14 rounded-full border border-border bg-card px-3 text-sm" value={paper} onChange={(e) => setPaper(e.target.value as Paper)}>
-              <option>A4</option>
-              <option>Letter</option>
-            </select>
-          </div>
+            <button type="button" disabled={!written.length} className={`${pill} mt-3 w-full border-2`} style={{ ...CUTE, borderColor: colors.accent, color: colors.accent }} onClick={copyGift}>
+              <Copy className="h-5 w-5" /> Copy gift link
+            </button>
+            <div className="mt-3 flex gap-2">
+              <button type="button" className={`${pill} !min-h-14 flex-1`} style={{ ...CUTE, background: colors.accent, color: colors.card }} onClick={download} disabled={busy || !written.length}>
+                {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileDown className="h-5 w-5" />}
+                Download PDF ({written.length})
+              </button>
+              <select aria-label="Paper size" className="min-h-14 rounded-full px-3 text-sm font-bold" style={field} value={paper} onChange={(e) => setPaper(e.target.value as Paper)}>
+                <option>A4</option>
+                <option>Letter</option>
+              </select>
+            </div>
+            {gift && (
+              <a href="/love-coupon-maker" className="mt-4 inline-flex min-h-11 items-center font-bold underline">Make your own garden</a>
+            )}
+          </section>
+
+          <section aria-labelledby="how-to-play">
+            <h2 id="how-to-play" className="text-center text-3xl font-extrabold" style={CUTE}>How to play</h2>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+              {HOW_TO.map((step, i) => (
+                <li key={step} className="rounded-[2rem] p-4 text-center text-sm font-semibold shadow-sm" style={card}>
+                  <span className="mb-1 flex justify-center"><Flower petal={i * 2} open={i > 0} size={52} /></span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <p className="text-center text-sm">
+            Want a photo gift too? <Link to="/2027-photo-calendar" className="font-bold underline">2027 photo calendar</Link>
+          </p>
         </div>
-
-        <section aria-labelledby="how-to-play">
-          <h2 id="how-to-play" className="mb-3 text-xl font-bold font-display">How to play</h2>
-          <ol className="grid gap-3 sm:grid-cols-3">
-            {HOW_TO.map((step, i) => (
-              <li key={step} className="rounded-2xl border border-border bg-card p-4 text-sm">
-                <span className="mb-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">{i + 1}</span>
-                {step}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <p className="text-center text-sm text-muted-foreground">
-          Want a photo gift too? <Link to="/2027-photo-calendar" className="underline">2027 photo calendar</Link>
-        </p>
       </div>
     </PdfToolLayout>
   );
