@@ -22,10 +22,11 @@ export const TOOL_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: "Are my files uploaded?", a: "No. The watermark is added by your browser on your own device." },
   ],
   "love-coupon-maker": [
-    { q: "How do I make a love coupon book?", a: "Add both names, start from the Valentine week or any day list, change any line, pick a colour and download. Each line becomes one coupon, four to a page." },
+    { q: "How do I make a love coupon book?", a: "Add both names, then walk Pip to each flower in the garden, write one promise on it and pick its colour. Download the PDF and each promise becomes one coupon, four to a page." },
+    { q: "Can my partner open it on their phone?", a: "Yes. Tap Send as a gift. They get a link to the same garden, open the flowers one by one and can send you a coupon on WhatsApp when they want to use it." },
     { q: "When is Valentine week in 2027?", a: "It runs from Rose Day on 7 February to Valentine's Day on Sunday, 14 February 2027." },
-    { q: "How do I give the coupons?", a: "Print the PDF, cut along the dashed lines and staple them into a small book, or send the PDF on WhatsApp." },
-    { q: "Are names or coupons sent anywhere?", a: "The PDF is made by your browser on your own device." },
+    { q: "How do I give the coupons on paper?", a: "Print the PDF, cut along the dashed lines and staple them into a small book." },
+    { q: "Are names or coupons sent anywhere?", a: "Your browser makes the PDF on your own device. A gift link holds the names and coupons after the # sign, which browsers do not send to our server. Anyone you share the link with can read them." },
   ],
   "id-card-front-back-print": [
     { q: "How do I print the front and back of an Aadhaar or PAN card on one page?", a: "Crop a photo of each side to the card's edges, add both here and download the PDF. Print it at 100% or 'Actual size', not 'Fit to page'." },

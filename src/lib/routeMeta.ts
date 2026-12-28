@@ -303,7 +303,7 @@ export const ROUTES: RouteMeta[] = [
     path: "/love-coupon-maker",
     title: "Love Coupon Maker: Printable Valentine Coupon Book PDF | PDFly",
     description:
-      "Make a printable love coupon book for Valentine week 2027 or any day: edit the coupons, add names and download the PDF. Free, no signup.",
+      "Make love coupons in a little 3D garden: open each flower, write a promise, then send it as a playable gift or print the PDF. Free.",
     priority: 0.85,
     changefreq: "monthly",
   },
