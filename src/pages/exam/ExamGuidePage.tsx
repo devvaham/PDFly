@@ -18,7 +18,8 @@ export const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullab
     try {
       const { resizeToTarget } = await import("@/lib/imageTools/resizeToTarget");
       const r = await resizeToTarget(file, {
-        targetBytes: image.maxKB * 1024,
+        // 1000, not 1024: the portal may count either way.
+        targetBytes: image.maxKB * 1000,
         exactWidth: image.width,
         exactHeight: image.height,
         pad: image.pad || drawn,
@@ -29,7 +30,7 @@ export const FitToSpec = ({ item, rule, image }: UploadSpec & { image: NonNullab
         kb: bytes.length / 1024,
         width: r.width,
         height: r.height,
-        over: bytes.length > image.maxKB * 1024,
+        over: bytes.length > image.maxKB * 1000,
       });
     } catch (e) {
       setError((e as Error).message);
