@@ -350,7 +350,7 @@ const LoveCoupons = () => {
           </div>
         )}
 
-        {!current && (
+        {!current && garden3d !== "off" && (
           <div className="pointer-events-none absolute inset-x-3 bottom-9 flex flex-col items-center gap-2">
             {!moved && garden3d === "ready" && (
               <span className="rounded-full bg-[#47172A]/85 px-4 py-2 text-center text-xs font-bold text-white">Tap a bud to send Pip there. Tap Pip to say hi.</span>
