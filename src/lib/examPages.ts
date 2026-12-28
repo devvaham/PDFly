@@ -1,17 +1,20 @@
 /**
- * Upload rules for recruitment forms, one entry per page. Plain TS with no
+ * Upload rules for forms and portals, one entry per page. Plain TS, no React
  * imports: scripts/postbuild.mjs reads it too.
  *
  * Add an entry ONLY with a number you read in an official document, and link
  * that document. A wrong spec gets somebody's application rejected.
  */
+import { PLACE_PAGES } from "./placePages.ts";
 
 export interface UploadSpec {
   item: string;
   /** The rule as the source states it, for display. */
   rule: string;
   /** Set where the office forbids editing: the file is only checked, never changed. */
-  check?: { minKB: number; maxKB: number; minWidth: number; minHeight: number; maxWidth?: number; maxHeight?: number };
+  check?: { minKB: number; maxKB: number; minWidth: number; minHeight: number; maxWidth?: number; maxHeight?: number; types?: string[] };
+  /** Set for documents: they get an on-page PDF compressor. */
+  pdf?: { maxKB: number };
   /** Set for images, which get an on-page resizer. */
   image?: { maxKB: number; minKB?: number; width?: number; height?: number; pad?: boolean };
 }
@@ -19,7 +22,9 @@ export interface UploadSpec {
 export interface ExamPage {
   slug: string;
   /** URL folder. Recruitment pages are under /exam. */
-  dir?: "photo" | "tax";
+  dir?: "photo" | "tax" | "upload";
+  /** Group heading on /upload-limits. */
+  region?: string;
   /** A tool this page sends the visitor to. */
   links?: { href: string; label: string }[];
   name: string;
@@ -38,9 +43,10 @@ export interface ExamPage {
 
 export const pagePath = (p: ExamPage): string => `/${p.dir ?? "exam"}/${p.slug}`;
 
-export const EXAM_PAGES: ExamPage[] = [
+const CORE_PAGES: ExamPage[] = [
   {
     slug: "jkssb-photo-signature-size",
+    region: "India",
     name: "JKSSB 2027: signature and certificate size",
     title: "JKSSB 2027 Signature Size (10-20 KB): SI, Junior Assistant | PDFly",
     description:
@@ -67,6 +73,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "bpsc-signature-size",
+    region: "India",
     name: "BPSC: signature size",
     title: "BPSC Signature Size (under 20 KB), Hindi and English | PDFly",
     description:
@@ -87,6 +94,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "ippb-photo-signature-size",
+    region: "India",
     name: "IPPB 2026-27: photo, signature, thumb and declaration size",
     title: "IPPB 2026-27 Photo, Signature, Thumb and Declaration Size | PDFly",
     description:
@@ -110,6 +118,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "dsssb-photo-signature-size",
+    region: "India",
     name: "DSSSB: photo, signature and thumb size",
     title: "DSSSB Photo, Signature and Thumb Impression Size | PDFly",
     description:
@@ -132,6 +141,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "us-visa-photo-size",
+    region: "Americas",
     dir: "photo",
     name: "US visa photo size (DS-160)",
     title: "US Visa Photo Size: 600x600 to 1200x1200, max 240 KB | PDFly",
@@ -150,6 +160,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "india-e-visa-photo-size",
+    region: "India",
     dir: "photo",
     name: "India e-Visa photo size",
     title: "India e-Visa Photo Size: Square JPEG, 10 KB to 300 KB | PDFly",
@@ -164,6 +175,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "uk-passport-photo-size",
+    region: "Europe",
     dir: "photo",
     name: "UK passport digital photo: check your file",
     title: "UK Passport Digital Photo Size Checker (600x750, 50 KB+) | PDFly",
@@ -179,6 +191,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "canada-passport-photo-size",
+    region: "Americas",
     dir: "photo",
     name: "Canada online passport photo: check your file",
     title: "Canada Passport Photo Size Online: Check Your File | PDFly",
@@ -194,6 +207,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "income-tax-attachment-size",
+    region: "India",
     dir: "tax",
     name: "Income tax portal: attachment size limit",
     title: "Income Tax Portal Attachment Size: 5 MB per File | PDFly",
@@ -217,6 +231,7 @@ export const EXAM_PAGES: ExamPage[] = [
   },
   {
     slug: "tax-return-pdf-attachments",
+    region: "Americas",
     dir: "tax",
     name: "US tax season: PDF attachments for e-file",
     title: "IRS e-file PDF Attachments: No Password Allowed | PDFly",
@@ -237,3 +252,16 @@ export const EXAM_PAGES: ExamPage[] = [
     notes: ["Your tax software or preparer may have its own size limit. Follow that."],
   },
 ];
+
+export const EXAM_PAGES: ExamPage[] = [...CORE_PAGES, ...PLACE_PAGES];
+
+export const REGIONS = ["India", "Asia", "Middle East", "Europe", "Americas", "Africa", "Australia and New Zealand"];
+
+/** The /upload-limits index page. */
+export const LIMITS_HUB = {
+  path: "/upload-limits",
+  title: "Upload size limits by country and form",
+  metaTitle: "Photo and PDF Upload Size Limits by Country and Form | PDFly",
+  description: "Photo, signature and PDF size limits for government forms and portals, each with its official source and a free tool that runs in your browser.",
+  intro: "Pick your form or portal. Each page shows the limit, links the official source and fixes your file on your own device.",
+};
