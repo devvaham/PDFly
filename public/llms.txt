@@ -53,7 +53,7 @@ Tool, exam and blog pages have a Markdown copy at the same URL with `.md` added,
 - [Add Page Numbers](/add-page-numbers-to-pdf): Number the pages of a PDF where you want.
 - [Watermark PDF](/watermark-pdf): Put a text mark across every page before sharing.
 - [ID Card Front & Back](/id-card-front-back-print): Both sides of an Aadhaar, PAN or voter card on one page at real size.
-- [Love Game Maker](/love-coupon-maker): Make a personalised love game with secret messages, flowers and a closing letter, then send it as a link. The other person finds flowers, catches hearts and matches pairs to read the messages. The game is encrypted in the browser before it is saved for the short link, and deleted when the link expires.
+- [Love Game Maker](/love-coupon-maker): Make a personalised love game with secret messages, flowers and a closing letter, then send it as a link or download it as a game file. The other person finds flowers, catches hearts and matches pairs to read the messages. The game is encrypted in the browser before it is saved for the short link, and deleted after 1, 7 or 30 days. The downloaded file works offline in Chrome on Android or a computer, not on iPhone.
 - [PDF to Images](/pdf-to-images): Convert PDF pages to PNG/JPEG.
 
 ## Other pages

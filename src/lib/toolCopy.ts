@@ -25,8 +25,9 @@ export const TOOL_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: "How do I make a love game for my partner?", a: "Write both names, then type your secret messages. Each one becomes a flower. Add a letter for the end and send the link on WhatsApp." },
     { q: "What does the other person do?", a: "They open the link and play three short levels: find flowers, catch falling hearts and match pairs. Your messages open as they play, and the letter comes last." },
     { q: "Can I still give love coupons?", a: "Yes. Pick the Love coupons set, or write each coupon as a message, like 'one free hug'." },
-    { q: "How long does the link work?", a: "You choose 1 day, 7 days, 30 days or 1 year. After that the game shows as closed and our copy is deleted. Anyone who played or copied it before then may still remember it, so keep real secrets out." },
-    { q: "Are the names or messages stored anywhere?", a: "To keep the link short we store your game, but your browser locks it first. The key stays inside the link after the # sign, which is never sent to us, so we cannot read it. It is deleted when the time you picked runs out. Anyone you share the link with can read the messages." },
+    { q: "How long does the link work?", a: "You choose 1 day, 7 days or 30 days. After that the game shows as closed and our copy is deleted. Anyone who played or copied it before then may still remember it, so keep real secrets out." },
+    { q: "Are the names or messages stored anywhere?", a: "To keep the link short we store your game, but your browser locks it first with a key made from the code in the link. The code sits after the # sign and is never sent to us. The game is deleted when the time you picked runs out. Anyone you share the link with can read the messages." },
+    { q: "Can I send the game as a file instead?", a: "Yes. Tap Download as a game file and send that file. It opens in Chrome on an Android phone or a computer and works offline. iPhones do not run game files, so send the link to an iPhone. A file has no expiry." },
   ],
   "id-card-front-back-print": [
     { q: "How do I print the front and back of an Aadhaar or PAN card on one page?", a: "Crop a photo of each side to the card's edges, add both here and download the PDF. Print it at 100% or 'Actual size', not 'Fit to page'." },

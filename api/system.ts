@@ -5,7 +5,7 @@ import { redact } from "./_lib/apiKeys.js";
 import { fail, ok, handledPreflight, operationFrom } from "./_lib/http.js";
 import { sweepExpired, storage } from "./_lib/storage.js";
 import { rateLimit, clientIp } from "./_lib/quota.js";
-import { checkNewLink, isLinkId, newLinkId } from "./_lib/loveLinks.js";
+import { checkNewLink, isLinkId } from "./_lib/loveLinks.js";
 
 /**
  * Health probe and client crash reports.
@@ -38,10 +38,9 @@ async function loveLink(req: VercelRequest, res: VercelResponse) {
     if (req.method === "POST") {
       const link = checkNewLink(req.body);
       if (!link) return fail(res, 400, "INVALID_INPUT", "That game could not be saved.");
-      const id = newLinkId();
-      // create() refuses to overwrite, should two games ever draw the same id.
-      await db().collection(LINKS).doc(id).create({ data: link.data, expiresAt: new Date(Date.now() + link.days * 86_400_000).toISOString() });
-      return ok(res, { id });
+      // create() refuses to overwrite, so nobody can swap a game that is already saved.
+      await db().collection(LINKS).doc(link.id).create({ data: link.data, expiresAt: new Date(Date.now() + link.days * 86_400_000).toISOString() });
+      return ok(res, { id: link.id });
     }
     const { id } = req.query;
     if (req.method !== "GET" || !isLinkId(id)) return fail(res, 404, "NOT_FOUND", "No such game.");
