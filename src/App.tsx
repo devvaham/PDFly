@@ -17,6 +17,7 @@ import { AuthProvider } from "./hooks/useAuth";
 // See _internal/BASELINE-PERF.md.
 import Landing from "./pages/Landing";
 import NotFound from "./pages/NotFound";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -83,6 +84,7 @@ const App = () => (
           <BrowserRouter>
             <ScrollToTop />
             <ShareFile />
+            <ErrorBoundary>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<Landing />} />
@@ -152,6 +154,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
+            </ErrorBoundary>
           </BrowserRouter>
         </TooltipProvider>
         </AuthProvider>

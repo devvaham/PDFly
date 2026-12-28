@@ -695,7 +695,9 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     setFlowers,
     setNames,
     goTo,
-    setCover: (px) => (cover = px),
+    setCover: (px) => {
+      cover = px;
+    },
     setTheme: (name) => {
       const look = LOOK[name];
       grass.color.set(look.grass);
