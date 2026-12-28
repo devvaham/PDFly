@@ -7,8 +7,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/config";
-import { useToast } from "@/hooks/use-toast";
-import { ShieldCheck, Lock, Sparkles, Share2, Copy } from "lucide-react";
+import { ShieldCheck, Lock, Sparkles } from "lucide-react";
 
 
 interface Props {
@@ -33,15 +32,6 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
   const guides = guidesForSlug(slug);
   useEffect(() => rememberTool(`/${slug}`), [slug]);
   const canonical = `${SITE_URL}/${slug}`;
-  const { toast } = useToast();
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(canonical);
-      toast({ title: "Page link copied" });
-    } catch {
-      toast({ title: "Copy this link", description: canonical });
-    }
-  };
   const softwareLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -103,27 +93,6 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
         </div>
 
         {children}
-
-        <p className="mt-6 flex flex-wrap justify-center gap-2">
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(`${title} ${canonical}`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40"
-          >
-            <Share2 className="w-4 h-4" /> Share page link on WhatsApp
-          </a>
-          <button
-            type="button"
-            onClick={copyLink}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40"
-          >
-            <Copy className="w-4 h-4" /> Copy page link
-          </button>
-        </p>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
-          These two send only this page's web address, not your file. To send your file, download it first.
-        </p>
 
         {faqs && faqs.length > 0 && (
           <section className="mt-16">
