@@ -52,37 +52,31 @@ const BENIGN_NOISE = /Database is closing|Database is hidden|IndexedDB.*closed|T
 
 const RELOAD_GUARD = "_pdfly_stale_reload";
 
+/** What React throws when a translator or extension has moved its DOM nodes. */
+const FOREIGN_DOM = /Failed to execute '(removeChild|insertBefore)' on 'Node'/;
+
 function severityFor(message: string): "info" | "warning" | "critical" {
   if (STALE_CHUNK.test(message)) return "info";
   if (BENIGN_NOISE.test(message)) return "info";
+  if (FOREIGN_DOM.test(message)) return "warning";
   return "critical";
 }
 
 /**
- * Loads the new build once when a chunk goes missing.
+ * Loads the new build when a chunk goes missing, at most once a minute.
  *
- * Guarded through sessionStorage rather than a module variable: the whole point
- * is that the page reloads, so anything held in memory is gone by the time we
- * would need to check it. Without the guard a genuinely broken deploy would put
- * the tab in a reload loop, which is worse than the blank route it replaces.
+ * The guard is a timestamp in sessionStorage because it has to survive the
+ * reload, and it is never cleared on load: the page shell always loads, even
+ * while the chunk is still missing, and clearing it there made a reload loop.
  */
 function recoverFromStaleChunk(): void {
   if (typeof window === "undefined") return;
   try {
-    if (sessionStorage.getItem(RELOAD_GUARD)) return;
-    sessionStorage.setItem(RELOAD_GUARD, "1");
+    if (Date.now() - Number(sessionStorage.getItem(RELOAD_GUARD)) < 60_000) return;
+    sessionStorage.setItem(RELOAD_GUARD, String(Date.now()));
     window.location.reload();
   } catch {
     /* storage unavailable — better to leave the page than risk a loop */
-  }
-}
-
-/** Called once on a successful load, so the next stale chunk may reload again. */
-function clearReloadGuard(): void {
-  try {
-    sessionStorage.removeItem(RELOAD_GUARD);
-  } catch {
-    /* ignore */
   }
 }
 
@@ -92,10 +86,6 @@ let installed = false;
 export function installFailureReporting() {
   if (installed || typeof window === "undefined") return;
   installed = true;
-
-  // Reaching here means the current build loaded, so a previous stale-chunk
-  // reload succeeded and the guard has done its job.
-  clearReloadGuard();
 
   const handle = (message: string, stack: string | undefined, type: string) => {
     const severity = severityFor(message);

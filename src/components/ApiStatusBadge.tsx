@@ -30,7 +30,7 @@ export const ApiStatusBadge = ({ className = "" }: { className?: string }) => {
   useEffect(() => {
     let cancelled = false;
 
-    fetch("/api/system", { signal: AbortSignal.timeout(8000) })
+    fetch("/api/system", { signal: AbortSignal.timeout?.(8000) })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((body) => {
         if (cancelled) return;
