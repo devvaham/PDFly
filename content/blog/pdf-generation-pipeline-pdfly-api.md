@@ -1,5 +1,6 @@
 ---
 title: Wiring PDF Generation Into a Real Pipeline, Not Just One Request
+metaTitle: Wiring PDF Generation Into a Real Pipeline
 excerpt: The single curl example every API doc shows you is the easy 5%. The other 95% is batching correctly, handling a 429 without guessing at backoff, and knowing what happens to the file after the response comes back.
 category: API & Developers
 tags: pipeline, invoices, Node.js, Python

@@ -1,5 +1,6 @@
 ---
 title: PDFly, Adobe Acrobat and SmallPDF Are Not Actually Competing for the Same Job
+metaTitle: PDFly vs Adobe Acrobat vs SmallPDF: Which Job Each One Does
 excerpt: Adobe edits PDFs. SmallPDF converts them one at a time in a browser tab. We generate documents from data, over an API or in the browser, with nothing uploaded. Once you see the actual job each one does, the comparison mostly answers itself.
 category: PDF Tools
 tags: comparison, Adobe, SmallPDF

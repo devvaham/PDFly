@@ -147,7 +147,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/id-photo-crop",
-    title: "Aadhaar/PAN Photo Crop for PVC Printing — Free, In Your Browser | PDFly",
+    title: "Aadhaar/PAN Photo Crop for PVC Printing — Free | PDFly",
     description:
       "Crop and resize a photo to exact Aadhaar, PAN, or Voter ID PVC card dimensions at 600 DPI. Centre-crop, exact pixel output, target file size. 100% browser-based, no upload.",
     priority: 0.8,
