@@ -147,19 +147,19 @@ const SplitPdf = () => {
     <PdfToolLayout
       slug="split-pdf"
       title="Split PDF"
-      metaTitle="Split PDF Free — Extract Pages in Browser | PDFly"
-      metaDescription="Split PDF free online. Extract page ranges from any PDF — 100% browser-based, no upload, no signup, no watermark."
+      metaTitle="Split PDF Free: Extract Pages in Browser | PDFly"
+      metaDescription="Split PDF free online. Extract page ranges from any PDF, 100% browser-based, no upload, no signup, no watermark."
       tagline="Extract pages the easy way: split every N pages, tap the pages you want, or build custom ranges. No syntax to learn."
       faqs={[
         {
           q: "How do I split a PDF into separate parts?",
-          a: "Upload your PDF, then choose a mode. 'Split every N pages' chops the whole file into equal chunks. 'Pick pages' lets you tap the exact page numbers you want. 'Custom ranges' lets you add rows like 1–5, 6–10, 11–20 — each row becomes its own PDF.",
+          a: "Upload your PDF, then choose a mode. 'Split every N pages' chops the whole file into equal chunks. 'Pick pages' lets you tap the exact page numbers you want. 'Custom ranges' lets you add rows like 1–5, 6–10, 11–20, each row becomes its own PDF.",
         },
         {
           q: "Can I create several ranges at once?",
-          a: "Yes. In Custom ranges, click 'Add range' as many times as you like. Add 1–5, then 6–10, then 11–20 — you'll get three separate PDFs downloaded together in a zip.",
+          a: "Yes. In Custom ranges, click 'Add range' as many times as you like. Add 1–5, then 6–10, then 11–20, you'll get three separate PDFs downloaded together in a zip.",
         },
-        { q: "Do my files leave my device?", a: "No. Splitting happens entirely in your browser. Only if your device can't handle the file and you tick the consent box will it be processed on our cloud — in memory, deleted instantly." },
+        { q: "Do my files leave my device?", a: "No. Splitting happens entirely in your browser. Only if your device can't handle the file and you tick the consent box will it be processed on our cloud, in memory, deleted instantly." },
         { q: "Can I split a large PDF?", a: "Yes. Large files are handled locally when your device can manage it, with a secure cloud fallback offered otherwise." },
       ]}
     >

@@ -15,14 +15,14 @@ const PAGES = {
   numbers: {
     slug: "add-page-numbers-to-pdf",
     title: "Add Page Numbers to PDF",
-    metaTitle: "Add Page Numbers to PDF Free — No Upload | PDFly",
+    metaTitle: "Add Page Numbers to PDF Free: No Upload | PDFly",
     metaDescription: "Add page numbers to a PDF in your browser: choose the position, style and starting number, and skip the cover. Free, no signup, not uploaded.",
     tagline: "Pick where the numbers go and which number they start at.",
   },
   watermark: {
     slug: "watermark-pdf",
     title: "Watermark PDF",
-    metaTitle: "Watermark PDF Free — Add Text to Every Page | PDFly",
+    metaTitle: "Watermark PDF Free: Add Text to Every Page | PDFly",
     metaDescription: "Add a text watermark such as CONFIDENTIAL or COPY to every page of a PDF, in your browser. Free, no signup, and your file is not uploaded.",
     tagline: "Put a text mark across every page before you share a document.",
   },

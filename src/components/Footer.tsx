@@ -1,44 +1,40 @@
 import { Link } from "react-router-dom";
 import { Github, Mail } from "lucide-react";
-import { TOOLS } from "@/lib/toolsList";
+import { CATEGORIES, toolsIn } from "@/lib/categories";
+import { Brand } from "@/components/Header";
 import { EXAM_PAGES, pagePath } from "@/lib/examPages";
 import { ApiStatusBadge } from "@/components/ApiStatusBadge";
 
 export const Footer = () => {
   return (
     <footer className="mt-auto border-t border-border bg-background">
-      <div className="container mx-auto px-5 py-8 max-w-7xl">
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8">
-          <div className="max-w-xs">
-            <div className="flex flex-col leading-none mb-2">
-              <span className="font-display font-bold text-lg text-foreground">PDFly</span>
-              <span className="text-[10px] text-muted-foreground mt-0.5">by 3idhMinds</span>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Free PDF tools that open your files on your own device.
-            </p>
-          </div>
+      <div className="container mx-auto max-w-7xl px-4 py-10 sm:px-5">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Brand />
+          <p className="max-w-xs text-sm text-muted-foreground">Free PDF tools that open your files on your own device.</p>
+        </div>
 
-          <nav className="flex flex-wrap gap-x-10 gap-y-6">
-            <div>
-              <h3 className="font-semibold text-foreground mb-2.5 text-[11px] uppercase tracking-wider">Tools</h3>
-              {/*
-                Every tool, not a slice of four. The footer is a real internal
-                linking surface: it is the one block present on all 46 pages, so
-                truncating it withheld link equity from two thirds of the tools
-                and left them reachable only through the nav dropdown.
-              */}
-              <ul className="space-y-1.5 text-sm">
-                {TOOLS.map((t) => (
+        {/* Every tool, on every page: this is the site's internal linking surface. */}
+        <nav className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4" aria-label="All tools">
+          {CATEGORIES.map((c) => (
+            <div key={c.id}>
+              <h3 className="mb-2 text-sm font-extrabold">{c.title}</h3>
+              <ul className="text-sm">
+                {toolsIn(c).map((t) => (
                   <li key={t.href}>
-                    <Link to={t.href} className="text-muted-foreground hover:text-foreground transition-colors">{t.label}</Link>
+                    <Link to={t.href} className="inline-block py-1.5 text-muted-foreground transition-colors hover:text-foreground">{t.label}</Link>
                   </li>
                 ))}
               </ul>
             </div>
+          ))}
+        </nav>
+
+        <div>
+          <nav className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 border-t border-border pt-8 md:grid-cols-3" aria-label="Guides and company">
             <div>
-              <h3 className="font-semibold text-foreground mb-2.5 text-[11px] uppercase tracking-wider">Guides</h3>
-              <ul className="space-y-1.5 text-sm">
+              <h3 className="mb-2 text-sm font-extrabold">Guides</h3>
+              <ul className="space-y-2.5 text-sm">
                 <li><Link to="/blog" className="text-muted-foreground hover:text-foreground transition-colors">Blog</Link></li>
                 <li><Link to="/exam/ssc-signature-size" className="text-muted-foreground hover:text-foreground transition-colors">SSC signature size</Link></li>
                 <li><Link to="/exam/upsc-photo-signature-size" className="text-muted-foreground hover:text-foreground transition-colors">UPSC photo &amp; signature</Link></li>
@@ -49,8 +45,8 @@ export const Footer = () => {
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-2.5 text-[11px] uppercase tracking-wider">Developers</h3>
-              <ul className="space-y-1.5 text-sm">
+              <h3 className="mb-2 text-sm font-extrabold">Developers</h3>
+              <ul className="space-y-2.5 text-sm">
                 <li><Link to="/docs" className="text-muted-foreground hover:text-foreground transition-colors">API documentation</Link></li>
                 <li><Link to="/api-playground" className="text-muted-foreground hover:text-foreground transition-colors">API playground</Link></li>
                 <li><Link to="/status" className="text-muted-foreground hover:text-foreground transition-colors">System status</Link></li>
@@ -58,8 +54,8 @@ export const Footer = () => {
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-2.5 text-[11px] uppercase tracking-wider">Company</h3>
-              <ul className="space-y-1.5 text-sm">
+              <h3 className="mb-2 text-sm font-extrabold">Company</h3>
+              <ul className="space-y-2.5 text-sm">
                 <li><Link to="/create" className="text-muted-foreground hover:text-foreground transition-colors">All tools</Link></li>
                 <li><Link to="/privacy" className="text-muted-foreground hover:text-foreground transition-colors">Privacy policy</Link></li>
                 <li><Link to="/terms" className="text-muted-foreground hover:text-foreground transition-colors">Terms of service</Link></li>

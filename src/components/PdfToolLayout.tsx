@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { guidesForSlug, TOOLS_DATA } from "@/lib/toolsData";
+import { guidesForSlug } from "@/lib/toolsData";
 import { rememberTool } from "@/lib/recent";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -8,7 +8,11 @@ import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/config";
 import { useToast } from "@/hooks/use-toast";
-import { ShieldCheck, Lock, Sparkles, Share2, Copy } from "lucide-react";
+import { Share2, Copy } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
+import { categoryOf, toolsIn } from "@/lib/categories";
+import { TOOLS } from "@/lib/toolsList";
+import { ToolCard } from "@/components/ToolCard";
 
 
 interface Props {
@@ -33,6 +37,9 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
   const guides = guidesForSlug(slug);
   useEffect(() => rememberTool(`/${slug}`), [slug]);
   const canonical = `${SITE_URL}/${slug}`;
+  const category = categoryOf(slug);
+  // Same kind first, then the rest, six in all. The footer links every tool.
+  const related = [...toolsIn(category), ...TOOLS].filter((t, i, all) => t.slug !== slug && all.indexOf(t) === i).slice(0, 6);
   const { toast } = useToast();
   const copyLink = async () => {
     try {
@@ -45,7 +52,7 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
   const softwareLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: `PDFly — ${title}`,
+    name: `PDFly: ${title}`,
     applicationCategory: "UtilityApplication",
     operatingSystem: "Any",
     url: canonical,
@@ -85,23 +92,9 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
       )}
       <Header />
 
-      <main className="flex-1 container mx-auto px-5 py-10 md:py-14 max-w-4xl">
-        <div className="text-center mb-8">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-            <Sparkles className="w-3 h-3" /> Free · No signup · No watermark
-          </span>
-          <h1 className="text-4xl md:text-5xl font-display font-bold mt-4 tracking-tight">{title}</h1>
-          <p className="text-lg text-muted-foreground mt-3 max-w-2xl mx-auto">{tagline}</p>
-        </div>
+      <PageHero slug={slug} title={title} tagline={tagline} />
 
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-4 mb-6 flex items-center gap-3 text-sm">
-          <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-          <span className="text-foreground/90">100% local. Your files never leave your browser.</span>
-          <span className="hidden sm:inline-flex items-center gap-1 text-xs text-muted-foreground ml-auto">
-            <Lock className="w-3 h-3" /> Zero upload
-          </span>
-        </div>
-
+      <main className="container mx-auto max-w-4xl flex-1 px-4 pb-14 sm:px-5">
         {children}
 
         <p className="mt-6 text-center">
@@ -109,14 +102,14 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
             href={`https://wa.me/?text=${encodeURIComponent(`${title} ${canonical}`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40"
+            className="chip"
           >
             <Share2 className="w-4 h-4" /> Share link on WhatsApp
           </a>
           <button
             type="button"
             onClick={copyLink}
-            className="ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40"
+            className="chip ml-2"
           >
             <Copy className="w-4 h-4" /> Copy link
           </button>
@@ -161,18 +154,15 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
         )}
 
         <section className="mt-16">
-          <h2 className="text-xl font-display font-bold mb-4">More free PDF tools</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {TOOLS_DATA.filter((t) => t.href !== `/${slug}`).map((t) => (
-              <Link
-                key={t.href}
-                to={t.href}
-                className="p-4 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors text-sm font-medium"
-              >
-                {t.label} →
-              </Link>
-            ))}
+          <div className="mb-4 flex items-baseline justify-between gap-3">
+            <h2 className="text-xl font-extrabold">More free tools</h2>
+            <Link to="/create" className="text-sm font-semibold text-primary hover:underline">See all tools</Link>
           </div>
+          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3">
+            {related.map((t) => (
+              <li key={t.href}><ToolCard tool={t} /></li>
+            ))}
+          </ul>
         </section>
       </main>
 

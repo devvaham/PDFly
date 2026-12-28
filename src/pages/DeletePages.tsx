@@ -64,13 +64,13 @@ const DeletePages = () => {
     <PdfToolLayout
       slug="delete-pdf-pages"
       title="Delete PDF Pages"
-      metaTitle="Delete PDF Pages Free — Remove Pages in Browser | PDFly"
-      metaDescription="Remove pages from a PDF free online. Pick the pages you don't want and delete them — 100% browser-based, no upload, no signup, no watermark."
+      metaTitle="Delete PDF Pages Free: Remove Pages in Browser | PDFly"
+      metaDescription="Remove pages from a PDF free online. Pick the pages you don't want and delete them, 100% browser-based, no upload, no signup, no watermark."
       tagline="Pick the pages you don't need and drop them from the file. Everything happens in your browser."
       faqs={[
         {
           q: "Can I undo after downloading?",
-          a: "Not through this tool — the download is a new file, and your original is untouched on your device. Just re-upload the original if you want to start over.",
+          a: "Not through this tool, the download is a new file, and your original is untouched on your device. Just re-upload the original if you want to start over.",
         },
         {
           q: "Can I remove every page?",
@@ -78,7 +78,7 @@ const DeletePages = () => {
         },
         {
           q: "What happens to page numbers after I delete pages?",
-          a: "The remaining pages shift up to fill the gap — page 10 becomes page 9 if you delete page 5, for example. Any page numbers printed inside the PDF's content itself are not touched, only the document structure.",
+          a: "The remaining pages shift up to fill the gap, page 10 becomes page 9 if you delete page 5, for example. Any page numbers printed inside the PDF's content itself are not touched, only the document structure.",
         },
         { q: "Are my files uploaded?", a: "No. Deleting pages happens entirely in your browser using pdf-lib." },
       ]}

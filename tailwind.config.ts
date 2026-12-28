@@ -16,11 +16,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['DM Sans', 'Noto Sans Devanagari', 'sans-serif'],
-        display: ['Syne', 'Noto Sans Devanagari', 'sans-serif'],
-        serif: ['Instrument Serif', 'serif'],
+        sans: ['Plus Jakarta Sans', 'Noto Sans Devanagari', 'sans-serif'],
+        display: ['Plus Jakarta Sans', 'Noto Sans Devanagari', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-        devanagari: ['Noto Sans Devanagari', 'DM Sans', 'sans-serif'],
+        devanagari: ['Noto Sans Devanagari', 'Plus Jakarta Sans', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

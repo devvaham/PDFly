@@ -175,38 +175,38 @@ const CompressPdf = ({ presetKB }: Props = {}) => {
   const slug = presetKB ? `compress-pdf-to-${presetKB}kb` : "compress-pdf";
   const title = presetKbLabel ? `Compress PDF to ${presetKbLabel}` : "Compress PDF";
   const metaTitle = presetKbLabel
-    ? `Compress PDF to ${presetKbLabel} — Free PDF Compressor | PDFly`
-    : "Compress PDF to a Target Size — Free, In Your Browser | PDFly";
+    ? `Compress PDF to ${presetKbLabel}: Free PDF Compressor | PDFly`
+    : "Compress PDF to a Target Size: Free, In Your Browser | PDFly";
   const metaDescription = presetKbLabel
     ? `Free PDF compressor to reduce PDF size to ${presetKbLabel} or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.`
     : "Compress PDF to 10 MB, 5 MB, or any size you choose. Pick your target, we deliver the best quality that fits. 100% browser-based, no upload, no signup.";
   const tagline = presetKbLabel
-    ? `Most portals cap uploads at ${presetKbLabel}. Drop your PDF and we compress it to fit — at the best quality that still meets the limit.`
-    : "Stuck on a 10 MB upload limit? Name the size you need — we hit it at the best quality that fits, right in your browser.";
+    ? `Most portals cap uploads at ${presetKbLabel}. Drop your PDF and we compress it to fit, at the best quality that still meets the limit.`
+    : "Stuck on a 10 MB upload limit? Name the size you need. We hit it at the best quality that fits, right in your browser.";
 
   return (
     <PdfToolLayout
       slug={slug}
       title={title}
       howToSteps={[
-        `Drop your PDF into the box below — it's read locally, never uploaded.`,
+        `Drop your PDF into the box below. It's read locally, never uploaded.`,
         presetKbLabel
           ? `The target is already set to ${presetKbLabel}. Adjust it or leave it as is.`
           : `Set the size you need, using a preset or the slider.`,
         `Click Compress. The tool tries the lossless pass first, then re-encodes pages only if needed to hit your target.`,
-        `Download the result — it's generated in your browser and never touches a server unless your device can't handle the file and you explicitly allow the cloud fallback.`,
+        `Download the result. It's generated in your browser and never touches a server unless your device can't handle the file and you explicitly allow the cloud fallback.`,
       ]}
       metaTitle={metaTitle}
       metaDescription={metaDescription}
       tagline={tagline}
       faqs={[
         presetKbLabel
-          ? { q: `How do I compress a PDF to ${presetKbLabel}?`, a: `Drop your file below — the target is already set to ${presetKbLabel}. Hit compress and the tool searches quality settings to find the best-looking result that still fits under the limit.` }
+          ? { q: `How do I compress a PDF to ${presetKbLabel}?`, a: `Drop your file below, the target is already set to ${presetKbLabel}. Hit compress and the tool searches quality settings to find the best-looking result that still fits under the limit.` }
           : { q: "How do I get a PDF under 10 MB?", a: "Drop the file, tap the 'Under 10 MB' preset, and hit compress. The tool searches quality settings and delivers the best-looking file that still fits under your target." },
-        { q: "How much can I actually save?", a: "Scanned documents and photo-heavy PDFs typically shrink 80–95%. Text-based PDFs are already compact — expect 5–15%, because the content itself is the floor. The tool tells you which kind of file you have before you start." },
-        { q: "Does compression lose quality?", a: "The first pass is fully lossless. Only if that doesn't reach your target do we re-encode page images — and we always stop at the highest quality that still fits, never lower." },
-        { q: "Will text still be selectable?", a: "Yes on the lossless pass. When deep compression is needed, pages are re-encoded as images, so the text layer is replaced — we tell you clearly when that happens." },
-        { q: "Is my file uploaded?", a: "No. Everything runs in your browser. Only if your device can't handle the file and you tick the consent box does it run on our cloud — in memory, deleted instantly, never stored." },
+        { q: "How much can I actually save?", a: "Scanned documents and photo-heavy PDFs typically shrink 80–95%. Text-based PDFs are already compact, expect 5–15%, because the content itself is the floor. The tool tells you which kind of file you have before you start." },
+        { q: "Does compression lose quality?", a: "The first pass is fully lossless. Only if that doesn't reach your target do we re-encode page images, and we always stop at the highest quality that still fits, never lower." },
+        { q: "Will text still be selectable?", a: "Yes on the lossless pass. When deep compression is needed, pages are re-encoded as images, so the text layer is replaced. We tell you clearly when that happens." },
+        { q: "Is my file uploaded?", a: "No. Everything runs in your browser. Only if your device can't handle the file and you tick the consent box does it run on our cloud, in memory, deleted instantly, never stored." },
       ]}
     >
       <PdfDropzone
@@ -265,12 +265,12 @@ const CompressPdf = ({ presetKB }: Props = {}) => {
             {result.targetMet ? (
               <p className="inline-flex items-start gap-2 text-foreground">
                 <CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
-                Target met — and we stopped at the best quality that fits, not the smallest possible.
+                Target met, and we stopped at the best quality that fits, not the smallest possible.
               </p>
             ) : result.usedCloud ? (
               <p className="inline-flex items-start gap-2 text-foreground">
                 <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-                This ran on our cloud, which only does the lossless pass — stripping metadata and
+                This ran on our cloud, which only does the lossless pass, stripping metadata and
                 repacking the file. The deep pass that re-encodes pages to hit an exact size needs a
                 browser canvas, so it was never attempted here. Your quality setting had no effect on
                 this result. To reach {fmt(targetBytes)}, run it on a device with more free memory,
@@ -281,13 +281,13 @@ const CompressPdf = ({ presetKB }: Props = {}) => {
                 <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
                 {fmt(result.after)} is the best achievable for this file at your quality floor.
                 {analysis?.kind === "text"
-                  ? " This is a text-based PDF — the content itself is the limit. Lowering quality won't help; splitting it will."
+                  ? " This is a text-based PDF, the content itself is the limit. Lowering quality won't help; splitting it will."
                   : " Try a lower quality floor, or split the document into parts."}
               </p>
             )}
             {result.rasterized && (
               <p className="text-muted-foreground">
-                Deep compression was needed, so pages were re-encoded as images — text is no longer selectable.
+                Deep compression was needed, so pages were re-encoded as images, text is no longer selectable.
               </p>
             )}
             {result.usedCloud && (

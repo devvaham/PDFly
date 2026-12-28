@@ -22,7 +22,7 @@ const TermsOfService = () => {
           <section>
             <h2 className="text-xl font-semibold text-foreground mb-3">1. Service Description</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              PDFly provides a web-based PDF toolkit — merge, split, compress, resize images, ID photo crop, rotate, delete/reorder pages, images-to-PDF, PDF-to-images, and text/HTML-to-PDF — plus a REST API for programmatic access. The web tools run entirely in your browser and need no account; the REST API is for developers who want programmatic access.
+              PDFly provides a web-based PDF toolkit, merge, split, compress, resize images, ID photo crop, rotate, delete/reorder pages, images-to-PDF, PDF-to-images, and text/HTML-to-PDF, plus a REST API for programmatic access. The web tools run entirely in your browser and need no account; the REST API is for developers who want programmatic access.
             </p>
           </section>
 
@@ -47,7 +47,7 @@ const TermsOfService = () => {
           <section>
             <h2 className="text-xl font-semibold text-foreground mb-3">4. API Usage, Rate Limits & the Free Tier</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              The free tier includes 100 generated documents per month and 60 requests per minute per API key. The PDF generation endpoint accepts up to 5 documents per request, with a maximum content size of 500,000 characters per document and a title limit of 200 characters. Exceeding either limit returns a clear error rather than a silent failure or a charge — there is currently no paid tier, and nothing is billed automatically. We reserve the right to adjust these limits to keep the service usable for everyone; if a paid tier is introduced in the future it will be announced and priced openly, not retroactively applied to usage that was free when you made it.
+              The free tier includes 100 generated documents per month and 60 requests per minute per API key. The PDF generation endpoint accepts up to 5 documents per request, with a maximum content size of 500,000 characters per document and a title limit of 200 characters. Exceeding either limit returns a clear error rather than a silent failure or a charge. There is currently no paid tier, and nothing is billed automatically. We reserve the right to adjust these limits to keep the service usable for everyone; if a paid tier is introduced in the future it will be announced and priced openly, not retroactively applied to usage that was free when you made it.
             </p>
           </section>
 

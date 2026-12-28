@@ -62,9 +62,9 @@ const RotatePdf = () => {
     <PdfToolLayout
       slug="rotate-pdf"
       title="Rotate PDF"
-      metaTitle="Rotate PDF Free — Fix Page Orientation in Browser | PDFly"
-      metaDescription="Rotate PDF pages free online. Rotate every page or just the ones you pick, by 90, 180 or 270 degrees — 100% browser-based, no upload, no signup."
-      tagline="Fix sideways or upside-down pages. Rotate the whole document or just the pages that need it — all inside your browser."
+      metaTitle="Rotate PDF Free: Fix Page Orientation in Browser | PDFly"
+      metaDescription="Rotate PDF pages free online. Rotate every page or just the ones you pick, by 90, 180 or 270 degrees, 100% browser-based, no upload, no signup."
+      tagline="Fix sideways or upside-down pages. Rotate the whole document or just the pages that need it, all inside your browser."
       faqs={[
         {
           q: "Will rotation apply to every page or just some?",
@@ -72,11 +72,11 @@ const RotatePdf = () => {
         },
         {
           q: "Can I rotate different pages by different amounts in one go?",
-          a: "Not in a single pass — one rotation angle applies to all pages you've selected. Need different angles for different pages? Run the tool twice, picking a different set of pages each time.",
+          a: "Not in a single pass, one rotation angle applies to all pages you've selected. Need different angles for different pages? Run the tool twice, picking a different set of pages each time.",
         },
         {
           q: "Does rotating lose any quality?",
-          a: "No. Rotation only changes the page's orientation metadata — the underlying content isn't re-rendered or recompressed.",
+          a: "No. Rotation only changes the page's orientation metadata, the underlying content isn't re-rendered or recompressed.",
         },
         { q: "Are my files uploaded?", a: "No. Rotation happens entirely in your browser using pdf-lib." },
       ]}

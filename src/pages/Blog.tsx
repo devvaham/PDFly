@@ -57,7 +57,7 @@ const Blog = () => {
             <BookOpen className="w-8 h-8 text-primary" /> PDFly Blog
           </h1>
           <p className="text-lg text-muted-foreground">
-            Guides, tutorials, and tips for PDF generation — by <Link to="/" className="text-primary hover:underline">3idhMinds</Link>
+            Guides, tutorials, and tips for PDF generation, by <Link to="/" className="text-primary hover:underline">3idhMinds</Link>
           </p>
         </motion.div>
 

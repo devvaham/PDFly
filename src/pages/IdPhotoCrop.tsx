@@ -55,7 +55,7 @@ const IdPhotoCrop = () => {
       if (hitFloor) {
         toast({
           title: "Closest fit at readable quality",
-          description: `Couldn't hit ${targetKB} KB without going below the readability floor — delivered ${fmt(blob.size)} instead.`,
+          description: `Couldn't hit ${targetKB} KB without going below the readability floor, delivered ${fmt(blob.size)} instead.`,
         });
       } else {
         toast({ title: "Photo ready", description: `${width}×${height}px · ${fmt(blob.size)}` });
@@ -73,7 +73,7 @@ const IdPhotoCrop = () => {
       title="ID Photo Crop for PVC Card Printing"
       metaTitle="Crop Aadhaar Photo Online Free (PVC Card Size) | PDFly"
       metaDescription="Crop your Aadhaar (Aadhar) photo to PVC card size at 600 DPI. Works for PAN and Voter ID too. Free, and your ID is never uploaded."
-      tagline="Crop a photo to the exact pixel dimensions PVC card printers expect for Aadhaar, PAN, or Voter ID — right in your browser."
+      tagline="Crop a photo to the exact pixel dimensions PVC card printers expect for Aadhaar, PAN, or Voter ID, right in your browser."
       faqs={[
         {
           q: "What size does this produce?",
@@ -81,11 +81,11 @@ const IdPhotoCrop = () => {
         },
         {
           q: "Does this check if my photo meets biometric requirements?",
-          a: "No. This tool only crops and resizes to the right dimensions and file size. It does not verify white background, no-glasses rules, face position, or any other biometric compliance requirement — those vary by registrar and you should check them yourself before printing.",
+          a: "No. This tool only crops and resizes to the right dimensions and file size. It does not verify white background, no-glasses rules, face position, or any other biometric compliance requirement. Those vary by registrar and you should check them yourself before printing.",
         },
         {
           q: "How does the crop decide what to keep?",
-          a: "It centre-crops your photo to the target aspect ratio, then scales to the exact pixel size. If your subject isn't centred in the original photo, edges may get cut — check the preview before downloading.",
+          a: "It centre-crops your photo to the target aspect ratio, then scales to the exact pixel size. If your subject isn't centred in the original photo, edges may get cut. Check the preview before downloading.",
         },
         {
           q: "Do exact size requirements vary by state or registrar?",
@@ -93,12 +93,12 @@ const IdPhotoCrop = () => {
         },
         {
           q: "Will it always hit my target file size?",
-          a: "It tries to, but never below a quality floor that would make the photo unreadable. If the target can't be hit without crossing that floor, you get the closest readable result instead — the tool tells you plainly when that happens, not a silent claim of success.",
+          a: "It tries to, but never below a quality floor that would make the photo unreadable. If the target can't be hit without crossing that floor, you get the closest readable result instead. The tool tells you when that happens, so it never claims a success it didn't have.",
         },
       ]}
     >
       <ImageUploadZone onFilesSelected={(f) => { setFile(f[0]); setResult(null); }} imageCount={file ? 1 : 0} disabled={busy} />
-      <p className="text-xs text-muted-foreground mt-2">Only the first photo is used — this tool crops one photo at a time.</p>
+      <p className="text-xs text-muted-foreground mt-2">Only the first photo is used. This tool crops one photo at a time.</p>
 
       {file && (
         <>
@@ -142,13 +142,13 @@ const IdPhotoCrop = () => {
           {result.hitFloor && (
             <p className="mt-3 text-xs text-left rounded-xl border border-border bg-background/60 p-3 inline-flex items-start gap-2 text-foreground">
               <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-              Couldn't reach {targetKB} KB without dropping below a readable quality floor — this is the closest fit that still looks right, not a silent miss.
+              Couldn't reach {targetKB} KB without dropping below a readable quality floor. This is the closest fit that still looks right, not a silent miss.
             </p>
           )}
 
           <p className="mt-3 text-xs text-left rounded-xl border border-border bg-background/60 p-3 inline-flex items-start gap-2 text-muted-foreground">
             <IdCard className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-            This only crops and resizes to the right dimensions — it doesn't check background, glasses, or other biometric rules your registrar may require.
+            This only crops and resizes to the right dimensions. It doesn't check background, glasses, or other biometric rules your registrar may require.
           </p>
 
           <a href={result.url} download={result.name} className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90">

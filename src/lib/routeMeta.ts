@@ -45,7 +45,7 @@ export const SITE_ORIGIN = "https://pdfly.3idhmind.in";
 export const ROUTES: RouteMeta[] = [
   {
     path: "/",
-    title: "PDFly — Free PDF Tools That Never Upload Your Files",
+    title: "PDFly: Free PDF Tools That Never Upload Your Files",
     description:
       "Merge, split, compress and convert PDFs entirely in your browser. Your files are never uploaded. Free, no signup, no watermark, open source.",
     priority: 1.0,
@@ -119,15 +119,15 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/merge-pdf",
-    title: "Merge PDF Free — Combine PDF Files in Your Browser | PDFly",
+    title: "Merge PDF Free: Combine PDF Files in Your Browser | PDFly",
     description:
-      "Combine multiple PDFs into one, free and unlimited. Runs entirely in your browser — your files are never uploaded. No signup, no watermark.",
+      "Combine multiple PDFs into one, free and unlimited. Runs entirely in your browser. Your files are never uploaded. No signup, no watermark.",
     priority: 0.9,
     changefreq: "monthly",
   },
   {
     path: "/split-pdf",
-    title: "Split PDF Free — Extract Pages or Page Ranges | PDFly",
+    title: "Split PDF Free: Extract Pages or Page Ranges | PDFly",
     description:
       "Split a PDF into separate files or pull out specific page ranges. 100% browser-based, nothing is uploaded. Free, no signup, no watermark.",
     priority: 0.9,
@@ -135,9 +135,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/compress-pdf",
-    title: "Compress PDF to an Exact Size — Free, In Your Browser | PDFly",
+    title: "Compress PDF to an Exact Size: Free, In Your Browser | PDFly",
     description:
-      "Reduce PDF file size to an exact KB target. Picks the best quality that still fits, instead of crushing the file. Runs in your browser — no upload.",
+      "Reduce PDF file size to an exact KB target. Picks the best quality that still fits, instead of crushing the file. Runs in your browser, no upload.",
     priority: 0.9,
     changefreq: "monthly",
   },
@@ -148,7 +148,7 @@ export const ROUTES: RouteMeta[] = [
   // own indexable title/H1. Component: src/pages/CompressPdf.tsx via presetKB prop.
   {
     path: "/compress-pdf-to-200kb",
-    title: "Compress PDF to 200KB — Free PDF Compressor | PDFly",
+    title: "Compress PDF to 200KB: Free PDF Compressor | PDFly",
     description:
       "Free PDF compressor to reduce PDF size to 200KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.85,
@@ -156,7 +156,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/compress-pdf-to-100kb",
-    title: "Compress PDF to 100KB — Free PDF Compressor | PDFly",
+    title: "Compress PDF to 100KB: Free PDF Compressor | PDFly",
     description:
       "Free PDF compressor to reduce PDF size to 100KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.85,
@@ -164,7 +164,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/compress-pdf-to-500kb",
-    title: "Compress PDF to 500KB — Free PDF Compressor | PDFly",
+    title: "Compress PDF to 500KB: Free PDF Compressor | PDFly",
     description:
       "Free PDF compressor to reduce PDF size to 500KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.8,
@@ -172,7 +172,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/compress-pdf-to-300kb",
-    title: "Compress PDF to 300KB — Free PDF Compressor | PDFly",
+    title: "Compress PDF to 300KB: Free PDF Compressor | PDFly",
     description:
       "Free PDF compressor to reduce PDF size to 300KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.8,
@@ -180,7 +180,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/compress-pdf-to-50kb",
-    title: "Compress PDF to 50KB — Free PDF Compressor | PDFly",
+    title: "Compress PDF to 50KB: Free PDF Compressor | PDFly",
     description:
       "Free PDF compressor to reduce PDF size to 50KB or under for portal uploads. Best quality that still fits. Runs in your browser, no upload.",
     priority: 0.75,
@@ -188,9 +188,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/resize-image",
-    title: "Resize Image to Exact KB — Photo & Signature | PDFly",
+    title: "Resize Image to Exact KB: Photo & Signature | PDFly",
     description:
-      "Resize a photo or signature to an exact KB target — 10KB to 200KB presets or any custom size. Runs in your browser, nothing uploaded.",
+      "Resize a photo or signature to an exact KB target, 10KB to 200KB presets or any custom size. Runs in your browser, nothing uploaded.",
     priority: 0.85,
     changefreq: "monthly",
   },
@@ -204,7 +204,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/resize-signature-to-10kb",
-    title: "Resize Signature to 10KB Free — Online Tool | PDFly",
+    title: "Resize Signature to 10KB Free: Online Tool | PDFly",
     description:
       "Resize a signature scan or photo to exactly 10KB or under, the size most application forms ask for. Runs in your browser, nothing uploaded.",
     priority: 0.8,
@@ -220,23 +220,23 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/rotate-pdf",
-    title: "Rotate PDF Free — Fix Page Orientation in Browser | PDFly",
+    title: "Rotate PDF Free: Fix Page Orientation in Browser | PDFly",
     description:
-      "Rotate PDF pages free online. Rotate every page or just the ones you pick, by 90, 180 or 270 degrees — 100% browser-based, no upload, no signup.",
+      "Rotate PDF pages free online. Rotate every page or just the ones you pick, by 90, 180 or 270 degrees, 100% browser-based, no upload, no signup.",
     priority: 0.8,
     changefreq: "monthly",
   },
   {
     path: "/delete-pdf-pages",
-    title: "Delete PDF Pages Free — Remove Pages in Browser | PDFly",
+    title: "Delete PDF Pages Free: Remove Pages in Browser | PDFly",
     description:
-      "Remove pages from a PDF free online. Pick the pages you don't want and delete them — 100% browser-based, no upload, no signup, no watermark.",
+      "Remove pages from a PDF free online. Pick the pages you don't want and delete them, 100% browser-based, no upload, no signup, no watermark.",
     priority: 0.8,
     changefreq: "monthly",
   },
   {
     path: "/reorder-pdf-pages",
-    title: "Rearrange PDF Pages Free — Reorder in Your Browser | PDFly",
+    title: "Rearrange PDF Pages Free: Reorder in Your Browser | PDFly",
     description:
       "Rearrange or reorder PDF pages free. Move pages up or down into a new order, in your browser. Your file is not uploaded. No signup, no watermark.",
     priority: 0.8,
@@ -244,9 +244,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/exam/ssc-signature-size",
-    title: "SSC CGL Signature Size 2026 (10-20KB) — Free Resizer | PDFly",
+    title: "SSC CGL Signature Size 2026 (10-20KB): Free Resizer | PDFly",
     description:
-      "SSC CGL 2026 signature spec: 10-20KB JPEG. The notification gives two conflicting dimensions (6.0x2.0cm vs 4.0x2.0cm) — here's both, plus why CGL 2026 has no photo upload at all.",
+      "SSC CGL 2026 signature spec: 10-20KB JPEG. The notification gives two conflicting dimensions (6.0x2.0cm vs 4.0x2.0cm). Here's both, plus why CGL 2026 has no photo upload at all.",
     priority: 0.75,
     changefreq: "monthly",
   },
@@ -269,7 +269,7 @@ export const ROUTES: RouteMeta[] = [
   // ------------------------------------------------- organize, stamp, printables
   {
     path: "/organize-pdf",
-    title: "Organize PDF Pages Free — Reorder, Rotate, Delete | PDFly",
+    title: "Organize PDF Pages Free: Reorder, Rotate, Delete | PDFly",
     description:
       "Organize a PDF with page previews: drag to reorder, rotate or delete pages and download. Free, no signup, and your file is not uploaded.",
     priority: 0.9,
@@ -277,7 +277,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/add-page-numbers-to-pdf",
-    title: "Add Page Numbers to PDF Free — No Upload | PDFly",
+    title: "Add Page Numbers to PDF Free: No Upload | PDFly",
     description:
       "Add page numbers to a PDF in your browser: choose the position, style and starting number, and skip the cover. Free, no signup, not uploaded.",
     priority: 0.85,
@@ -285,7 +285,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/watermark-pdf",
-    title: "Watermark PDF Free — Add Text to Every Page | PDFly",
+    title: "Watermark PDF Free: Add Text to Every Page | PDFly",
     description:
       "Add a text watermark such as CONFIDENTIAL or COPY to every page of a PDF, in your browser. Free, no signup, and your file is not uploaded.",
     priority: 0.85,
@@ -293,7 +293,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/id-card-front-back-print",
-    title: "Aadhaar / PAN Card Front and Back on One A4 Page — PDF | PDFly",
+    title: "Aadhaar / PAN Card Front and Back on One A4 Page: PDF | PDFly",
     description:
       "Put the front and back of an Aadhaar, PAN, voter or licence card on one A4 page at real size and download a PDF. Free, and your ID is not uploaded.",
     priority: 0.85,
@@ -301,7 +301,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/love-coupon-maker",
-    title: "Love Coupon Maker — Printable Valentine Coupon Book PDF | PDFly",
+    title: "Love Coupon Maker: Printable Valentine Coupon Book PDF | PDFly",
     description:
       "Make a printable love coupon book for Valentine week 2027 or any day: edit the coupons, add names and download the PDF. Free, no signup.",
     priority: 0.85,
@@ -310,14 +310,14 @@ export const ROUTES: RouteMeta[] = [
   // ------------------------------------------------------------ 2027 calendars
   ...COUNTRY_PAGES.map((c): RouteMeta => ({
     path: `/${c.slug}`,
-    title: `${c.title} — Free PDF | PDFly`,
+    title: `${c.title}: Free PDF | PDFly`,
     description: `Free printable ${c.title}. ${c.tagline} Long weekends listed, your own dates marked.`,
     priority: 0.8,
     changefreq: "weekly",
   })),
   {
     path: "/2027-calendar",
-    title: "Printable 2027 Calendar PDF — One Page or Monthly | PDFly",
+    title: "Printable 2027 Calendar PDF: One Page or Monthly | PDFly",
     description:
       "Free printable 2027 calendar PDF: whole year on one page or 12 monthly pages, with India, US or UK holidays and your own birthdays marked. No signup.",
     priority: 0.85,
@@ -325,7 +325,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/2027-photo-calendar",
-    title: "Free 2027 Photo Calendar Maker — Printable PDF | PDFly",
+    title: "Free 2027 Photo Calendar Maker: Printable PDF | PDFly",
     description:
       "Make a 2027 photo calendar or a Happy New Year 2027 card with your own photos. Printable PDF, built in your browser, photos are never uploaded.",
     priority: 0.85,
@@ -333,7 +333,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/julian-calendar-2027",
-    title: "Julian Calendar 2027 — Printable Day of Year PDF | PDFly",
+    title: "Julian Calendar 2027: Printable Day of Year PDF | PDFly",
     description:
       "Julian date calendar for 2027: the day-of-year number for every date, the 27DDD code, and a free one-page printable PDF in A4 or Letter.",
     priority: 0.8,
@@ -341,15 +341,15 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/pdf-to-images",
-    title: "PDF to Image Free — Convert PDF Pages to PNG or JPG | PDFly",
+    title: "PDF to Image Free: Convert PDF Pages to PNG or JPG | PDFly",
     description:
-      "Turn every page of a PDF into a PNG or JPG at your chosen DPI, downloaded as a zip. Rendered in your browser — your file never leaves the device.",
+      "Turn every page of a PDF into a PNG or JPG at your chosen DPI, downloaded as a zip. Rendered in your browser. Your file never leaves the device.",
     priority: 0.9,
     changefreq: "monthly",
   },
   {
     path: "/images-to-pdf",
-    title: "Image to PDF Free — JPG, PNG, HEIC & 25+ Formats | PDFly",
+    title: "Image to PDF Free: JPG, PNG, HEIC & 25+ Formats | PDFly",
     description:
       "Combine photos into a single PDF. Supports JPG, PNG, WebP, HEIC from iPhone, TIFF and RAW. Converted in your browser, never uploaded.",
     priority: 0.9,
@@ -357,7 +357,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/app",
-    title: "Text to PDF — 15 Templates, Free, No Signup | PDFly",
+    title: "Text to PDF: 15 Templates, Free, No Signup | PDFly",
     description:
       "Turn plain text, HTML or Markdown into a clean PDF with 15 templates and 11 page sizes. Generated in your browser. Free, no watermark.",
     priority: 0.8,
@@ -367,7 +367,7 @@ export const ROUTES: RouteMeta[] = [
   // ------------------------------------------------------- feature pages
   {
     path: "/text-to-pdf",
-    title: "Text to PDF Converter — Free Online, No Upload | PDFly",
+    title: "Text to PDF Converter: Free Online, No Upload | PDFly",
     description:
       "Convert text, HTML or Markdown to a professional PDF free. 15 templates, 11 page sizes, batch generation. Runs client-side in your browser.",
     priority: 0.7,
@@ -375,7 +375,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/image-to-pdf",
-    title: "Image to PDF Converter — 25+ Formats, Free | PDFly",
+    title: "Image to PDF Converter: 25+ Formats, Free | PDFly",
     description:
       "Convert JPG, PNG, HEIC, WebP, TIFF and RAW images into one PDF. Unlimited images, no signup, no watermark, nothing uploaded.",
     priority: 0.7,
@@ -383,7 +383,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/create",
-    title: "All PDF Tools — Merge, Split, Compress & Convert Free | PDFly",
+    title: "All PDF Tools: Merge, Split, Compress & Convert Free | PDFly",
     description:
       "Every PDFly tool in one place: merge, split, compress, image to PDF, PDF to image and text to PDF. All free and all client-side.",
     priority: 0.6,
@@ -393,7 +393,7 @@ export const ROUTES: RouteMeta[] = [
   // -------------------------------------------------------------- content
   {
     path: "/blog",
-    title: "PDFly Blog — PDF Generation, APIs & Document Tooling",
+    title: "PDFly Blog: PDF Generation, APIs & Document Tooling",
     description:
       "Practical guides on PDF generation, REST APIs, compression and document workflows. Written from what we actually shipped, not filler.",
     priority: 0.7,
@@ -401,7 +401,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/docs",
-    title: "PDFly API Documentation — Free REST API for PDF Generation",
+    title: "PDFly API Documentation: Free REST API for PDF Generation",
     description:
       "REST API reference for PDFly. Generate PDFs from text or HTML, convert images, merge and split. Free tier, examples in cURL, JavaScript and Python.",
     priority: 0.8,
@@ -409,7 +409,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/api-playground",
-    title: "API Playground — Try the PDFly API Live | PDFly",
+    title: "API Playground: Try the PDFly API Live | PDFly",
     description:
       "Run every PDFly API endpoint from the browser with prefilled samples. See the request, the response and the generated PDF side by side.",
     priority: 0.6,
@@ -417,7 +417,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/pricing",
-    title: "Pricing — Free PDF Tools and a Free API Tier | PDFly",
+    title: "Pricing: Free PDF Tools and a Free API Tier | PDFly",
     description:
       "Every PDFly browser tool is free with no signup, no watermark and no limits. The REST API has a free tier of 100 documents a month with 10 MB jobs. Growth and Enterprise plans are priced on request.",
     priority: 0.6,
@@ -436,7 +436,7 @@ export const ROUTES: RouteMeta[] = [
     path: "/privacy",
     title: "Privacy Policy | PDFly",
     description:
-      "What PDFly does and does not collect. Web tools run entirely in your browser and never upload your files — here is exactly how that works.",
+      "What PDFly does and does not collect. Web tools run entirely in your browser and never upload your files, here is exactly how that works.",
     priority: 0.4,
     changefreq: "monthly",
   },
@@ -486,7 +486,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/auth",
-    title: "Sign In — PDFly by 3idhMinds",
+    title: "Sign In: PDFly by 3idhMinds",
     description:
       "Sign in to manage your PDFly API keys. The web PDF tools are free and need no account at all.",
     priority: 0.1,

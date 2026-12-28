@@ -40,7 +40,7 @@ const LoveCoupons = () => {
     <PdfToolLayout
       slug="love-coupon-maker"
       title="Love Coupon Maker"
-      metaTitle="Love Coupon Maker — Printable Valentine Coupon Book PDF | PDFly"
+      metaTitle="Love Coupon Maker: Printable Valentine Coupon Book PDF | PDFly"
       metaDescription="Make a printable love coupon book for Valentine week 2027 or any day: edit the coupons, add names and download the PDF. Free, no signup."
       tagline="Write your own promises, print them and cut them out. Or just send the PDF."
       faqs={TOOL_FAQS["love-coupon-maker"]}

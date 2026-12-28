@@ -19,12 +19,12 @@ const fadeUp = {
 
 const TextToPdfFeature = () => {
   const features = [
-    { icon: Languages, title: "Latin Scripts, Everywhere", desc: "English and every Latin-script language render correctly in both the browser tool and the API. Devanagari and Arabic fonts load in the browser tool — check your output, complex-script shaping is not applied yet" },
+    { icon: Languages, title: "Latin Scripts, Everywhere", desc: "English and every Latin-script language render correctly in both the browser tool and the API. Devanagari and Arabic fonts load in the browser tool: check your output, complex-script shaping is not applied yet" },
     { icon: Palette, title: "15 Professional Templates", desc: "Minimal, Professional, Creative, Modern, Classic, Elegant, Bold, Tech, Academic, Corporate, Artistic, Clean, Vibrant, Dark, Light" },
-    { icon: Shield, title: "Files Never Leave Your Browser", desc: "The web generator renders your PDF entirely on your device. Nothing is uploaded, nothing is stored — no signup, no watermark, no limits" },
+    { icon: Shield, title: "Files Never Leave Your Browser", desc: "The web generator renders your PDF entirely on your device. Nothing is uploaded, nothing is stored: no signup, no watermark, no limits" },
     { icon: Layers, title: "Batch Generation", desc: "Generate up to 10 PDFs in a single API request. Perfect for invoices, certificates, reports at scale" },
     { icon: Code, title: "REST API", desc: "Developer-friendly API with code examples in JavaScript, Python, PHP, Go, and cURL. The API renders Latin scripts today" },
-    { icon: Globe, title: "HTML & Markdown", desc: "Send raw HTML with CSS or plain text. Use tables, headings, images, custom styles — full control over layout" },
+    { icon: Globe, title: "HTML & Markdown", desc: "Send raw HTML with CSS or plain text. Use tables, headings, images, custom styles: full control over layout" },
   ];
 
   return (
@@ -45,7 +45,7 @@ const TextToPdfFeature = () => {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="py-20 md:py-28 relative overflow-hidden">
+        <section className="py-10 md:py-16 relative overflow-hidden">
           <div className="absolute inset-0 dot-pattern opacity-40" />
           <div className="container mx-auto px-4 max-w-7xl relative">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -57,11 +57,11 @@ const TextToPdfFeature = () => {
                   Convert Text to <span className="gradient-text">Beautiful PDFs</span>
                 </motion.h1>
                 <motion.p variants={fadeUp} custom={2} className="text-lg text-muted-foreground mb-8 leading-relaxed max-w-xl">
-                  Generate professional PDF documents from any text, HTML, or markdown content. The web generator runs entirely in your browser — your files are never uploaded. 15 templates, 11 page sizes, batch processing.
+                  Generate professional PDF documents from any text, HTML, or markdown content. The web generator runs entirely in your browser. Your files are never uploaded. 15 templates, 11 page sizes, batch processing.
                 </motion.p>
                 <motion.div variants={fadeUp} custom={3} className="flex flex-wrap gap-4">
-                  <Button size="lg" asChild className="btn-gradient-sweep bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_100%]">
-                    <Link to="/app"><Zap className="w-5 h-5 mr-2" /> Open Generator — Free</Link>
+                  <Button size="lg" asChild className="btn-gradient-sweep bg-gradient-to-r from-primary via-primary to-primary bg-[length:200%_100%]">
+                    <Link to="/app"><Zap className="w-5 h-5 mr-2" /> Open Generator, Free</Link>
                   </Button>
                   <Button size="lg" variant="outline" asChild>
                     <Link to="/docs"><BookOpen className="w-5 h-5 mr-2" /> API Docs</Link>
@@ -70,7 +70,7 @@ const TextToPdfFeature = () => {
               </motion.div>
               <motion.div className="hidden lg:block" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.3 }}>
                 <div className="relative">
-                  <div className="absolute -inset-4 bg-gradient-to-br from-primary/15 to-accent/15 rounded-3xl blur-2xl" />
+                  <div className="absolute -inset-4 bg-gradient-to-br from-primary/15 to-primary/15 rounded-3xl blur-2xl" />
                   <img src={textHeroImg} alt="Text to PDF conversion" width={1024} height={768} className="relative rounded-2xl shadow-2xl border border-border/30" />
                 </div>
               </motion.div>
@@ -110,7 +110,7 @@ const TextToPdfFeature = () => {
                 { step: "3", title: "Generate PDF", desc: "Get your PDF instantly via the web app or through the REST API programmatically." },
               ].map((s, i) => (
                 <motion.div key={s.step} className="text-center" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }}>
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-2xl font-bold text-primary-foreground mx-auto mb-4 shadow-lg">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary flex items-center justify-center text-2xl font-bold text-primary-foreground mx-auto mb-4 shadow-lg">
                     {s.step}
                   </div>
                   <h3 className="text-lg font-semibold font-display text-foreground mb-2">{s.title}</h3>
@@ -138,12 +138,12 @@ const TextToPdfFeature = () => {
 
         {/* CTA & Backlinks */}
         <section className="py-20 relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-primary/5" />
           <div className="container mx-auto px-4 max-w-3xl text-center relative">
             <h2 className="text-3xl font-bold font-display text-foreground mb-4">Start Converting Text to PDF</h2>
-            <p className="text-muted-foreground mb-8">Free — no credit card, no limits. Start now.</p>
+            <p className="text-muted-foreground mb-8">Free, no credit card, no limits. Start now.</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
-              <Button size="lg" asChild className="btn-gradient-sweep bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_100%]">
+              <Button size="lg" asChild className="btn-gradient-sweep bg-gradient-to-r from-primary via-primary to-primary bg-[length:200%_100%]">
                 <Link to="/app"><FileText className="w-5 h-5 mr-2" /> Open Generator</Link>
               </Button>
               <Button size="lg" variant="outline" asChild>

@@ -54,7 +54,7 @@ const IdCardPrint = () => {
     <PdfToolLayout
       slug="id-card-front-back-print"
       title="Print ID Card Front and Back on One Page"
-      metaTitle="Aadhaar / PAN Card Front and Back on One A4 Page — PDF | PDFly"
+      metaTitle="Aadhaar / PAN Card Front and Back on One A4 Page: PDF | PDFly"
       metaDescription="Put the front and back of an Aadhaar, PAN, voter or licence card on one A4 page at real size and download a PDF. Free, and your ID is not uploaded."
       tagline="Add a photo of each side and print both on one sheet at real card size."
       faqs={TOOL_FAQS["id-card-front-back-print"]}

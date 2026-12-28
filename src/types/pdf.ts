@@ -1,3 +1,4 @@
+/** One look. The generator and the on-screen preview both read these, so what you pick is what you get. */
 export interface PDFTemplate {
   id: string;
   name: string;
@@ -9,12 +10,10 @@ export interface PDFTemplate {
     background: string;
     text: string;
   };
-  fonts: {
-    heading: string;
-    body: string;
-  };
-  layout: 'minimal' | 'modern' | 'classic' | 'bold' | 'elegant';
-  preview: string;
+  font: "helvetica" | "times" | "courier";
+  header: "plain" | "underline" | "bar" | "rule" | "box" | "double" | "frame" | "band" | "sidebar" | "centered" | "dots" | "stripes" | "edges";
+  titleSize: number;
+  bodySize: number;
 }
 
 export interface DocumentSection {
@@ -138,9 +137,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FFFFFF',
       text: '#222222',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'minimal',
-    preview: '📄',
+    font: 'helvetica',
+    header: 'plain',
+    titleSize: 20,
+    bodySize: 11,
   },
   {
     id: 'professional',
@@ -153,9 +153,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FFFFFF',
       text: '#1F2937',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'modern',
-    preview: '💼',
+    font: 'helvetica',
+    header: 'underline',
+    titleSize: 22,
+    bodySize: 11,
   },
   {
     id: 'creative',
@@ -168,9 +169,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FEF3C7',
       text: '#831843',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'bold',
-    preview: '🎨',
+    font: 'helvetica',
+    header: 'dots',
+    titleSize: 24,
+    bodySize: 11,
   },
   {
     id: 'modern',
@@ -183,9 +185,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#F9FAFB',
       text: '#111827',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'modern',
-    preview: '✨',
+    font: 'helvetica',
+    header: 'band',
+    titleSize: 22,
+    bodySize: 11,
   },
   {
     id: 'classic',
@@ -198,9 +201,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FFFBEB',
       text: '#451A03',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'classic',
-    preview: '📚',
+    font: 'times',
+    header: 'double',
+    titleSize: 24,
+    bodySize: 12,
   },
   {
     id: 'elegant',
@@ -213,9 +217,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FFFFFF',
       text: '#4C1D95',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'elegant',
-    preview: '👔',
+    font: 'times',
+    header: 'frame',
+    titleSize: 24,
+    bodySize: 12,
   },
   {
     id: 'bold',
@@ -228,9 +233,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FEF2F2',
       text: '#7F1D1D',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'bold',
-    preview: '⚡',
+    font: 'helvetica',
+    header: 'band',
+    titleSize: 30,
+    bodySize: 12,
   },
   {
     id: 'tech',
@@ -243,9 +249,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#ECFEFF',
       text: '#164E63',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'modern',
-    preview: '💻',
+    font: 'courier',
+    header: 'sidebar',
+    titleSize: 20,
+    bodySize: 10,
   },
   {
     id: 'academic',
@@ -258,9 +265,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FFFFFF',
       text: '#1E3A8A',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'classic',
-    preview: '🎓',
+    font: 'times',
+    header: 'centered',
+    titleSize: 18,
+    bodySize: 12,
   },
   {
     id: 'corporate',
@@ -273,9 +281,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#F9FAFB',
       text: '#111827',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'modern',
-    preview: '🏢',
+    font: 'helvetica',
+    header: 'box',
+    titleSize: 20,
+    bodySize: 11,
   },
   {
     id: 'artistic',
@@ -288,9 +297,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FDF2F8',
       text: '#831843',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'bold',
-    preview: '🖼️',
+    font: 'times',
+    header: 'stripes',
+    titleSize: 26,
+    bodySize: 12,
   },
   {
     id: 'clean',
@@ -303,9 +313,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FFFFFF',
       text: '#064E3B',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'minimal',
-    preview: '🌿',
+    font: 'helvetica',
+    header: 'bar',
+    titleSize: 22,
+    bodySize: 11,
   },
   {
     id: 'vibrant',
@@ -318,9 +329,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FFF7ED',
       text: '#7C2D12',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'bold',
-    preview: '🌈',
+    font: 'helvetica',
+    header: 'edges',
+    titleSize: 24,
+    bodySize: 11,
   },
   {
     id: 'dark',
@@ -333,9 +345,10 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#1F2937',
       text: '#F9FAFB',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'modern',
-    preview: '🌙',
+    font: 'helvetica',
+    header: 'rule',
+    titleSize: 24,
+    bodySize: 11,
   },
   {
     id: 'light',
@@ -348,8 +361,9 @@ export const pdfTemplates: PDFTemplate[] = [
       background: '#FFFFFF',
       text: '#374151',
     },
-    fonts: { heading: 'Inter', body: 'Inter' },
-    layout: 'minimal',
-    preview: '☀️',
+    font: 'helvetica',
+    header: 'rule',
+    titleSize: 18,
+    bodySize: 10,
   },
 ];

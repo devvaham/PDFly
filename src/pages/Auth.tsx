@@ -62,7 +62,7 @@ const Auth = () => {
       {/* Left brand panel */}
       <div className="hidden md:flex relative bg-[#0D0D0D] text-white flex-col justify-between p-12 overflow-hidden">
         <div className="absolute inset-0 opacity-20 pointer-events-none" style={{
-          backgroundImage: "radial-gradient(circle at 20% 20%, hsl(175 100% 35% / 0.5), transparent 50%), radial-gradient(circle at 80% 80%, hsl(175 100% 35% / 0.3), transparent 50%)",
+          backgroundImage: "radial-gradient(circle at 20% 20%, hsl(175 100% 24% / 0.5), transparent 50%), radial-gradient(circle at 80% 80%, hsl(175 100% 24% / 0.3), transparent 50%)",
         }} />
         <div className="relative z-10">
           <Link to="/" className="inline-flex flex-col leading-none">
@@ -71,7 +71,7 @@ const Auth = () => {
           </Link>
         </div>
         <div className="relative z-10">
-          <p className="font-serif-display text-[44px] leading-[1.05] italic text-white mb-6">
+          <p className="font-display font-extrabold tracking-tight text-[40px] leading-[1.1] text-white mb-6">
             Your documents.<br/>Your privacy.<br/>Your API.
           </p>
           <p className="text-sm text-white/60 max-w-sm">
@@ -124,7 +124,7 @@ const Auth = () => {
             <div className="flex items-start gap-2.5">
               <Clock className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
               <div className="text-xs">
-                <p className="font-medium text-foreground">Email and password — coming soon</p>
+                <p className="font-medium text-foreground">Email and password, coming soon</p>
                 <p className="text-muted-foreground mt-0.5 leading-relaxed">
                   Temporarily unavailable while we finish configuring password recovery.
                   We'd rather not hand you an account you could get locked out of.
@@ -135,7 +135,7 @@ const Auth = () => {
 
           <p className="text-xs text-muted-foreground text-center mt-6 leading-relaxed">
             One account for every 3idhMinds tool.<br className="sm:hidden" />
-            {" "}Sign in once — whatever we build next, you're already in.
+            {" "}Sign in once, whatever we build next, you're already in.
           </p>
 
           <div className="mt-8 pt-6 border-t border-border">
@@ -143,7 +143,7 @@ const Auth = () => {
               <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
               <span>
                 You don't need an account to use PDFly. Merge, split, compress and convert all run
-                in your browser, for free, signed in or not — an account only exists so we can issue
+                in your browser, for free, signed in or not, an account only exists so we can issue
                 you an API key.{" "}
                 <Link to="/" className="text-primary hover:underline">Back to the tools</Link>
               </span>

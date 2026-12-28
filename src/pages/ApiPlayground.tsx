@@ -267,7 +267,7 @@ const ApiPlayground = () => {
           <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-2">API Playground</h1>
           <p className="text-muted-foreground text-sm md:text-base">
             Try every PDFly endpoint live. Uses your signed-in session by default, or paste an API key.
-            Sample PDFs are prefilled — hit <strong>Run</strong> to see the preview.
+            Sample PDFs are prefilled, hit <strong>Run</strong> to see the preview.
           </p>
         </div>
 
@@ -310,7 +310,7 @@ const ApiPlayground = () => {
               <div className="space-y-3 mb-4">
                 <div className="flex items-center gap-2">
                   <KeyRound className="w-4 h-4 text-muted-foreground" />
-                  <Label htmlFor="apikey" className="text-xs font-medium">API key (optional — leave blank to use signed-in session)</Label>
+                  <Label htmlFor="apikey" className="text-xs font-medium">API key (optional, leave blank to use signed-in session)</Label>
                 </div>
                 <Input
                   id="apikey"

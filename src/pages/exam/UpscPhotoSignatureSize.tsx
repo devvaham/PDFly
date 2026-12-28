@@ -19,7 +19,7 @@ const UpscPhotoSignatureSize = () => {
       faqs={[
         {
           q: "What size does my UPSC photo need to be?",
-          a: "20KB to 200KB, JPG format, and the filename must literally be \"photo\" (e.g. photo.jpg) — the portal rejects any other filename, format, or size, including files smaller than 20KB.",
+          a: "20KB to 200KB, JPG format, and the filename must literally be \"photo\" (e.g. photo.jpg), the portal rejects any other filename, format, or size, including files smaller than 20KB.",
         },
         {
           q: "What size does my UPSC signature need to be?",
@@ -27,19 +27,19 @@ const UpscPhotoSignatureSize = () => {
         },
         {
           q: "Can UPSC reject a file for being too small?",
-          a: "Yes — this is the part most guides skip. UPSC's ranges are a floor as well as a ceiling. A photo under 20KB or a signature under 20KB fails upload just like an oversized one does. If you've over-compressed a file to \"be safe,\" that can be exactly what trips the rejection.",
+          a: "Yes. This is the part most guides skip. UPSC's ranges are a floor as well as a ceiling. A photo under 20KB or a signature under 20KB fails upload just like an oversized one does. If you've over-compressed a file to \"be safe,\" that can be exactly what trips the rejection.",
         },
         {
           q: "What size do UPSC certificates need to be?",
           a: "PDF format, 50KB to 300KB.",
         },
         {
-          q: "My file is too small — can PDFly increase its size?",
+          q: "My file is too small, can PDFly increase its size?",
           a: "The two boxes on this page do: if a picture comes out under 20KB, blank data is added to the file until it reaches 20KB. The picture itself does not change.",
         },
         {
           q: "Why does the filename matter?",
-          a: "UPSC's portal validates the filename itself, not just the file's content — it must be exactly \"photo\" or \"signature\" (with the correct extension). The boxes on this page save the files as photo.jpg and signature.jpg.",
+          a: "UPSC's portal validates the filename itself, not just the file's content. It must be exactly \"photo\" or \"signature\" (with the correct extension). The boxes on this page save the files as photo.jpg and signature.jpg.",
         },
       ]}
     >
@@ -77,11 +77,11 @@ const UpscPhotoSignatureSize = () => {
       <div className="mt-8 rounded-2xl border border-border bg-card p-6">
         <h2 className="text-lg font-display font-bold mb-3">Why UPSC uploads get rejected</h2>
         <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
-          <li>File is outside the KB range — on either end. Phone photos usually land well over 200KB; a signature scanned at high DPI often lands over 100KB too.</li>
+          <li>File is outside the KB range, on either end. Phone photos usually land well over 200KB; a signature scanned at high DPI often lands over 100KB too.</li>
           <li>Only one signature in the image instead of three, one below the other.</li>
-          <li>Signature isn't 350-500px in dimension — even if the file size is within range, the portal checks pixel dimensions separately.</li>
-          <li>Filename isn't exactly "photo" or "signature" — the portal checks the filename string itself, not just size and format.</li>
-          <li>Format isn't JPG — PNG, HEIC (common on iPhone), or WebP need converting first.</li>
+          <li>Signature isn't 350-500px in dimension, even if the file size is within range, the portal checks pixel dimensions separately.</li>
+          <li>Filename isn't exactly "photo" or "signature", the portal checks the filename string itself, not just size and format.</li>
+          <li>Format isn't JPG, PNG, HEIC (common on iPhone), or WebP need converting first.</li>
         </ul>
       </div>
 

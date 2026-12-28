@@ -49,7 +49,7 @@ const Analytics = () => {
         .map((d) => {
           const v = d.data();
           return {
-            month: d.id, // "YYYY-MM" — the document ID is the month
+            month: d.id, // "YYYY-MM", the document ID is the month
             pdfs: v.pdfsGenerated ?? 0,
             apiCalls: v.apiCalls ?? 0,
             bytes: v.bytesProcessed ?? 0,
@@ -117,7 +117,7 @@ const Analytics = () => {
               <p className="text-muted-foreground text-sm">No API usage yet.</p>
               <p className="text-xs text-muted-foreground/70 mt-1 max-w-sm mx-auto">
                 PDFs you generate in the browser are processed on your own device and aren't
-                metered — only REST API calls appear here.
+                metered, only REST API calls appear here.
               </p>
             </div>
           ) : (
@@ -139,7 +139,7 @@ const Analytics = () => {
             </ResponsiveContainer>
           )}
           <p className="text-xs text-muted-foreground mt-4">
-            We record counts, not contents. PDFly never stores what you generated — only how many.
+            We record counts, not contents. PDFly never stores what you generated, only how many.
           </p>
         </Card>
       </main>
