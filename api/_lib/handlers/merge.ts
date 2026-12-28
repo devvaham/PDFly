@@ -3,7 +3,7 @@ import { PDFDocument } from "pdf-lib";
 import { fail, ok, handledPreflight } from "../http.js";
 import { requireUser } from "../requireUser.js";
 import { checkQuota, recordUsage, rateLimit, subjectOf } from "../quota.js";
-import { assertPublicHttpsUrl, assertLooksLikePdf, isUploadRef, resolveUploadRef } from "../pdfInput.js";
+import { assertPublicHttpsUrl, assertLooksLikePdf, InputError, isUploadRef, resolveUploadRef } from "../pdfInput.js";
 import { deliverFile } from "../storage.js";
 
 /* ------------------------------------------------------------------- limits */
@@ -18,7 +18,7 @@ const MAX_MERGE_INPUTS = 20; // endpoint-specific; the platform-wide cap is 30
 /** Accepts base64 (with or without a data: prefix), an https URL, or a `ref:`. */
 async function loadPdf(input: unknown, label: string): Promise<Uint8Array> {
   if (typeof input !== "string" || !input) {
-    throw new Error(`${label}: must be a base64 string, https URL or upload ref`);
+    throw new InputError(`${label}: must be a base64 string, https URL or upload ref`);
   }
 
   // A ref from /api/pdf/upload: bytes already in storage, no size cap to clear
@@ -39,10 +39,10 @@ async function loadPdf(input: unknown, label: string): Promise<Uint8Array> {
     } finally {
       clearTimeout(timeout);
     }
-    if (res.status >= 300 && res.status < 400) throw new Error(`${label}: redirects are not allowed`);
-    if (!res.ok) throw new Error(`${label}: fetch failed (${res.status})`);
+    if (res.status >= 300 && res.status < 400) throw new InputError(`${label}: redirects are not allowed`);
+    if (!res.ok) throw new InputError(`${label}: fetch failed (${res.status})`);
     const buf = new Uint8Array(await res.arrayBuffer());
-    if (buf.length > MAX_PDF_BYTES) throw new Error(`${label}: exceeds ${MAX_PDF_BYTES / (1024 * 1024)}MB limit`);
+    if (buf.length > MAX_PDF_BYTES) throw new InputError(`${label}: exceeds ${MAX_PDF_BYTES / (1024 * 1024)}MB limit`);
     assertLooksLikePdf(buf, label);
     return buf;
   }
@@ -51,11 +51,11 @@ async function loadPdf(input: unknown, label: string): Promise<Uint8Array> {
   // Size-check the encoded string first, so an oversized input is rejected
   // before it is expanded into memory rather than after.
   if ((b64.length * 3) / 4 > MAX_PDF_BYTES) {
-    throw new Error(`${label}: exceeds ${MAX_PDF_BYTES / (1024 * 1024)}MB limit`);
+    throw new InputError(`${label}: exceeds ${MAX_PDF_BYTES / (1024 * 1024)}MB limit`);
   }
   const bytes = new Uint8Array(Buffer.from(b64, "base64"));
-  if (bytes.length === 0) throw new Error(`${label}: invalid base64 payload`);
-  if (bytes.length > MAX_PDF_BYTES) throw new Error(`${label}: exceeds ${MAX_PDF_BYTES / (1024 * 1024)}MB limit`);
+  if (bytes.length === 0) throw new InputError(`${label}: invalid base64 payload`);
+  if (bytes.length > MAX_PDF_BYTES) throw new InputError(`${label}: exceeds ${MAX_PDF_BYTES / (1024 * 1024)}MB limit`);
   // Buffer.from silently drops characters it cannot decode, so garbage in is
   // garbage out rather than a throw — the magic-byte check is what catches it.
   assertLooksLikePdf(bytes, label);
@@ -157,6 +157,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       processing_time_ms: ms,
     });
   } catch (err) {
+    if (err instanceof InputError) return fail(res, 400, "INVALID_INPUT", err.message);
     // Never log the error body: input errors carry file contents and URLs.
     console.error("[api/merge-pdf] failed:", (err as Error).name);
     // The message is caller-facing on purpose — "pdfs[3]: not a valid PDF file"
