@@ -189,8 +189,8 @@ export const TOOLS_DATA: ToolData[] = [
   {
     href: "/love-coupon-maker",
     slug: "love-coupon-maker",
-    label: "Love Coupon Maker",
-    desc: "A printable coupon book for Valentine week or any day.",
+    label: "Love Game Maker",
+    desc: "A game with your secret messages. Send it as a link.",
     accepts: "Your words",
   },
 ];

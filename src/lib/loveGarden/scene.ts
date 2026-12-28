@@ -1,7 +1,8 @@
-// The 3D garden on /love-coupon-maker. Plain three.js, no React; loaded only when the page opens.
+// The 3D world of the love game on /love-coupon-maker. Plain three.js, no React; loaded only when the page opens.
 import * as THREE from "three";
 
-export type Bud = { id: number; color: string; open: boolean };
+export type Bud = { id: number; color: string; open: boolean; kind: number; hidden?: boolean };
+export type Catch = "heart" | "gold" | "drop";
 export type Sky = "Rose" | "Marigold" | "Mint" | "Lavender" | "Midnight";
 export type Garden = {
   setFlowers(list: Bud[]): void;
@@ -12,6 +13,11 @@ export type Garden = {
   /** Shift the view up while a card covers the bottom `px` of the canvas. */
   setCover(px: number): void;
   party(): void;
+  /** Hearts (and a few raindrops) fall for Pip to catch. */
+  setRain(on: boolean): void;
+  /** Open flowers only when tapped, not when Pip merely walks by. */
+  setTapOnly(on: boolean): void;
+  fireworks(): void;
   /** Keep the island clear of a title covering the top `px` of the canvas. */
   setTop(px: number): void;
   /** Pip says a short line in a speech bubble. */
@@ -28,10 +34,11 @@ const LOOK: Record<Sky, { grass: string; rim: string; leaf: string; blossom: str
 };
 
 const ISLAND = 7;
+const PETALS_FX = ["#FF6B8B", "#FFC531", "#A983FF", "#4FBDEB", "#FF9F4A"];
 const TAU = Math.PI * 2;
 const easeBack = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
 
-export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; onArrive(id: number): void; onMove(): void; onBroken(broken: boolean): void }): Garden {
+export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; onArrive(id: number, asked: boolean): void; onCatch(what: Catch): void; onMove(): void; onBroken(broken: boolean): void }): Garden {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   const scene = new THREE.Scene();
@@ -462,10 +469,15 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   let waving = opts.still ? 0 : 2.4;
 
   // ── flowers ────────────────────────────────────────────────────────────
+  const SHAPES = [
+    { rings: [{ n: 5, len: 0.34, wide: 0.26, open: 0.2, turn: 0 }, { n: 4, len: 0.24, wide: 0.2, open: 0.85, turn: 0.6 }], centre: "#FFD54A" },
+    { rings: [{ n: 6, len: 0.33, wide: 0.22, open: 0.95, turn: 0 }], centre: "#FFD54A" },
+    { rings: [{ n: 13, len: 0.37, wide: 0.1, open: 0.14, turn: 0 }], centre: "#C98A4B" },
+    { rings: [{ n: 9, len: 0.36, wide: 0.13, open: 0.1, turn: 0 }], centre: "#FFC531" },
+  ].map((shape) => ({ ...shape, mat: toon(shape.centre) }));
   type Flower = Bud & { group: THREE.Group; head: THREE.Group; sepals: THREE.Group; petals: THREE.Group[]; petalMat: THREE.MeshToonMaterial; face: THREE.Group; marker: THREE.Sprite; hit: THREE.Mesh; k: number; size: number };
   const flowers = new Map<number, Flower>();
   const petalGeo = new THREE.SphereGeometry(1, 16, 12);
-  const yellow = toon("#FFD54A");
   const grinGeo = new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI);
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   const ringMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthWrite: false });
@@ -482,15 +494,19 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     head.position.y = 0.85;
     head.rotation.x = 0.5;
     const petalMat = toon(bud.color);
-    const petals = Array.from({ length: 6 }, (_, i) => {
-      const around = new THREE.Group();
-      around.rotation.y = (i / 6) * TAU;
-      const hinge = new THREE.Group();
-      mesh(petalGeo, petalMat, [0.34, 0, 0], [0.34, 0.1, 0.235], hinge);
-      around.add(hinge);
-      head.add(around);
-      return hinge;
-    });
+    const shape = SHAPES[bud.kind] ?? SHAPES[0];
+    const petals = shape.rings.flatMap((ring) =>
+      Array.from({ length: ring.n }, (_, i) => {
+        const around = new THREE.Group();
+        around.rotation.y = (i / ring.n) * TAU + ring.turn;
+        const hinge = new THREE.Group();
+        hinge.userData.open = ring.open;
+        mesh(petalGeo, petalMat, [ring.len, 0, 0], [ring.len, 0.1, ring.wide], hinge);
+        around.add(hinge);
+        head.add(around);
+        return hinge;
+      }),
+    );
     const sepals = new THREE.Group();
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * TAU + 0.5;
@@ -499,7 +515,7 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     }
     head.add(sepals);
     const face = new THREE.Group();
-    mesh(ball, yellow, [0, 0.06, 0], [0.27, 0.19, 0.27], face);
+    mesh(ball, shape.mat, [0, 0.06, 0], [0.27, 0.19, 0.27], face);
     for (const x of [-0.085, 0.085]) mesh(ball, dark, [x, 0.235, 0.085], 0.034, face);
     for (const x of [-0.165, 0.165]) mesh(ball, pink, [x, 0.2, 0.14], [0.045, 0.025, 0.035], face);
     const grin = mesh(grinGeo, dark, [0, 0.215, 0.16], 1, face);
@@ -526,9 +542,16 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     const n = list.length;
     list.forEach((bud, i) => {
       let f = flowers.get(bud.id);
+      if (f && f.kind !== bud.kind) {
+        scene.remove(f.group);
+        f.petalMat.dispose();
+        (f.marker.material as THREE.Material).dispose();
+        f = undefined;
+      }
       if (!f) flowers.set(bud.id, (f = makeFlower(bud)));
       else if (bud.open && !f.open) burst(f.group.position, bud.color, 14);
       f.open = bud.open;
+      f.group.visible = !bud.hidden;
       f.petalMat.color.set(bud.color);
       // One tidy ring for a few flowers, a sunflower spiral when there are many.
       const spiral = n > 12;
@@ -548,11 +571,11 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     return { s, v: new THREE.Vector3(), life: 0 };
   });
   let next = 0;
-  function burst(at: THREE.Vector3, color: string, n: number) {
+  function burst(at: THREE.Vector3, color: string, n: number, height = 1.1) {
     if (opts.still) return;
     for (let i = 0; i < n; i++) {
       const h = hearts[next++ % hearts.length];
-      h.s.position.set(at.x, 1.1, at.z);
+      h.s.position.set(at.x, height, at.z);
       h.s.material.color.set(i % 3 ? color : "#ffffff");
       h.v.set((Math.random() - 0.5) * 3, 2 + Math.random() * 2.5, (Math.random() - 0.5) * 3);
       h.life = 1.2;
@@ -560,11 +583,75 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     }
   }
 
+  const dropTex = paint(64, (c) => {
+    c.beginPath();
+    c.moveTo(32, 6);
+    c.bezierCurveTo(52, 32, 54, 58, 32, 58);
+    c.bezierCurveTo(10, 58, 12, 32, 32, 6);
+    c.fillStyle = "#7FA7D9";
+    c.fill();
+  });
+  const spotMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.9, depthWrite: false });
+  const spotGeo = new THREE.RingGeometry(0.38, 0.55, 28);
+  const falling = Array.from({ length: 16 }, () => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true }));
+    const mark = mesh(spotGeo, spotMat, [0, 0.05, 0], 1, scene);
+    mark.rotation.x = -Math.PI / 2;
+    s.visible = mark.visible = false;
+    scene.add(s);
+    return { s, mark, what: "heart" as Catch };
+  });
+  let raining = false;
+  let nextFall = 0;
+  let spawned = 0;
+  const setRain = (on: boolean) => {
+    raining = on;
+    nextFall = 0.4;
+    if (!on) for (const f of falling) f.s.visible = f.mark.visible = false;
+  };
+  const rain = (dt: number) => {
+    nextFall -= dt;
+    const free = raining && nextFall <= 0 ? falling.find((f) => !f.s.visible) : undefined;
+    if (free) {
+      nextFall = 0.62;
+      spawned++;
+      free.what = spawned % 9 === 0 ? "gold" : spawned % 4 === 0 ? "drop" : "heart";
+      // Every other one lands near Pip, so there is always something within reach.
+      const near = spawned % 2 === 0;
+      const a = Math.random() * TAU;
+      const r = near ? 1 + Math.random() * 1.6 : Math.random() * 4.2;
+      const at = new THREE.Vector2((near ? pip.position.x : 0) + Math.cos(a) * r, (near ? pip.position.z : 0) + Math.sin(a) * r).clampLength(0, 4.6);
+      free.s.position.set(at.x, 6, at.y);
+      free.s.material.map = free.what === "drop" ? dropTex : heartTex;
+      free.s.material.color.set(free.what === "heart" ? "#FF4F7B" : free.what === "gold" ? "#FFC21A" : "#ffffff");
+      free.s.scale.setScalar(free.what === "gold" ? 1.45 : 1.1);
+      free.mark.position.set(at.x, 0.05, at.y);
+      free.s.visible = free.mark.visible = true;
+    }
+    for (const f of falling) {
+      if (!f.s.visible) continue;
+      f.s.position.y -= dt * (opts.still ? 1.8 : 2.6);
+      const reach = Math.hypot(f.s.position.x - pip.position.x, f.s.position.z - pip.position.z);
+      if (f.s.position.y < 2 && reach < 0.95) {
+        f.s.visible = f.mark.visible = false;
+        if (f.what === "drop") talk = 0;
+        else {
+          joy = 0.35;
+          burst(pip.position, "#FF6B8B", f.what === "gold" ? 10 : 4, 2);
+        }
+        opts.onCatch(f.what);
+      } else if (f.s.position.y < 0.3) f.s.visible = f.mark.visible = false;
+    }
+  };
+  let show = 0;
+  let nextBang = 0;
+
   // ── control: tap, drag, arrows, or let Pip wander ──────────────────────
   const goal = new THREE.Vector2(pip.position.x, pip.position.z);
   const keys = new Set<string>();
   let wanted: number | null = null;
   let near: number | null = null;
+  let tapOnly = false;
   let idle = -5; // Pip greets you facing forward before going for a stroll
   let steered = false;
   let heading = 0;
@@ -616,7 +703,17 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
   const up = (e: PointerEvent) => {
     if (press && !press.dragged) {
       aim(e);
-      const hit = ray.intersectObjects([pipHit, ...[...flowers.values()].map((f) => f.hit)])[0];
+      // People tap the heart in the air, not its spot on the ground, so send Pip to the spot.
+      const heart = falling.find((f) => f.s.visible && ray.intersectObject(f.s).length);
+      if (heart) {
+        steer();
+        wanted = null;
+        goal.set(heart.mark.position.x, heart.mark.position.z);
+        if (opts.still) pip.position.set(goal.x, 0, goal.y);
+        press = null;
+        return;
+      }
+      const hit = ray.intersectObjects([pipHit, ...[...flowers.values()].filter((f) => f.group.visible).map((f) => f.hit)])[0];
       if (hit?.object === pipHit) {
         joy = 1.4;
         waving = 1.4;
@@ -759,6 +856,14 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     arms[1].rotation.z = waving > 0 ? 1.9 + Math.sin(waving * 14) * 0.35 : walking ? Math.sin(stride) * 0.45 : 0;
     arms[0].rotation.z = walking ? Math.sin(stride) * 0.45 : 0;
 
+    rain(dt);
+    show = Math.max(0, show - dt);
+    nextBang -= dt;
+    if (show > 0 && nextBang <= 0) {
+      nextBang = 0.4;
+      const a = Math.random() * TAU;
+      burst(new THREE.Vector3(Math.cos(a) * 3.5, 0, Math.sin(a) * 3), PETALS_FX[Math.floor(Math.random() * PETALS_FX.length)], 18, 2.5 + Math.random() * 1.5);
+    }
     talk = Math.max(0, talk - dt);
     bubble.visible = talk > 0;
     if (bubble.visible) {
@@ -786,7 +891,8 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     // Did Pip reach a flower?
     let here: number | null = null;
     let best = 1.25;
-    for (const f of flowers.values()) {
+    for (const f of tapOnly && wanted === null ? [] : flowers.values()) {
+      if (!f.group.visible) continue;
       const d = Math.hypot(f.group.position.x - pip.position.x, f.group.position.z - pip.position.z);
       if (d < best * f.size && (wanted === null || wanted === f.id)) {
         best = d;
@@ -797,9 +903,10 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     if (here !== null && steered && (here !== near || (wanted === here && !walking))) {
       if (wanted === null || !walking) {
         near = here;
+        const asked = wanted !== null;
         wanted = null;
         joy = 0.7;
-        opts.onArrive(here);
+        opts.onArrive(here, asked);
       }
     } else if (here === null) near = null;
 
@@ -814,7 +921,7 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     for (const f of flowers.values()) {
       f.k = opts.still ? Number(f.open) : THREE.MathUtils.clamp(f.k + (f.open ? dt * 1.6 : -dt * 2), 0, 1);
       const k = f.open ? easeBack(f.k) : f.k;
-      for (const p of f.petals) p.rotation.z = THREE.MathUtils.lerp(1.25, 0.16, k);
+      for (const p of f.petals) p.rotation.z = THREE.MathUtils.lerp(1.25, p.userData.open, k);
       f.sepals.scale.setScalar(Math.max(0.001, 1 - f.k));
       f.head.scale.setScalar(1 + 0.2 * (1 - f.k) + 0.08 * f.k);
       f.face.scale.setScalar(0.45 + 0.55 * k);
@@ -900,6 +1007,14 @@ export function createGarden(canvas: HTMLCanvasElement, opts: { still: boolean; 
     setNames,
     goTo,
     say,
+    setRain,
+    setTapOnly: (on) => {
+      tapOnly = on;
+      near = null;
+    },
+    fireworks: () => {
+      show = 5;
+    },
     setTop: (px) => {
       if (px === top) return;
       top = px;

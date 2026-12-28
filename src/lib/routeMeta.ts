@@ -301,9 +301,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/love-coupon-maker",
-    title: "Love Coupon Maker: Printable Valentine Coupon Book PDF | PDFly",
+    title: "Love Game Maker: Send a Secret Message Game by Link | PDFly",
     description:
-      "Make love coupons in a little 3D garden: open each flower, write a promise, then send it as a playable gift or print the PDF. Free.",
+      "Make a love game with your own secret messages, roses and a letter. Your partner plays it from a link: find flowers, catch hearts, match pairs. Free.",
     priority: 0.85,
     changefreq: "monthly",
   },
