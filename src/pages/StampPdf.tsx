@@ -16,7 +16,7 @@ const PAGES = {
     title: "Add Page Numbers to PDF",
     metaTitle: "Add Page Numbers to PDF Free — No Upload | PDFly",
     metaDescription: "Add page numbers to a PDF in your browser: choose the position, style and starting number, and skip the cover. Free, no signup, not uploaded.",
-    tagline: "Number every page, where you want it, starting from the number you want.",
+    tagline: "Pick where the numbers go and which number they start at.",
     faqs: [
       { q: "Can I leave the cover page without a number?", a: "Yes. Tick 'Skip the first page' and numbering starts on the second page." },
       { q: "Can numbering start from a number other than 1?", a: "Yes. Set 'Start at', for example when this file continues another one." },
@@ -31,7 +31,7 @@ const PAGES = {
     tagline: "Put a text mark across every page before you share a document.",
     faqs: [
       { q: "What should I write when sharing an ID copy?", a: "Say who it is for and why, for example 'Only for SIM verification'. It makes reuse of your copy harder." },
-      { q: "Can the watermark be removed?", a: "Someone with PDF editing software may remove it. It discourages reuse; it is not encryption or a lock." },
+      { q: "Can the watermark be removed?", a: "Yes, someone with a PDF editor may be able to. Treat it as a deterrent, not a lock." },
       { q: "Are my files uploaded?", a: "No. The watermark is added by your browser on your own device." },
     ],
   },

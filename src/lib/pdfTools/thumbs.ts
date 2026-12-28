@@ -6,7 +6,8 @@ export async function renderThumbs(file: File, onThumb: (page: number, url: stri
   const pdfjs = await import("pdfjs-dist");
   const workerMod: { default: string } = await import(/* @vite-ignore */ "pdfjs-dist/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default;
-  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
+  const doc = await task.promise;
   for (let i = 1; i <= doc.numPages && !stop(); i++) {
     const page = await doc.getPage(i);
     const viewport = page.getViewport({ scale: 220 / page.getViewport({ scale: 1 }).width });
@@ -17,5 +18,5 @@ export async function renderThumbs(file: File, onThumb: (page: number, url: stri
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.8));
     if (blob && !stop()) onThumb(i, URL.createObjectURL(blob));
   }
-  await doc.destroy();
+  await task.destroy();
 }

@@ -48,7 +48,7 @@ const LoveCoupons = () => {
       title="Love Coupon Maker"
       metaTitle="Love Coupon Maker — Printable Valentine Coupon Book PDF | PDFly"
       metaDescription="Make a printable love coupon book for Valentine week 2027 or any day: edit the coupons, add names and download the PDF. Free, no signup."
-      tagline="A gift you can make in two minutes: your own coupons, ready to cut out or send."
+      tagline="Write your own promises, print them and cut them out. Or just send the PDF."
       faqs={FAQS}
     >
       <div className="space-y-4" data-clarity-mask="true">

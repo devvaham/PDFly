@@ -78,7 +78,7 @@ const OrganizePdf = () => {
       title="Organize PDF Pages"
       metaTitle="Organize PDF Pages Free — Reorder, Rotate, Delete | PDFly"
       metaDescription="Organize a PDF with page previews: drag to reorder, rotate or delete pages and download. Free, no signup, and your file is not uploaded."
-      tagline="See every page, put them in order, turn the sideways ones and remove the rest."
+      tagline="Drag your pages into order, fix the sideways ones and drop the ones you don't need."
       faqs={FAQS}
     >
       <PdfDropzone multiple={false} files={files} onFiles={setFiles} hint="Choose one PDF to organize." />
