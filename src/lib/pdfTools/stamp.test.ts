@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { PDFDocument, degrees } from "pdf-lib";
 import { addPageNumbers, addWatermark, organizePages, label, view } from "./stamp.ts";
-import { couponBook, cardSheet, COUPON_SETS } from "../printables.ts";
+import { cardSheet } from "../printables.ts";
 
 const src = await PDFDocument.create();
 for (const turn of [0, 90, 180, 270]) src.addPage([300, 400]).setRotation(degrees(turn));
@@ -23,9 +23,6 @@ const out = await load(await organizePages(bytes, [{ page: 4, turn: 90 }, { page
 assert.equal(out.getPageCount(), 2);
 assert.equal(out.getPage(0).getRotation().angle, 0); // 270 + 90
 await assert.rejects(organizePages(bytes, []), /at least one/);
-
-const book = await couponBook({ coupons: COUPON_SETS["Valentine week"], to: "A", from: "B", theme: "Rose", paper: "A4" });
-assert.equal((await load(book)).getPageCount(), 3);
 
 const jpg = Uint8Array.from(atob("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="), (c) => c.charCodeAt(0));
 assert.equal((await load(await cardSheet({ front: jpg, back: jpg, paper: "A4", copies: 2 }))).getPageCount(), 1);

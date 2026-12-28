@@ -22,11 +22,11 @@ export const TOOL_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: "Are my files uploaded?", a: "No. The watermark is added by your browser on your own device." },
   ],
   "love-coupon-maker": [
-    { q: "How do I make a love coupon book?", a: "Write one promise on each line of the list, add both names and pick a garden. Download the PDF and each line becomes one coupon, four to a page." },
-    { q: "Can my partner open it on their phone?", a: "Yes. Tap Send as a gift. They get a link to the same garden, open the flowers one by one and can send you a coupon on WhatsApp when they want to use it." },
-    { q: "When is Valentine week in 2027?", a: "It runs from Rose Day on 7 February to Valentine's Day on Sunday, 14 February 2027." },
-    { q: "How do I give the coupons on paper?", a: "Print the PDF, cut along the dashed lines and staple them into a small book." },
-    { q: "Are names or coupons sent anywhere?", a: "Your browser makes the PDF on your own device and keeps your last garden so you can come back to it. A gift link holds the names and coupons after the # sign, which browsers do not send to our server. Anyone you share the link with can read them." },
+    { q: "How do I make a love game for my partner?", a: "Write both names, then type your secret messages. Each one becomes a flower. Add a letter for the end and send the link on WhatsApp." },
+    { q: "What does the other person do?", a: "They open the link and play three short levels: find flowers, catch falling hearts and match pairs. Your messages open as they play, and the letter comes last." },
+    { q: "Can I still give love coupons?", a: "Yes. Pick the Love coupons set, or write each coupon as a message, like 'one free hug'." },
+    { q: "How long does the link work?", a: "You choose 1 day, 7 days, 30 days or always. After that the game shows as closed. The page does this check itself, so don't treat it as a lock for real secrets." },
+    { q: "Are the names or messages stored anywhere?", a: "No. They sit inside the link after the # sign, which browsers do not send to our server. Your own draft stays in your browser. Anyone you share the link with can read the messages." },
   ],
   "id-card-front-back-print": [
     { q: "How do I print the front and back of an Aadhaar or PAN card on one page?", a: "Crop a photo of each side to the card's edges, add both here and download the PDF. Print it at 100% or 'Actual size', not 'Fit to page'." },
