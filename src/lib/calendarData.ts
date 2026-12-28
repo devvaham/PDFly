@@ -10,7 +10,7 @@ export const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-export type Country = "none" | "IN" | "US" | "UK";
+export type Country = "none" | "IN" | "US" | "UK" | "CA" | "AU";
 
 /** [month 1-12, day, name]. Checked 29 Dec 2026 against the sources below. */
 export const HOLIDAYS: Record<Exclude<Country, "none">, [number, number, string][]> = {
@@ -31,6 +31,16 @@ export const HOLIDAYS: Record<Exclude<Country, "none">, [number, number, string]
     [5, 31, "Spring bank holiday"], [8, 30, "Summer bank holiday"], [12, 27, "Christmas (substitute)"],
     [12, 28, "Boxing Day (substitute)"],
   ],
+  CA: [
+    [1, 1, "New Year's Day"], [3, 26, "Good Friday"], [5, 24, "Victoria Day"], [7, 1, "Canada Day"],
+    [9, 6, "Labour Day"], [9, 30, "Truth and Reconciliation"], [10, 11, "Thanksgiving"],
+    [11, 11, "Remembrance Day"], [12, 27, "Christmas (observed)"], [12, 28, "Boxing Day (observed)"],
+  ],
+  AU: [
+    [1, 1, "New Year's Day"], [1, 26, "Australia Day"], [3, 26, "Good Friday"], [3, 29, "Easter Monday"],
+    [4, 25, "Anzac Day"], [6, 14, "King's Birthday (most states)"], [12, 25, "Christmas Day"],
+    [12, 26, "Boxing Day"], [12, 27, "Christmas holiday"], [12, 28, "Boxing Day holiday"],
+  ],
 };
 
 export const COUNTRY_LABEL: Record<Country, string> = {
@@ -38,12 +48,16 @@ export const COUNTRY_LABEL: Record<Country, string> = {
   IN: "India (central gazetted)",
   US: "USA (federal)",
   UK: "England & Wales (bank)",
+  CA: "Canada (federal)",
+  AU: "Australia (national)",
 };
 
 export const HOLIDAY_SOURCE: Record<Exclude<Country, "none">, string> = {
   IN: "DoPT order F. No. 12/2/2023-JCA, 16 July 2026. Dates for Id, Muharram and Milad can move with the moon.",
   US: "US federal holidays, on their calendar date (not the observed weekday).",
   UK: "gov.uk/bank-holidays.",
+  CA: "Canada Labour Code general holidays. Provinces differ.",
+  AU: "fairwork.gov.au, 2027 public holidays. States add their own days and differ on a few of these.",
 };
 
 export const daysIn = (month: number) => new Date(Date.UTC(YEAR, month, 0)).getUTCDate();
@@ -70,6 +84,62 @@ export const weekdayNames = (mondayFirst: boolean) => {
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   return mondayFirst ? [...days.slice(1), days[0]] : days;
 };
+
+/** One page per country whose searches justify it (Bing, Sep-Dec 2026). */
+export const COUNTRY_PAGES = [
+  {
+    code: "US", slug: "2027-calendar-usa", name: "USA", paper: "Letter", mondayFirst: false, theme: "Liberty",
+    title: "2027 Calendar with US Holidays",
+    tagline: "Federal holidays, Sunday-first weeks, US Letter paper. One page or 12 monthly pages.",
+  },
+  {
+    code: "UK", slug: "2027-calendar-uk", name: "UK", paper: "A4", mondayFirst: true, theme: "Heritage",
+    title: "2027 Calendar UK with Bank Holidays",
+    tagline: "England and Wales bank holidays, Monday-first weeks, A4. One page or 12 monthly pages.",
+  },
+  {
+    code: "CA", slug: "2027-calendar-canada", name: "Canada", paper: "Letter", mondayFirst: false, theme: "Maple",
+    title: "2027 Calendar Canada with Holidays",
+    tagline: "Federal statutory holidays on Letter paper, with a maple leaf design.",
+  },
+  {
+    code: "AU", slug: "2027-calendar-australia", name: "Australia", paper: "A4", mondayFirst: true, theme: "Southern",
+    title: "2027 Calendar Australia with Holidays",
+    tagline: "National public holidays, Monday-first weeks, A4, under the Southern Cross.",
+  },
+  {
+    code: "IN", slug: "2027-calendar-india", name: "India", paper: "A4", mondayFirst: false, theme: "Rangoli",
+    title: "2027 Calendar India with Holidays",
+    tagline: "Central government gazetted holidays on A4, with a rangoli design.",
+  },
+] as const;
+
+export type CountryPage = (typeof COUNTRY_PAGES)[number];
+
+const short = (ms: number) => `${new Date(ms).getUTCDate()} ${MONTHS[new Date(ms).getUTCMonth()].slice(0, 3)}`;
+
+/** Runs of three or more days off made by weekends touching this country's holidays. */
+export function longWeekends(country: Exclude<Country, "none">): { from: string; to: string; days: number; names: string[] }[] {
+  const holidays = new Map<number, string[]>();
+  for (const [m, d, name] of HOLIDAYS[country]) {
+    const n = dayOfYear(m, d);
+    holidays.set(n, [...(holidays.get(n) ?? []), name]);
+  }
+  const off = (n: number) => holidays.has(n) || [0, 6].includes(new Date(Date.UTC(YEAR, 0, n)).getUTCDay());
+  const out = [];
+  for (let start = 1; start <= 365; start++) {
+    if (!off(start)) continue;
+    let end = start;
+    while (end < 365 && off(end + 1)) end++;
+    const names: string[] = [];
+    for (let n = start; n <= end; n++) names.push(...(holidays.get(n) ?? []));
+    if (end - start >= 2 && names.length) {
+      out.push({ from: short(Date.UTC(YEAR, 0, start)), to: short(Date.UTC(YEAR, 0, end)), days: end - start + 1, names });
+    }
+    start = end;
+  }
+  return out;
+}
 
 /** Routes and words shared by the page component and the prerenderer. */
 export const CALENDAR_PAGES = {

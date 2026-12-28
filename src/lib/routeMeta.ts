@@ -19,6 +19,7 @@
  */
 
 import { EXAM_PAGES } from "./examPages.ts";
+import { COUNTRY_PAGES } from "./calendarData.ts";
 
 export interface RouteMeta {
   /** Path as served, no trailing slash. "/" for the homepage. */
@@ -243,6 +244,13 @@ export const ROUTES: RouteMeta[] = [
     changefreq: "monthly",
   },
   // ------------------------------------------------------------ 2027 calendars
+  ...COUNTRY_PAGES.map((c): RouteMeta => ({
+    path: `/${c.slug}`,
+    title: `${c.title} — Free PDF | PDFly`,
+    description: `Free printable ${c.title}. ${c.tagline} Long weekends listed, your own dates marked.`,
+    priority: 0.8,
+    changefreq: "weekly",
+  })),
   {
     path: "/2027-calendar",
     title: "Printable 2027 Calendar PDF — One Page or Monthly | PDFly",

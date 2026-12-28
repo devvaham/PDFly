@@ -48,6 +48,8 @@ const SscSignatureSize = lazy(() => import("./pages/exam/SscSignatureSize"));
 const UpscPhotoSignatureSize = lazy(() => import("./pages/exam/UpscPhotoSignatureSize"));
 const ExamGuidePage = lazy(() => import("./pages/exam/ExamGuidePage"));
 
+import { COUNTRY_PAGES } from "./lib/calendarData";
+
 const Calendar2027 = lazy(() => import("./pages/Calendar2027"));
 const OrganizePdf = lazy(() => import("./pages/OrganizePdf"));
 const StampPdf = lazy(() => import("./pages/StampPdf"));
@@ -113,12 +115,15 @@ const App = () => (
                 <Route path="/exam/ssc-signature-size" element={<SscSignatureSize />} />
                 <Route path="/exam/upsc-photo-signature-size" element={<UpscPhotoSignatureSize />} />
                 <Route path="/exam/:slug" element={<ExamGuidePage />} />
-                <Route path="/2027-calendar" element={<Calendar2027 mode="print" />} />
-                <Route path="/2027-photo-calendar" element={<Calendar2027 mode="photo" />} />
-                <Route path="/julian-calendar-2027" element={<Calendar2027 mode="julian" />} />
+                <Route path="/2027-calendar" element={<Calendar2027 key="print" mode="print" />} />
+                <Route path="/2027-photo-calendar" element={<Calendar2027 key="photo" mode="photo" />} />
+                <Route path="/julian-calendar-2027" element={<Calendar2027 key="julian" mode="julian" />} />
+                {COUNTRY_PAGES.map((c) => (
+                  <Route key={c.slug} path={`/${c.slug}`} element={<Calendar2027 key={c.code} mode="print" local={c} />} />
+                ))}
                 <Route path="/organize-pdf" element={<OrganizePdf />} />
-                <Route path="/add-page-numbers-to-pdf" element={<StampPdf mode="numbers" />} />
-                <Route path="/watermark-pdf" element={<StampPdf mode="watermark" />} />
+                <Route path="/add-page-numbers-to-pdf" element={<StampPdf key="numbers" mode="numbers" />} />
+                <Route path="/watermark-pdf" element={<StampPdf key="watermark" mode="watermark" />} />
                 <Route path="/love-coupon-maker" element={<LoveCoupons />} />
                 <Route path="/id-card-front-back-print" element={<IdCardPrint />} />
                 <Route path="/pdf-to-images" element={<PdfToImages />} />

@@ -65,6 +65,15 @@ const blogPosts = publishedPosts(
 
 /** Extra facts for the 2027 calendar pages, as [heading, lines]. */
 function calendarFacts(path) {
+  const local = cal.COUNTRY_PAGES.find((c) => `/${c.slug}` === path);
+  if (local) {
+    return [
+      [local.tagline, []],
+      [`2027 holidays, ${cal.COUNTRY_LABEL[local.code]}`, cal.HOLIDAYS[local.code].map(([m, d, n]) => `${d} ${cal.MONTHS[m - 1]}: ${n}`)],
+      [`Long weekends in 2027: ${local.name}`, cal.longWeekends(local.code).map((w) => `${w.from} to ${w.to} (${w.days} days): ${w.names.join(", ")}`)],
+      [`Source: ${cal.HOLIDAY_SOURCE[local.code]}`, []],
+    ];
+  }
   const page = Object.entries(cal.CALENDAR_PAGES).find(([, p]) => `/${p.slug}` === path);
   if (!page) return [];
   const [mode, { tagline }] = page;
@@ -178,6 +187,10 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
     body = calendarFacts(path)
       .map(([head, lines]) => `<p>${esc(head)}</p>` + (lines.length ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""))
       .join("");
+    // Crawlers reach the country pages from each other and from the main calendar.
+    if (path.startsWith("/2027-calendar")) {
+      body += `<p>${[link("/2027-calendar", "2027 calendar"), ...cal.COUNTRY_PAGES.map((c) => link(`/${c.slug}`, c.title))].join(", ")}</p>`;
+    }
   } else if (path === "/create") {
     // The tool index. Its whole purpose is the list, so the list is the content.
     body =

@@ -72,7 +72,7 @@ const StampPdf = ({ mode }: { mode: keyof typeof PAGES }) => {
   };
 
   return (
-    <PdfToolLayout key={mode} {...page}>
+    <PdfToolLayout {...page}>
       <PdfDropzone multiple={false} files={files} onFiles={setFiles} hint="Choose one PDF." />
 
       {files.length > 0 && (
