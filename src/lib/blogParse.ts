@@ -63,11 +63,13 @@ const inline = (s: string) =>
   escapeHtml(s)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    // Pictures from this site only.
+    .replace(/!\[([^\]]*)\]\((\/(?!\/)[^\s)]*)\)/g, '<img src="$2" alt="$1" loading="lazy">')
     // Only site paths and http(s), so a post can never smuggle in a javascript: link.
     .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/(?!\/))[^\s)]*)\)/g, '<a href="$2">$1</a>');
 
 /**
- * shortcut: headings, lists, fenced code, bold, inline code and links only.
+ * shortcut: headings, lists, fenced code, bold, inline code, links and site pictures only.
  * Add a markdown library if a post ever needs tables or nested lists.
  */
 export function renderMarkdown(markdown: string): string {
