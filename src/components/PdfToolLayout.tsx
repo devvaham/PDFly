@@ -5,7 +5,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/config";
-import { ShieldCheck, Lock, Wifi, Sparkles, Share2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { ShieldCheck, Lock, Wifi, Sparkles, Share2, Copy } from "lucide-react";
 
 const OTHER_TOOLS = [
   { href: "/merge-pdf", label: "Merge PDF" },
@@ -49,6 +50,15 @@ interface Props {
 export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline, faqs, howToSteps, children }: Props) => {
   const guides = guidesForSlug(slug);
   const canonical = `${SITE_URL}/${slug}`;
+  const { toast } = useToast();
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(canonical);
+      toast({ title: "Link copied" });
+    } catch {
+      toast({ title: "Copy this link", description: canonical });
+    }
+  };
   const softwareLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -118,8 +128,15 @@ export const PdfToolLayout = ({ slug, title, metaTitle, metaDescription, tagline
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40"
           >
-            <Share2 className="w-4 h-4" /> Share on WhatsApp
+            <Share2 className="w-4 h-4" /> Share link on WhatsApp
           </a>
+          <button
+            type="button"
+            onClick={copyLink}
+            className="ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40"
+          >
+            <Copy className="w-4 h-4" /> Copy link
+          </button>
         </p>
 
         {faqs && faqs.length > 0 && (
