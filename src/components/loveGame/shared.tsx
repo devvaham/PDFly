@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { flowerSvg } from "@/lib/loveGarden/flowerSvg";
 import { PETALS, SKIES } from "@/lib/loveGarden/gift";
 import type { Garden } from "@/lib/loveGarden/scene";
 
@@ -14,37 +15,10 @@ export const PINK = "#D6336C";
 export const INK = "#47172A";
 export const pill = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-bold shadow-md transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:opacity-50";
 
-const ring = (n: number) => Array.from({ length: n }, (_, i) => (i * 360) / n);
-
 /** The four flowers, drawn flat. `kind` follows KINDS in gift.ts. */
 export function Flower({ petal, kind = 0, open = true, size = 40 }: { petal: number; kind?: number; open?: boolean; size?: number }) {
-  const hex = PETALS[petal % PETALS.length].hex;
-  return (
-    <svg width={size} height={size} viewBox="-20 -20 40 40" aria-hidden="true">
-      {!open ? (
-        <>
-          <path d="M 0 -17 C 14 -8 14 9 0 12 C -14 9 -14 -8 0 -17 Z" fill={hex} />
-          <path d="M 0 17 C -14 15 -13 2 -11 -3 C -5 8 5 8 11 -3 C 13 2 14 15 0 17 Z" fill="#63B56A" />
-        </>
-      ) : kind === 1 ? (
-        <>
-          <path d="M -15 -12 L -6 -3 L 0 -17 L 6 -3 L 15 -12 C 18 10 9 17 0 17 C -9 17 -18 10 -15 -12 Z" fill={hex} />
-          <path d="M 0 -17 C 9 -6 9 10 0 17 C -9 10 -9 -6 0 -17 Z" fill="#fff" opacity={0.25} />
-        </>
-      ) : (
-        <>
-          {kind === 0 && ring(5).map((a) => <circle key={a} cx={0} cy={-10} r={9} fill={hex} transform={`rotate(${a})`} />)}
-          {kind === 2 && ring(12).map((a) => <ellipse key={a} cx={0} cy={-13} rx={4} ry={7} fill={hex} transform={`rotate(${a})`} />)}
-          {kind === 3 && ring(9).map((a) => <ellipse key={a} cx={0} cy={-12} rx={4.6} ry={8} fill={hex} transform={`rotate(${a})`} />)}
-          {kind === 0 && <circle r={11.5} fill={hex} stroke="#fff" strokeOpacity={0.55} strokeWidth={1.6} />}
-          <circle r={8.5} fill={kind === 2 ? "#B9773A" : "#FFD54A"} />
-          <circle cx={-3} cy={-1} r={1.5} fill="#3A2430" />
-          <circle cx={3} cy={-1} r={1.5} fill="#3A2430" />
-          <path d="M -3 2.6 Q 0 5.6 3 2.6" fill="none" stroke="#3A2430" strokeWidth={1.3} strokeLinecap="round" />
-        </>
-      )}
-    </svg>
-  );
+  // Markup is built only from our own colours and numbers, never from anything typed.
+  return <svg width={size} height={size} viewBox="-20 -20 40 40" aria-hidden="true" dangerouslySetInnerHTML={{ __html: flowerSvg(PETALS[petal % PETALS.length].hex, kind, open) }} />;
 }
 
 /** The 3D world on a canvas. `state` is "off" where WebGL can't run, so callers can show a flat version. */
