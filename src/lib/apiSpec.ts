@@ -85,7 +85,9 @@ export const ENDPOINTS: Endpoint[] = [
       { name: "documents[].title", type: "string", required: true, desc: "Becomes the filename." },
       { name: "documents[].content", type: "string", required: true, desc: "Plain text, HTML or Markdown." },
       { name: "template", type: "string", desc: "One of 15 templates. Defaults to professional." },
-      { name: "pageSize", type: "string", desc: "A4, Letter and 9 others. Defaults to A4." },
+      { name: "page_size", type: "string", desc: "A4, Letter, Legal, A3, A5, B5, Tabloid, Executive, Square, Reel or Presentation. Defaults to A4." },
+      { name: "language", type: "string", desc: "Optional font hint: hi, mr, sa, ne, ar, fa or ur. Detected from the text when omitted." },
+      { name: "use_raw_html", type: "boolean", desc: "true skips the template and applies your own font-size and color CSS." },
     ],
     response: [
       { name: "success", type: "boolean", desc: "True when every document rendered." },
@@ -224,7 +226,7 @@ export const ENDPOINTS: Endpoint[] = [
       { name: "images", type: "string[]", required: true, desc: "Base64 or https URLs. JPEG and PNG." },
       { name: "page_size", type: "string", desc: "Defaults to A4." },
       { name: "orientation", type: "string", desc: "portrait or landscape." },
-      { name: "fit_mode", type: "string", desc: "How each image fills its page." },
+      { name: "fit_mode", type: "string", desc: "fit (default), fill or original." },
     ],
     response: [
       { name: "success", type: "boolean", desc: "" },
@@ -357,6 +359,10 @@ export const ERRORS = [
   { status: 403, code: "FORBIDDEN", meaning: "Authenticated, but not allowed to do this. Managing keys with a key." },
   { status: 404, code: "UNKNOWN_OPERATION", meaning: "No such endpoint under this namespace. The response lists the valid ones." },
   { status: 405, code: "METHOD_NOT_ALLOWED", meaning: "Right path, wrong verb." },
-  { status: 429, code: "LIMIT_EXCEEDED", meaning: "Rate limit or monthly quota. Nothing was charged and nothing was silently dropped." },
-  { status: 500, code: "INTERNAL_ERROR", meaning: "Our fault. The message never echoes your request." },
+  { status: 400, code: "LIMIT_EXCEEDED", meaning: "Too many files, pages or output parts in one request." },
+  { status: 402, code: "QUOTA_EXCEEDED", meaning: "The monthly free allowance is used up." },
+  { status: 413, code: "PAYLOAD_TOO_LARGE", meaning: "The request body is too big. Send large files through /api/pdf/upload." },
+  { status: 429, code: "RATE_LIMITED", meaning: "Too many requests per minute. Wait for the Retry-After header." },
+  { status: 429, code: "LIMIT_EXCEEDED", meaning: "A batch would exceed your remaining quota, or an upload limit was hit." },
+  { status: 500, code: "INTERNAL_ERROR", meaning: "Our fault. PDF operations use GENERATION_FAILED, MERGE_FAILED, SPLIT_FAILED, COMPRESS_FAILED, CONVERT_FAILED or PROCESSING_FAILED." },
 ];

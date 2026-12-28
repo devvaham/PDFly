@@ -4,7 +4,7 @@ import { fail, ok, handledPreflight } from "../http.js";
 import { requireUser } from "../requireUser.js";
 import { checkQuota, recordUsage, rateLimit, subjectOf } from "../quota.js";
 import { persistIfPossible } from "../storage.js";
-import { prepareFont } from "../fonts.js";
+import { prepareFont, detectScript } from "../fonts.js";
 
 /**
  * POST /api/generate-pdf — the main public endpoint: text or HTML in, PDF out.
@@ -644,15 +644,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       documents,
       language = "auto",
       template = "professional",
-      page_size = "A4",
+      page_size: snakeSize,
+      pageSize,
       use_raw_html = false,
     } = body as {
       documents?: Array<{ title: string; content: string }>;
       language?: string;
       template?: string;
       page_size?: string;
+      pageSize?: string;
       use_raw_html?: boolean;
     };
+    // Docs and blog examples used camelCase, so both spellings are accepted.
+    const page_size = snakeSize ?? pageSize ?? "A4";
 
     if (!documents || !Array.isArray(documents) || documents.length === 0 || documents.length > MAX_DOCS_PER_REQUEST) {
       return fail(res, 400, "INVALID_INPUT", `documents must be an array of 1-${MAX_DOCS_PER_REQUEST} objects with title and content`);
@@ -760,13 +764,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       const docId = crypto.randomUUID();
-      const safeTitle = doc.title.replace(/[^a-zA-Z0-9_\-\s]/g, "").replace(/\s+/g, "_");
+      const safeTitle = doc.title.replace(/[^\p{L}\p{M}\p{N}_\-\s]/gu, "").trim().replace(/\s+/g, "_") || "document";
 
       const renderStart = Date.now();
       const rendered = await renderPdf(doc, finalTemplate, pageDims, isRawMode, language as string);
       const pdfBytes = rendered.bytes;
       // Font problems are reported, never swallowed: a document that quietly
       // dropped its Devanagari is worse than one that says it did.
+      if (!detectScript(`${doc.title}\n${doc.content}`, language as string) && doc.content.concat(doc.title).includes("₹")) {
+        rendered.warnings.push('The ₹ sign does not render in the default font and will look garbled. Write "Rs." or "INR" instead.');
+      }
       for (const w of rendered.warnings) {
         if (!warnings.includes(w)) warnings.push(w);
       }

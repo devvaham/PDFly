@@ -265,7 +265,7 @@ export const ROUTES: RouteMeta[] = [
     path: "/docs",
     title: "PDFly API Documentation — Free REST API for PDF Generation",
     description:
-      "REST API reference for PDFly. Generate PDFs from text or HTML, convert images, merge and split. Free tier, examples in cURL, JS, Python, PHP and Go.",
+      "REST API reference for PDFly. Generate PDFs from text or HTML, convert images, merge and split. Free tier, examples in cURL, JavaScript and Python.",
     priority: 0.8,
     changefreq: "weekly",
   },

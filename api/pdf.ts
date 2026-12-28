@@ -66,6 +66,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const key = operationFrom(req);
 
+  // Vercel parses the body lazily and throws on bad JSON. Caught once here, so a
+  // caller's typo is a 400 and not a 500 from whichever handler touched it first.
+  try {
+    void req.body;
+  } catch {
+    return fail(res, 400, "INVALID_INPUT", "Request body is not valid JSON.");
+  }
+
   const load = ROUTES[key];
   if (!load) {
     return fail(res, 404, "UNKNOWN_OPERATION", `No PDF operation at /api/pdf/${key}.`, {

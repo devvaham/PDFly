@@ -48,7 +48,7 @@ const ENDPOINTS: EndpointDef[] = [
       ],
       template: "professional",
       language: "auto",
-      pageSize: "A4",
+      page_size: "A4",
     },
   },
   {
@@ -316,7 +316,7 @@ const ApiPlayground = () => {
                   id="apikey"
                   value={apiKey}
                   onChange={(e) => { setApiKey(e.target.value); setUseSession(!e.target.value); }}
-                  placeholder="pdfgen_..."
+                  placeholder="pdfly_live_..."
                   className="font-mono text-xs"
                 />
               </div>

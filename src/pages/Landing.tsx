@@ -213,7 +213,8 @@ const Landing = () => {
     }],
     "template": "minimal"
   }' \\
-  --output out.pdf`}
+  | jq -r '.documents[0].pdf_base64' \\
+  | base64 -d > out.pdf`}
               </pre>
               <Link to="/docs" className="inline-flex items-center gap-1.5 mt-5 text-sm font-medium text-primary hover:gap-2.5 transition-all">
                 Read the docs <ArrowRight className="w-3.5 h-3.5" />
