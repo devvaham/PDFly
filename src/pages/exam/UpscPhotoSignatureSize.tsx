@@ -7,8 +7,8 @@ const UpscPhotoSignatureSize = () => {
     <PdfToolLayout
       slug="exam/upsc-photo-signature-size"
       title="UPSC Photo & Signature Size Requirements"
-      metaTitle="UPSC Photo & Triple Signature Size (20-100KB) | PDFly"
-      metaDescription="UPSC upload rules: photo JPG 20-200KB, signature signed three times one below the other in a single 20-100KB JPG (350-500px). Free resizer in your browser."
+      metaTitle="UPSC Photo & Triple Signature Size 2027: Free Resizer | PDFly"
+      metaDescription="UPSC photo: JPG, 20-200KB. Signature: sign three times in one JPG, 20-100KB, 350-500px. Resize both free. Your files stay on your device."
       tagline="Sign three times, one below the other, in one image. Photo and signature must both sit inside a KB range, not just under a limit."
       howToSteps={[
         "On plain white paper, sign three times with a black pen, one below the other. Scan or photograph all three as one image, cropped close.",

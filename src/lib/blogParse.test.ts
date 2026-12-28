@@ -22,4 +22,7 @@ for (const size of [5, 100, 70_000]) {
   assert.deepEqual([...out.slice(-2)], [0xff, 0xd9]);
 }
 assert.equal(padJpeg(jpeg, 2), jpeg);
+assert.equal(renderMarkdown("![A](/a.webp)"), '<p><img src="/a.webp" alt="A" loading="lazy"></p>');
+assert.doesNotMatch(renderMarkdown("![x](https://evil.example/a.png)"), /<img/);
+
 console.log("[blog] parse, render and jpeg padding checks passed");

@@ -88,12 +88,12 @@ const ResizeImage = ({ presetKB, defaultTab = "photo" }: Props = {}) => {
       ? "Resize Signature to 10KB"
       : "Resize Image to an Exact KB Size";
   const metaTitle = isPhotoPreset
-    ? "Resize Image to 20KB Free — Photo Compressor | PDFly"
+    ? "Compress Image to 20KB: Free Photo Resizer | PDFly"
     : isSigPreset
       ? "Resize Signature to 10KB Free — Online Tool | PDFly"
       : "Resize Image to Exact KB — Photo & Signature | PDFly";
   const metaDescription = isPhotoPreset
-    ? "Resize or compress a JPG, PNG or HEIC photo to 20KB or under. A free 20KB photo resizer that runs in your browser, nothing uploaded."
+    ? "Make a JPG, PNG or HEIC photo 20KB or smaller for exam and job forms. Free, no signup. Your photo stays on your device."
     : isSigPreset
       ? "Resize a signature scan or photo to exactly 10KB or under, the size most application forms ask for. Runs in your browser, nothing uploaded."
       : "Resize a photo or signature to an exact KB target — 10KB to 200KB presets or any custom size. Runs in your browser, nothing uploaded.";
