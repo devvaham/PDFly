@@ -10,6 +10,11 @@ import {
   ListOrdered,
   Calendar,
   CalendarHeart,
+  LayoutGrid,
+  Hash,
+  Stamp,
+  CreditCard,
+  Heart,
   type LucideIcon,
 } from "lucide-react";
 import { TOOLS_DATA, type ToolData } from "./toolsData";
@@ -41,6 +46,11 @@ const ICONS: Record<string, LucideIcon> = {
   "reorder-pdf-pages": ListOrdered,
   "2027-calendar": Calendar,
   "2027-photo-calendar": CalendarHeart,
+  "organize-pdf": LayoutGrid,
+  "add-page-numbers-to-pdf": Hash,
+  "watermark-pdf": Stamp,
+  "id-card-front-back-print": CreditCard,
+  "love-coupon-maker": Heart,
 };
 
 export const TOOLS: ToolEntry[] = TOOLS_DATA.map((t) => ({ ...t, icon: ICONS[t.slug] }));

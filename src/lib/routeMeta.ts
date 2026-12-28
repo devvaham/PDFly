@@ -201,6 +201,47 @@ export const ROUTES: RouteMeta[] = [
     priority: 0.8,
     changefreq: "weekly",
   })),
+  // ------------------------------------------------- organize, stamp, printables
+  {
+    path: "/organize-pdf",
+    title: "Organize PDF Pages Free — Reorder, Rotate, Delete | PDFly",
+    description:
+      "Organize a PDF with page previews: drag to reorder, rotate or delete pages and download. Free, no signup, and your file is not uploaded.",
+    priority: 0.9,
+    changefreq: "monthly",
+  },
+  {
+    path: "/add-page-numbers-to-pdf",
+    title: "Add Page Numbers to PDF Free — No Upload | PDFly",
+    description:
+      "Add page numbers to a PDF in your browser: choose the position, style and starting number, and skip the cover. Free, no signup, not uploaded.",
+    priority: 0.85,
+    changefreq: "monthly",
+  },
+  {
+    path: "/watermark-pdf",
+    title: "Watermark PDF Free — Add Text to Every Page | PDFly",
+    description:
+      "Add a text watermark such as CONFIDENTIAL or COPY to every page of a PDF, in your browser. Free, no signup, and your file is not uploaded.",
+    priority: 0.85,
+    changefreq: "monthly",
+  },
+  {
+    path: "/id-card-front-back-print",
+    title: "Aadhaar / PAN Card Front and Back on One A4 Page — PDF | PDFly",
+    description:
+      "Put the front and back of an Aadhaar, PAN, voter or licence card on one A4 page at real size and download a PDF. Free, and your ID is not uploaded.",
+    priority: 0.85,
+    changefreq: "monthly",
+  },
+  {
+    path: "/love-coupon-maker",
+    title: "Love Coupon Maker — Printable Valentine Coupon Book PDF | PDFly",
+    description:
+      "Make a printable love coupon book for Valentine week 2027 or any day: edit the coupons, add names and download the PDF. Free, no signup.",
+    priority: 0.85,
+    changefreq: "monthly",
+  },
   // ------------------------------------------------------------ 2027 calendars
   {
     path: "/2027-calendar",

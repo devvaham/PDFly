@@ -109,6 +109,41 @@ export const TOOLS_DATA: ToolData[] = [
     desc: "A photo calendar or New Year card as a printable PDF. Photos stay on your device.",
     accepts: "JPG, PNG, WebP",
   },
+  {
+    href: "/organize-pdf",
+    slug: "organize-pdf",
+    label: "Organize PDF",
+    desc: "See every page: drag to reorder, rotate or delete.",
+    accepts: "One PDF",
+  },
+  {
+    href: "/add-page-numbers-to-pdf",
+    slug: "add-page-numbers-to-pdf",
+    label: "Add Page Numbers",
+    desc: "Number the pages of a PDF where you want.",
+    accepts: "One PDF",
+  },
+  {
+    href: "/watermark-pdf",
+    slug: "watermark-pdf",
+    label: "Watermark PDF",
+    desc: "Put a text mark across every page before sharing.",
+    accepts: "One PDF",
+  },
+  {
+    href: "/id-card-front-back-print",
+    slug: "id-card-front-back-print",
+    label: "ID Card Front & Back",
+    desc: "Both sides of an Aadhaar, PAN or voter card on one page at real size.",
+    accepts: "Two photos",
+  },
+  {
+    href: "/love-coupon-maker",
+    slug: "love-coupon-maker",
+    label: "Love Coupon Maker",
+    desc: "A printable coupon book for Valentine week or any day.",
+    accepts: "Your words",
+  },
 ];
 
 /** Lookup by route path, for the prerenderer and anything else keyed on URL. */

@@ -33,3 +33,13 @@ export function toggleInSet<T>(set: ReadonlySet<T>, value: T): Set<T> {
   if (!next.delete(value)) next.add(value);
   return next;
 }
+
+/** Hand finished bytes to the browser as a download. */
+export function saveFile(bytes: Uint8Array, name: string) {
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

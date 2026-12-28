@@ -30,6 +30,11 @@ Tool, exam and blog pages have a Markdown copy at the same URL with `.md` added,
 - [Rotate PDF](/rotate-pdf): Rotate all or selected pages by 90/180/270 degrees.
 - [Delete PDF Pages](/delete-pdf-pages): Remove selected pages from a PDF.
 - [Reorder PDF Pages](/reorder-pdf-pages): Rearrange page order.
+- [Organize PDF](/organize-pdf): See every page: drag to reorder, rotate or delete.
+- [Add Page Numbers](/add-page-numbers-to-pdf): Number the pages of a PDF where you want.
+- [Watermark PDF](/watermark-pdf): Put a text mark across every page before sharing.
+- [ID Card Front & Back](/id-card-front-back-print): Both sides of an Aadhaar, PAN or voter card on one page at real size.
+- [Love Coupon Maker](/love-coupon-maker): A printable coupon book for Valentine week or any day.
 - [PDF to Images](/pdf-to-images): Convert PDF pages to PNG/JPEG.
 
 ## Other pages
