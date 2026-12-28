@@ -48,6 +48,8 @@ const SscSignatureSize = lazy(() => import("./pages/exam/SscSignatureSize"));
 const UpscPhotoSignatureSize = lazy(() => import("./pages/exam/UpscPhotoSignatureSize"));
 const ExamGuidePage = lazy(() => import("./pages/exam/ExamGuidePage"));
 
+import { COUNTRY_PAGES } from "./lib/calendarData";
+
 const Calendar2027 = lazy(() => import("./pages/Calendar2027"));
 
 const queryClient = new QueryClient();
@@ -109,9 +111,12 @@ const App = () => (
                 <Route path="/exam/ssc-signature-size" element={<SscSignatureSize />} />
                 <Route path="/exam/upsc-photo-signature-size" element={<UpscPhotoSignatureSize />} />
                 <Route path="/exam/:slug" element={<ExamGuidePage />} />
-                <Route path="/2027-calendar" element={<Calendar2027 mode="print" />} />
-                <Route path="/2027-photo-calendar" element={<Calendar2027 mode="photo" />} />
-                <Route path="/julian-calendar-2027" element={<Calendar2027 mode="julian" />} />
+                <Route path="/2027-calendar" element={<Calendar2027 key="print" mode="print" />} />
+                <Route path="/2027-photo-calendar" element={<Calendar2027 key="photo" mode="photo" />} />
+                <Route path="/julian-calendar-2027" element={<Calendar2027 key="julian" mode="julian" />} />
+                {COUNTRY_PAGES.map((c) => (
+                  <Route key={c.slug} path={`/${c.slug}`} element={<Calendar2027 key={c.code} mode="print" local={c} />} />
+                ))}
                 <Route path="/pdf-to-images" element={<PdfToImages />} />
                 <Route path="/api-playground" element={<ApiPlayground />} />
                 <Route path="/admin/security" element={<AdminSecurity />} />

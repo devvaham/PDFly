@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
-import { dayOfYear, julianCode, monthGrid, weekday, HOLIDAYS } from "./calendarData.ts";
-import { greetingCard, julianPage, monthlyCalendar, yearPage, type CalendarOptions } from "./calendarPdf.ts";
+import { dayOfYear, julianCode, monthGrid, weekday, HOLIDAYS, COUNTRY_PAGES, longWeekends } from "./calendarData.ts";
+import { THEMES, greetingCard, julianPage, monthlyCalendar, yearPage, type CalendarOptions } from "./calendarPdf.ts";
 
 assert.equal(weekday(1, 1), 5, "1 Jan 2027 is a Friday");
 assert.equal(dayOfYear(12, 31), 365);
@@ -19,4 +19,10 @@ assert.equal(await pages(await yearPage(o)), 1);
 assert.equal(await pages(await julianPage(o)), 1);
 assert.equal(await pages(await greetingCard(o)), 1);
 await assert.rejects(yearPage({ ...o, name: "शर्मा" }), /English letters/);
+assert.deepEqual(longWeekends("UK")[1], { from: "26 Mar", to: "29 Mar", days: 4, names: ["Good Friday", "Easter Monday"] });
+assert.equal(longWeekends("US")[0].from, "1 Jan");
+for (const c of COUNTRY_PAGES) {
+  assert.ok(c.theme in THEMES && longWeekends(c.code).length > 0, c.code);
+  assert.equal(await pages(await monthlyCalendar({ ...o, country: c.code, theme: c.theme, paper: c.paper })), 12);
+}
 console.log("calendar ok");

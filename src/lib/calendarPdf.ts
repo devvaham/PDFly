@@ -14,6 +14,12 @@ export const THEMES = {
   Marigold: { paper: "#FFF8EC", ink: "#3A1F12", accent: "#C2410C", soft: "#FFE9C7", spark: "#B91C5C" },
   Midnight: { paper: "#111A2E", ink: "#F4F1E8", accent: "#E8C26A", soft: "#1E2A47", spark: "#7FD4E8" },
   Rose: { paper: "#FFF5F6", ink: "#3B1220", accent: "#B4234F", soft: "#FBE0E7", spark: "#D9822B" },
+  // Country looks: each also draws its own emblem (see `emblem`).
+  Liberty: { paper: "#FBFCFF", ink: "#14213D", accent: "#B22234", soft: "#E6EBF6", spark: "#1D4E89" },
+  Heritage: { paper: "#F7F3E8", ink: "#1B2A22", accent: "#1E5B3A", soft: "#E2EBDD", spark: "#8C1C2B" },
+  Maple: { paper: "#FFFCF8", ink: "#2A1514", accent: "#C8102E", soft: "#FBE5E3", spark: "#B5651D" },
+  Southern: { paper: "#FDF6EA", ink: "#23302A", accent: "#9A4D1E", soft: "#F3E3C8", spark: "#2F6F62" },
+  Rangoli: { paper: "#FFF8F0", ink: "#3A1638", accent: "#C2185B", soft: "#FFE7CC", spark: "#D35F00" },
 } as const;
 export type ThemeName = keyof typeof THEMES;
 
@@ -65,8 +71,102 @@ async function setup(o: CalendarOptions): Promise<Ctx> {
 const newPage = (x: Ctx) => {
   const page = x.doc.addPage([x.W, x.H]);
   page.drawRectangle({ x: 0, y: 0, width: x.W, height: x.H, color: x.c.paper });
+  if (x.o.theme === "Heritage") {
+    // A double rule around the sheet.
+    for (const [m, borderWidth] of [[10, 1.6], [15, 0.6]]) {
+      page.drawRectangle({ x: m, y: m, width: x.W - m * 2, height: x.H - m * 2, borderColor: x.c.accent, borderWidth });
+    }
+  }
+  scene(x, page);
   return page;
 };
+
+/** Each country's own border: a garland or bunting along the top, or a horizon along the bottom. */
+function scene(x: Ctx, page: PDFPage) {
+  const top = x.H - 13;
+  const bunting = (colors: ReturnType<typeof rgb>[]) => {
+    page.drawLine({ start: { x: 0, y: top }, end: { x: x.W, y: top }, thickness: 0.8, color: x.c.ink, opacity: 0.5 });
+    for (let i = 0, left = 4; left < x.W - 16; i++, left += 20) {
+      page.drawSvgPath("M0 0 L16 0 L8 15 Z", { x: left, y: top, color: colors[i % colors.length] });
+    }
+  };
+  switch (x.o.theme) {
+    case "Liberty":
+      bunting([x.c.accent, x.c.spark, x.c.soft]);
+      break;
+    case "Heritage":
+      bunting([x.c.spark, hex("#C9A227"), x.c.accent]);
+      break;
+    case "Rangoli": {
+      // A toran: marigolds on a swag, with a mango leaf where the swags meet.
+      for (let left = 6, i = 0; left < x.W; left += 11, i++) {
+        const y = top - 2 - Math.sin(((i % 8) / 8) * Math.PI) * 9;
+        if (i % 8 === 0) page.drawSvgPath("M0 0 C7 7 5 16 0 22 C-5 16 -7 7 0 0 Z", { x: left, y, color: hex("#2E7D46") });
+        page.drawCircle({ x: left, y, size: 5.5, color: i % 2 ? hex("#F59E0B") : x.c.spark });
+        page.drawCircle({ x: left, y, size: 2, color: hex("#FFD54A") });
+      }
+      break;
+    }
+    case "Maple":
+      // A pine forest.
+      for (let left = 0, i = 0; left < x.W; left += 13, i++) {
+        const h = [16, 24, 19, 28, 14, 22][i % 6];
+        page.drawSvgPath(`M0 0 L8 -${h} L16 0 Z`, { x: left, y: 0, color: hex(i % 2 ? "#2F5D45" : "#44755A") });
+      }
+      break;
+    case "Southern":
+      // Sunset over Uluru.
+      page.drawCircle({ x: x.W - 190, y: 6, size: 17, color: hex("#F2A33C") });
+      page.drawSvgPath("M0 0 L14 -15 C28 -27 44 -22 62 -25 C86 -29 104 -23 122 -25 C140 -26 150 -16 172 0 Z", { x: x.W - 178, y: 0, color: x.c.accent });
+      page.drawRectangle({ x: 0, y: 0, width: x.W, height: 5, color: x.c.accent });
+      break;
+  }
+}
+
+const STAR = "M0 -10 L2.4 -3.1 L9.5 -3.1 L3.8 1.2 L5.9 8.1 L0 4 L-5.9 8.1 L-3.8 1.2 L-9.5 -3.1 L-2.4 -3.1 Z";
+const LEAF =
+  "M0 -11 L2.2 -6.5 L4.4 -7.6 L3.6 -2 L7 -5.2 L7.6 -3.2 L11 -3.8 L9.6 0.8 L11.2 2 L5 6 L5.6 8 L0.6 7.2 L0.8 12 " +
+  "L-0.8 12 L-0.6 7.2 L-5.6 8 L-5 6 L-11.2 2 L-9.6 0.8 L-11 -3.8 L-7.6 -3.2 L-7 -5.2 L-3.6 -2 L-4.4 -7.6 L-2.2 -6.5 Z";
+
+/** The country emblem centred on (cx, cy), about 2r across. Plain themes draw nothing. */
+function emblem(x: Ctx, page: PDFPage, cx: number, cy: number, r: number) {
+  const s = r / 11;
+  const shape = (path: string, dx: number, dy: number, scale: number, color: ReturnType<typeof rgb>) =>
+    page.drawSvgPath(path, { x: cx + dx * s, y: cy + dy * s, scale: s * scale, color });
+  const dot = (dx: number, dy: number, size: number, color: ReturnType<typeof rgb>) =>
+    page.drawCircle({ x: cx + dx * s, y: cy + dy * s, size: size * s, color });
+  switch (x.o.theme) {
+    case "Liberty":
+      shape(STAR, -15, 0, 0.55, x.c.spark);
+      shape(STAR, 0, 0, 1, x.c.accent);
+      shape(STAR, 15, 0, 0.55, x.c.spark);
+      break;
+    case "Maple":
+      shape(LEAF, 0, 0, 1, x.c.accent);
+      break;
+    case "Southern":
+      // The five stars of the Southern Cross.
+      for (const [dx, dy, k] of [[0, 10, 0.5], [0, -10, 0.55], [-9, 2, 0.5], [8, 4, 0.45], [3, -2, 0.25]]) {
+        shape(STAR, dx, dy, k, x.c.spark);
+      }
+      break;
+    case "Rangoli":
+      dot(0, 0, 2.6, x.c.spark);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        dot(Math.cos(a) * 6, Math.sin(a) * 6, 1.9, x.c.accent);
+        dot(Math.cos(a + Math.PI / 8) * 10.5, Math.sin(a + Math.PI / 8) * 10.5, 1.2, x.c.spark);
+      }
+      break;
+    case "Heritage":
+      shape("M0 -8 L8 0 L0 8 L-8 0 Z", 0, 0, 1, x.c.spark);
+      dot(-13, 0, 2, x.c.accent);
+      dot(13, 0, 2, x.c.accent);
+      break;
+  }
+}
+
+const isCountryTheme = (t: ThemeName) => ["Liberty", "Heritage", "Maple", "Southern", "Rangoli"].includes(t);
 
 /** Draw text with y measured from the top of the page. */
 function text(
@@ -118,6 +218,7 @@ function monthPage(x: Ctx, month: number, photo?: PDFImage) {
   const titleSize = photo ? 26 : 40;
   text(x, page, MONTHS[month - 1], M, top + titleSize * 0.8, titleSize, { font: x.bold });
   text(x, page, String(YEAR), x.W - M, top + titleSize * 0.8, titleSize, { color: x.c.accent, align: "right" });
+  emblem(x, page, x.W / 2 + 45, x.H - top - titleSize * 0.5, titleSize * 0.42);
   top += titleSize + 10;
 
   const cw = inner / 7;
@@ -190,8 +291,16 @@ function coverPage(x: Ctx, photo?: PDFImage) {
     const h = inner / PHOTO_ASPECT;
     page.drawImage(photo, { x: M, y: x.H - M - h, width: inner, height: h });
     top = M + h + (x.H - M - h - 218) / 2 + 22;
-    firework(x, page, x.W - 78, x.H - top - 22, 34, x.c.spark);
-    firework(x, page, 70, x.H - top - 66, 22, x.c.accent);
+    if (isCountryTheme(x.o.theme)) {
+      emblem(x, page, x.W - 78, x.H - top - 22, 30);
+      emblem(x, page, 78, x.H - top - 66, 20);
+    } else {
+      firework(x, page, x.W - 78, x.H - top - 22, 34, x.c.spark);
+      firework(x, page, 70, x.H - top - 66, 22, x.c.accent);
+    }
+  } else if (isCountryTheme(x.o.theme)) {
+    emblem(x, page, x.W / 2, x.H * 0.77, 80);
+    top = x.H * 0.42;
   } else {
     firework(x, page, x.W * 0.24, x.H * 0.8, 70, x.c.accent);
     firework(x, page, x.W * 0.74, x.H * 0.86, 46, x.c.spark);
@@ -232,6 +341,8 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
   page.drawRectangle({ x: 0, y: x.H - 12, width: x.W, height: 12, color: x.c.accent });
   text(x, page, String(YEAR), x.W / 2, 62, 40, { font: x.bold, color: x.c.accent, align: "center" });
   if (o.name) text(x, page, o.name, x.W / 2, 80, 11, { align: "center", width: x.W - M * 2 });
+  emblem(x, page, 70, x.H - 48, 20);
+  emblem(x, page, x.W - 70, x.H - 48, 20);
 
   const list = [
     ...o.dates.map((d) => ({ month: d.month, day: d.day, label: d.label, own: true })),
@@ -279,7 +390,7 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
       color: e.own ? x.c.spark : x.c.ink, width: bw,
     });
   });
-  if (o.country !== "none") {
+  if (o.country !== "none" && o.theme !== "Maple" && o.theme !== "Southern") {
     text(x, page, `Holidays: ${COUNTRY_LABEL[o.country]}`, x.W / 2, x.H - 14, 7, { color: x.c.accent, align: "center" });
   }
   return x.doc.save();

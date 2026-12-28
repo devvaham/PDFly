@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FileDown, Loader2, Plus, X } from "lucide-react";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { routeByPath } from "@/lib/routeMeta";
 import {
   CALENDAR_PAGES, COUNTRY_LABEL, HOLIDAY_SOURCE, HOLIDAYS, MONTHS, type CalendarMode, type Country,
-  dayOfYear, daysIn, julianCode,
+  dayOfYear, daysIn, julianCode, COUNTRY_PAGES, longWeekends, type CountryPage,
 } from "@/lib/calendarData";
 import type { CalendarOptions, OwnDate, Paper, ThemeName } from "@/lib/calendarPdf";
 
@@ -19,12 +19,19 @@ const SWATCHES: Record<ThemeName, [string, string]> = {
   Marigold: ["#FFF8EC", "#C2410C"],
   Midnight: ["#111A2E", "#E8C26A"],
   Rose: ["#FFF5F6", "#B4234F"],
+  Liberty: ["#FBFCFF", "#B22234"],
+  Heritage: ["#F7F3E8", "#1E5B3A"],
+  Maple: ["#FFFCF8", "#C8102E"],
+  Southern: ["#FDF6EA", "#9A4D1E"],
+  Rangoli: ["#FFF8F0", "#C2185B"],
 };
 
 const guessCountry = (): Country => {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (zone === "Asia/Kolkata" || zone === "Asia/Calcutta") return "IN";
   if (zone === "Europe/London") return "UK";
+  if (zone.startsWith("Australia/")) return "AU";
+  if (navigator.language.endsWith("-CA") && zone.startsWith("America/")) return "CA";
   return navigator.language === "en-US" ? "US" : "none";
 };
 
@@ -68,23 +75,20 @@ const FAQS: Record<CalendarMode, { q: string; a: string }[]> = {
   ],
 };
 
-const Calendar2027 = ({ mode }: { mode: CalendarMode }) => {
-  const page = CALENDAR_PAGES[mode];
+const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage }) => {
+  const page = local ?? CALENDAR_PAGES[mode];
   const meta = routeByPath(`/${page.slug}`)!;
   const { toast } = useToast();
-  const [paper, setPaper] = useState<Paper>(() => (guessCountry() === "US" ? "Letter" : "A4"));
-  const [theme, setTheme] = useState<ThemeName>("Teal");
-  const [country, setCountry] = useState<Country>(guessCountry);
-  const [mondayFirst, setMondayFirst] = useState(false);
+  const [paper, setPaper] = useState<Paper>(() => local?.paper ?? (["US", "CA"].includes(guessCountry()) ? "Letter" : "A4"));
+  const [theme, setTheme] = useState<ThemeName>(local?.theme ?? "Teal");
+  const [country, setCountry] = useState<Country>(() => local?.code ?? guessCountry());
+  const [mondayFirst, setMondayFirst] = useState<boolean>(local?.mondayFirst ?? false);
   const [name, setName] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [dates, setDates] = useState<OwnDate[]>([]);
   const [date, setDate] = useState("");
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState("");
-
-  // The three pages share one component, so switching between them keeps state unless reset.
-  useEffect(() => setPhotos([]), [mode]);
 
   const addDate = () => {
     const [, m, d] = date.split("-").map(Number);
@@ -141,15 +145,31 @@ const Calendar2027 = ({ mode }: { mode: CalendarMode }) => {
           <Link
             key={key}
             to={`/${p.slug}`}
-            aria-current={key === mode ? "page" : undefined}
+            aria-current={key === mode && !local ? "page" : undefined}
             className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium ${
-              key === mode ? "border-primary bg-primary/10" : "border-border hover:border-primary/40"
+              key === mode && !local ? "border-primary bg-primary/10" : "border-border hover:border-primary/40"
             }`}
           >
             {p.title}
           </Link>
         ))}
       </nav>
+
+      {mode === "print" && (
+        <nav aria-label="Calendar by country" className="mb-6 flex flex-wrap items-center justify-center gap-x-4 text-sm">
+          <span className="text-muted-foreground">By country:</span>
+          {COUNTRY_PAGES.map((c) => (
+            <Link
+              key={c.code}
+              to={`/${c.slug}`}
+              aria-current={c.code === local?.code ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${c.code === local?.code ? "font-bold underline" : ""}`}
+            >
+              {c.name}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {mode === "photo" && (
         <div className="mb-6">
@@ -161,8 +181,8 @@ const Calendar2027 = ({ mode }: { mode: CalendarMode }) => {
         <figure className="mb-6 text-center">
           <img
             src={`/samples/${page.slug}.webp`}
-            alt={mode === "photo" ? "Sample 2027 photo calendar: New Year cover and February page" : "Sample 2027 calendar on one page with holidays marked"}
-            {...(mode === "photo" ? { width: 674, height: 468 } : { width: 497, height: 702 })}
+            alt={mode === "photo" ? "Sample 2027 photo calendar: New Year cover and February page" : `Sample ${page.title} on one page`}
+            {...(mode === "photo" ? { width: 674, height: 468 } : local?.paper === "Letter" ? { width: 510, height: 660 } : { width: 497, height: 702 })}
             className="mx-auto h-auto max-h-80 w-auto max-w-full rounded-lg border border-border shadow-card"
           />
           <figcaption className="mt-2 text-xs text-muted-foreground">Sample. Your download uses your own choices.</figcaption>
@@ -267,6 +287,17 @@ const Calendar2027 = ({ mode }: { mode: CalendarMode }) => {
               ))}
             </ul>
             <p className="mt-2 text-xs text-muted-foreground">Source: {HOLIDAY_SOURCE[country]}</p>
+          </section>
+        )}
+
+        {local && (
+          <section className="rounded-xl border border-border bg-card p-4">
+            <h2 className="text-lg font-display font-bold">Long weekends in 2027: {local.name}</h2>
+            <ul className="mt-2 space-y-1 text-sm">
+              {longWeekends(local.code).map((w) => (
+                <li key={w.from}><strong>{w.from} to {w.to}</strong> ({w.days} days): {w.names.join(", ")}</li>
+              ))}
+            </ul>
           </section>
         )}
 
