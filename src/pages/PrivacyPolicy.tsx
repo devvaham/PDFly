@@ -15,7 +15,7 @@ const PrivacyPolicy = () => {
           <h1 className="text-3xl font-bold font-display text-foreground mb-2 flex items-center gap-2">
             <Shield className="w-7 h-7 text-primary" /> Privacy Policy
           </h1>
-          <p className="text-sm text-muted-foreground">Last updated: August 18, 2026</p>
+          <p className="text-sm text-muted-foreground">Last updated: December 29, 2026</p>
         </div>
 
         {/* Three-lane privacy summary */}
@@ -144,14 +144,15 @@ const PrivacyPolicy = () => {
           <section>
             <h2 className="text-xl font-semibold text-foreground mb-3">5. Cookies & Local Storage</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We use local storage to persist your authentication session and theme preference. We use Google Tag Manager for basic web analytics (page views, general usage patterns) — see Third-Party Services below. We do not run ad-targeting cookies or trackers; we have not applied for ad services such as Google AdSense.
+              We use local storage to persist your authentication session and theme preference. We use Google Tag Manager to load Google Analytics (page views and general usage) and Microsoft Clarity (clicks, scrolling and replays of visits, with the text on the page masked). Both set cookies — see Third-Party Services below. We do not show ads and have not applied for ad services such as Google AdSense. Microsoft handles Clarity data under the{" "}
+              <a href="https://privacy.microsoft.com/privacystatement" className="text-primary hover:underline">Microsoft Privacy Statement</a>.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold text-foreground mb-3">6. Third-Party Services</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We rely on cloud infrastructure providers for hosting, database, edge compute, and authentication — currently Firebase (Google) for sign-in and account data, and Vercel for hosting and the REST API. When the one-hour file backup described in "Document Retention" is active, a separate cloud storage provider holds that copy for the hour it exists; we deliberately don't name it here or anywhere in the product, on the same reasoning as not naming our other infrastructure in public status pages — it changes nothing about your privacy exposure and only helps someone looking for a specific vendor's misconfigurations to try. We use Google Tag Manager (basic web analytics, not ad targeting) to understand how the site is used. These providers process data only as directed by us and are bound by their own security commitments. We do not use a separate third-party email-sending service — account emails (e.g. password reset, when that sign-in method is enabled) are sent by Firebase's own auth email delivery.
+              We rely on cloud infrastructure providers for hosting, database, edge compute, and authentication — currently Firebase (Google) for sign-in and account data, and Vercel for hosting and the REST API. When the one-hour file backup described in "Document Retention" is active, a separate cloud storage provider holds that copy for the hour it exists; we deliberately don't name it here or anywhere in the product, on the same reasoning as not naming our other infrastructure in public status pages — it changes nothing about your privacy exposure and only helps someone looking for a specific vendor's misconfigurations to try. We use Google Analytics and Microsoft Clarity, loaded through Google Tag Manager, to understand how the site is used. These providers process data only as directed by us and are bound by their own security commitments. We do not use a separate third-party email-sending service — account emails (e.g. password reset, when that sign-in method is enabled) are sent by Firebase's own auth email delivery.
             </p>
           </section>
 

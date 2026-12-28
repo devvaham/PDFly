@@ -256,6 +256,39 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
   return html;
 }
 
+/**
+ * Markdown copy of a page for AI agents, from the same data as the HTML.
+ * Null for pages whose text lives only in a React component.
+ */
+function markdownFor({ path, title, description }, post) {
+  const exam = EXAM_PAGES.find((e) => `/exam/${e.slug}` === path);
+  const tool = toolByHref(path);
+  const url = path === "/" ? SITE_ORIGIN : `${SITE_ORIGIN}${path}`;
+  let lines;
+  if (post) {
+    lines = [post.content];
+  } else if (exam) {
+    lines = [
+      exam.intro,
+      exam.specs.map((x) => `- ${x.item}: ${x.rule}`).join("\n"),
+      ...exam.notes,
+      `Official source, checked ${exam.checked}:\n` + exam.sources.map((x) => `- [${x.label}](${x.url})`).join("\n"),
+    ];
+  } else if (path === "/" || path === "/create") {
+    lines = [
+      TOOLS_DATA.map((x) => `- [${x.label}](${SITE_ORIGIN}${x.href}): ${x.desc} Accepts ${x.accepts}.`).join("\n"),
+    ];
+  } else if (tool || /^\/(compress|resize)-/.test(path)) {
+    lines = [
+      ...(tool ? [`${tool.desc} Accepts ${tool.accepts}.`] : []),
+      "Runs entirely in your browser: the file is never uploaded, there is no size limit and no account is required.",
+    ];
+  } else {
+    return null;
+  }
+  return [`# ${post ? post.title : title}`, description, ...lines, `Page: ${url}`].join("\n\n") + "\n";
+}
+
 function writeRoute(path, html) {
   const dir = path === "/" ? dist : join(dist, path);
   mkdirSync(dir, { recursive: true });
@@ -281,7 +314,18 @@ for (const route of allRoutes) {
   const post = route.path.startsWith("/blog/")
     ? blogPosts.find((p) => `/blog/${p.slug}` === route.path)
     : null;
-  writeRoute(route.path, buildHtml(route, post));
+  let html = buildHtml(route, post);
+  const markdown = markdownFor(route, post);
+  if (markdown) {
+    const mdPath = route.path === "/" ? "/index.md" : `${route.path}.md`;
+    html = html.replace(
+      "</head>",
+      `    <link rel="alternate" type="text/markdown" href="${SITE_ORIGIN}${mdPath}">\n  </head>`,
+    );
+    mkdirSync(dirname(join(dist, mdPath)), { recursive: true });
+    writeFileSync(join(dist, mdPath), markdown, "utf8");
+  }
+  writeRoute(route.path, html);
 }
 
 /* ---------------------------------------------------------------- soft 404s */
