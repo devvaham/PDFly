@@ -136,9 +136,9 @@ const LoveCoupons = () => {
   }, []);
 
   // Every call into the 3D garden goes through here: if drawing fails, the page drops to the flat version instead of blanking.
-  const withGarden = (use: (g: Garden) => void) => {
+  const withGarden = (draw: (g: Garden) => void) => {
     try {
-      if (garden.current) use(garden.current);
+      if (garden.current) draw(garden.current);
     } catch {
       setGarden3d("off");
     }
