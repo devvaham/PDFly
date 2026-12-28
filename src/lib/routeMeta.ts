@@ -131,9 +131,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/compress-image-to-20kb",
-    title: "Resize Image to 20KB Free — Photo Compressor | PDFly",
+    title: "Compress Image to 20KB: Free Photo Resizer | PDFly",
     description:
-      "Resize or compress a JPG, PNG or HEIC photo to 20KB or under. A free 20KB photo resizer that runs in your browser, nothing uploaded.",
+      "Make a JPG, PNG or HEIC photo 20KB or smaller for exam and job forms. Free, no signup. Your photo stays on your device.",
     priority: 0.8,
     changefreq: "monthly",
   },
@@ -147,9 +147,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/id-photo-crop",
-    title: "Aadhaar/PAN Photo Crop for PVC Printing — Free | PDFly",
+    title: "Crop Aadhaar Photo Online Free (PVC Card Size) | PDFly",
     description:
-      "Crop and resize a photo to exact Aadhaar, PAN, or Voter ID PVC card dimensions at 600 DPI. Centre-crop, exact pixel output, target file size. 100% browser-based, no upload.",
+      "Crop your Aadhaar (Aadhar) photo to PVC card size at 600 DPI. Works for PAN and Voter ID too. Free, and your ID is never uploaded.",
     priority: 0.8,
     changefreq: "monthly",
   },
@@ -187,9 +187,9 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: "/exam/upsc-photo-signature-size",
-    title: "UPSC Photo & Triple Signature Size (20-100KB) | PDFly",
+    title: "UPSC Photo & Triple Signature Size 2027: Free Resizer | PDFly",
     description:
-      "UPSC upload rules: photo JPG 20-200KB, signature signed three times one below the other in a single 20-100KB JPG (350-500px). Free resizer in your browser.",
+      "UPSC photo: JPG, 20-200KB. Signature: sign three times in one JPG, 20-100KB, 350-500px. Resize both free. Your files stay on your device.",
     priority: 0.75,
     changefreq: "monthly",
   },
