@@ -252,7 +252,7 @@ export default function Game({ gift, preview, onClose }: Props) {
           <div className={card} style={cardStyle}>
             <h2 className="break-words text-3xl font-extrabold leading-tight [text-wrap:balance]">{to || "Hey you"}, {from || "someone"} made you a game 💌</h2>
             <p className="mt-1 font-bold">3 short levels, {total} secret message{total === 1 ? "" : "s"}, and a letter at the end.</p>
-            <button type="button" className={`${big} !min-h-14 !text-xl`} style={{ background: PINK }} autoFocus onClick={() => { sound("open"); setPhase("find"); }}>Start playing</button>
+            <button type="button" className={`${big} !min-h-14 !text-xl`} style={{ background: PINK }} onClick={() => { sound("open"); setPhase("find"); }}>Start playing</button>
           </div>
         ) : level >= 0 && !ready ? (
           <div className={card} style={cardStyle}>
