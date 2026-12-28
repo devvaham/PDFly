@@ -163,17 +163,18 @@ const ASKED: Record<CountryPage["code"], string[]> = {
 export function countryAnswers(page: CountryPage) {
   const list = HOLIDAYS[page.code];
   const weekends = longWeekends(page.code);
+  const where = page.code === "US" || page.code === "UK" ? `the ${page.name}` : page.name;
   const summary =
-    `The 2027 calendar for ${page.name} has ${new Set(list.map(([m, d]) => `${m}-${d}`)).size} ` +
+    `The 2027 calendar for ${where} has ${new Set(list.map(([m, d]) => `${m}-${d}`)).size} ` +
     `${KIND[page.code]} holiday dates and ${weekends.length} long weekends. ` +
     `2027 starts on a Friday and is not a leap year.`;
   const faqs = [
     ...ASKED[page.code].map((name) => {
       const [month, day] = list.find(([, , n]) => n === name)!;
-      return { q: `When is ${name.replace(/ \(.*\)/, "")} 2027 in ${page.name}?`, a: `${longDate(month, day)}.` };
+      return { q: `When is ${name.replace(/ \(.*\)/, "")} 2027 in ${where}?`, a: `${longDate(month, day)}.` };
     }),
     {
-      q: `How many long weekends are there in 2027 in ${page.name}?`,
+      q: `How many long weekends are there in 2027 in ${where}?`,
       a: `${weekends.length}: ${weekends.map((w) => `${w.from} to ${w.to}`).join(", ")}.`,
     },
     {
