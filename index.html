@@ -3,9 +3,10 @@
   <head>
     <!--
       A love-game link carries names and messages after the #. Move them out of the
-      address before any tag reads it, so analytics never sees them. Must stay above GTM.
+      address before any tag reads it, so analytics never sees them. A short link (/g#id.key)
+      carries the key that opens a game, so it is moved too. Must stay above GTM.
     -->
-    <script>if(location.hash.indexOf('#gift=')===0)history.replaceState(Object.assign({},history.state,{loveGift:location.hash.slice(6)}),'',location.pathname+location.search);</script>
+    <script>(function(h,m){if(h.indexOf('#gift=')===0)m={loveGift:h.slice(6)};else if(location.pathname==='/g'&&h.length>1)m={loveShort:h.slice(1)};if(m)history.replaceState(Object.assign({},history.state,m),'',location.pathname+location.search)})(location.hash)</script>
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],

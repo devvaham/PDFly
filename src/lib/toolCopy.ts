@@ -25,8 +25,8 @@ export const TOOL_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: "How do I make a love game for my partner?", a: "Write both names, then type your secret messages. Each one becomes a flower. Add a letter for the end and send the link on WhatsApp." },
     { q: "What does the other person do?", a: "They open the link and play three short levels: find flowers, catch falling hearts and match pairs. Your messages open as they play, and the letter comes last." },
     { q: "Can I still give love coupons?", a: "Yes. Pick the Love coupons set, or write each coupon as a message, like 'one free hug'." },
-    { q: "How long does the link work?", a: "You choose 1 day, 7 days, 30 days or always. After that the game shows as closed. The page does this check itself, so don't treat it as a lock for real secrets." },
-    { q: "Are the names or messages stored anywhere?", a: "No. They sit inside the link after the # sign, which browsers do not send to our server. Your own draft stays in your browser. Anyone you share the link with can read the messages." },
+    { q: "How long does the link work?", a: "You choose 1 day, 7 days, 30 days or 1 year. After that the game shows as closed and our copy is deleted. Anyone who played or copied it before then may still remember it, so keep real secrets out." },
+    { q: "Are the names or messages stored anywhere?", a: "To keep the link short we store your game, but your browser locks it first. The key stays inside the link after the # sign, which is never sent to us, so we cannot read it. It is deleted when the time you picked runs out. Anyone you share the link with can read the messages." },
   ],
   "id-card-front-back-print": [
     { q: "How do I print the front and back of an Aadhaar or PAN card on one page?", a: "Crop a photo of each side to the card's edges, add both here and download the PDF. Print it at 100% or 'Actual size', not 'Fit to page'." },

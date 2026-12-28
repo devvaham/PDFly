@@ -115,7 +115,9 @@ const PrivacyPolicy = () => {
           <section>
             <h2 className="text-xl font-semibold text-foreground mb-3">3. Document Retention</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              <strong className="text-foreground">Web UI (local):</strong> nothing reaches our servers, so nothing is stored. Ever.
+              <strong className="text-foreground">Web UI (local):</strong> nothing reaches our servers, so nothing is stored. The one exception is the love game link below.
+              <br /><br />
+              <strong className="text-foreground">Love game short links:</strong> only when you tap "Create my game link", your names, messages and letter are encrypted inside your browser and the encrypted copy is saved in our database. The key stays in the part of the link after the # sign, which is never sent to us, so we cannot read the game. The copy is deleted after the time you pick (1 day to 1 year). Anyone who has the full link can open it until then.
               <br /><br />
               <strong className="text-foreground">Cloud fallback (opt-in):</strong> zero retention. The file exists only in server memory for the length of the request and is discarded when the response is sent. No bucket write, no database row, no content logging.
               <br /><br />
