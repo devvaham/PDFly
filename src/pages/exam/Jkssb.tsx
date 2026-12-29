@@ -52,7 +52,10 @@ const Jkssb = () => {
   const notices = noticesFor(page);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   // Every word of the search must appear; the hub searches the questions of all four pages.
-  const answers = [...new Map(JKSSB_PAGES.flatMap((p) => p.faqs.map((f) => [f.a, { ...f, page: p }] as const))).values()];
+  // This page first, so a shared answer is shown as its own; each answer once.
+  const answers = [page, ...JKSSB_PAGES]
+    .flatMap((p) => p.faqs.map((f) => ({ ...f, page: p })))
+    .filter((f, i, all) => all.findIndex((x) => x.a === f.a) === i);
   const found = words.length ? answers.filter((f) => words.every((w) => `${f.page.h1} ${f.q} ${f.a}`.toLowerCase().includes(w))) : [];
   const share = `https://wa.me/?text=${encodeURIComponent(`${page.h1}\n${notices.map((n) => `${n.post}: last date ${day(n.closes)}`).join("\n")}\n${SITE_URL}${jkssbPath(page)}`)}`;
 
@@ -63,7 +66,7 @@ const Jkssb = () => {
         <Link to="/exam/jkssb-photo-signature-size" className={chip}>Make your signature 10 to 20 KB</Link>
       </div>
 
-      <label className="mt-6 block text-sm font-medium" htmlFor="jk-search">Ask anything about these forms</label>
+      <label className="mt-6 block text-sm font-medium" htmlFor="jk-search">Search these forms</label>
       <Input id="jk-search" type="search" className="mt-1 h-11" placeholder="last date, height, age, fee, signature…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div role="status">
         {words.length > 0 && !found.length && <p className="mt-3 text-sm">No answer here for that. Open the official notice below.</p>}

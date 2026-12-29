@@ -4,6 +4,7 @@ import { PdfToolLayout } from "@/components/PdfToolLayout";
 import { DrawAsFile } from "@/components/DrawPad";
 import NotFound from "@/pages/NotFound";
 import { EXAM_PAGES, pagePath, type UploadSpec } from "@/lib/examPages";
+import { SITE_URL } from "@/lib/config";
 import { padJpeg } from "@/lib/imageTools/padJpeg";
 
 /** One upload box of the form: pick a file, get it back inside the limits. */
@@ -220,6 +221,15 @@ const ExamGuidePage = () => {
       <ul className="mt-8 list-disc pl-5 space-y-2 text-sm text-muted-foreground">
         {page.notes.map((n) => <li key={n}>{n}</li>)}
       </ul>
+
+      <a
+        href={`https://wa.me/?text=${encodeURIComponent(`${page.name}\n${SITE_URL}${pagePath(page)}`)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-6 inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-medium hover:border-primary/40"
+      >
+        Send this page on WhatsApp
+      </a>
 
       <nav aria-label="More upload limits" className="mt-8 flex flex-wrap gap-2">
         {EXAM_PAGES.filter((p) => p.region === page.region && p.slug !== page.slug)
