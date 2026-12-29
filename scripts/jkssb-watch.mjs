@@ -13,9 +13,9 @@ const SEEN = [
   "Provisional_Answer_key_23122026", "Final_List_Electrician_23122026", "Final_List_PASO_23122026",
 ];
 
-/** The newest `top` PDF links of the page, as {file, url, title}. */
+/** The newest `top` notices of the table, as {file, url, title}. Menu links are "pdf/...", rows "../Pdf/...". */
 export const notices = (html, top = 15) =>
-  [...html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+\.pdf)["'][^>]*>([\s\S]*?)<\/a>/gi)]
+  [...html.matchAll(/<a\b[^>]*href\s*=\s*["'](\.\.\/Pdf\/[^"']+\.pdf)["'][^>]*>([\s\S]*?)<\/a>/gi)]
     .map(([, href, text]) => {
       const url = new URL(href.trim(), PAGE);
       return {
@@ -25,6 +25,7 @@ export const notices = (html, top = 15) =>
         title: text.replace(/<[^>]*>/g, " ").replace(/[^\p{L}\p{N} .,()/&:-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 200),
       };
     })
+    .filter((n) => n.file && n.title)
     .slice(0, top);
 
 export const unseen = (list, reported = "") =>
