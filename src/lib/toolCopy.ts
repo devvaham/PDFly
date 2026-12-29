@@ -4,6 +4,13 @@
  * answer engines read.
  */
 export const TOOL_FAQS: Record<string, { q: string; a: string }[]> = {
+  "merge-photo-and-signature": [
+    { q: "How do I merge my photo and signature into one image?", a: "Add your photo, then add a picture of your signature or draw it. Choose signature below or beside, set the pixel size and KB limit from your form, then tap Make image." },
+    { q: "Can I get a file between two sizes, like 20KB and 50KB?", a: "Yes. Set 50 as the maximum and 20 as the minimum. If the file comes out too light, it is padded up to the minimum and the picture looks the same." },
+    { q: "My signature photo has a grey shadow. Will it show?", a: "Keep 'Clean the paper behind the signature' ticked. It turns the paper white and keeps the ink. A dark pen on plain white paper works best." },
+    { q: "Does every form want one combined image?", a: "No. Many forms ask for the photo and the signature as two separate files. Check your notification first. For two files, use Resize Image to KB instead." },
+    { q: "Are my photo and signature uploaded?", a: "No. Your browser makes the image on your own device." },
+  ],
   "organize-pdf": [
     { q: "How do I organize the pages of a PDF?", a: "Add the PDF, then drag a page onto another to move it, or use the arrow buttons on a phone. Turn or remove any page, then tap Download organized PDF." },
     { q: "Is my original file changed?", a: "No. You download a new PDF and the file on your device stays as it was. Bookmarks and form fields may not carry over to the new file." },

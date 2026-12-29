@@ -195,6 +195,14 @@ export const ROUTES: RouteMeta[] = [
     changefreq: "monthly",
   },
   {
+    path: "/merge-photo-and-signature",
+    title: "Merge Photo and Signature in One Image, Set KB | PDFly",
+    description:
+      "Put your photo and signature in one JPG at the pixel size and KB range your form asks for. Cleans the shadow off a signature photo. Nothing is uploaded.",
+    priority: 0.85,
+    changefreq: "monthly",
+  },
+  {
     path: "/compress-image-to-20kb",
     title: "Compress Image to 20KB: Free Photo Resizer | PDFly",
     description:

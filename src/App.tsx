@@ -65,6 +65,7 @@ const OrganizePdf = lazy(() => import("./pages/OrganizePdf"));
 const StampPdf = lazy(() => import("./pages/StampPdf"));
 const LoveCoupons = lazy(() => import("./pages/LoveCoupons"));
 const IdCardPrint = lazy(() => import("./pages/IdCardPrint"));
+const MergePhotoSignature = lazy(() => import("./pages/MergePhotoSignature"));
 
 const queryClient = new QueryClient();
 
@@ -126,6 +127,7 @@ const App = () => (
 
                 {/* Phase 2 additions — image-to-KB, ID photo crop, page ops, exam pages */}
                 <Route path="/resize-image" element={<ResizeImage />} />
+                <Route path="/merge-photo-and-signature" element={<MergePhotoSignature />} />
                 <Route path="/compress-image-to-20kb" element={<ResizeImage presetKB={20} defaultTab="photo" />} />
                 <Route path="/resize-signature-to-10kb" element={<ResizeImage presetKB={10} defaultTab="signature" />} />
                 <Route path="/id-photo-crop" element={<IdPhotoCrop />} />

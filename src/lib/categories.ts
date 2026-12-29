@@ -16,7 +16,7 @@ export const CATEGORIES: Category[] = [
   { id: "pages", title: "Edit and arrange pages", short: "Edit", tile: "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
     slugs: ["merge-pdf", "split-pdf", "organize-pdf", "sign-pdf", "rotate-pdf", "delete-pdf-pages", "reorder-pdf-pages", "add-page-numbers-to-pdf", "watermark-pdf"] },
   { id: "size", title: "Size and format", short: "Size & convert", tile: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
-    slugs: ["compress-pdf", "images-to-pdf", "pdf-to-images", "app", "resize-image", "id-photo-crop"] },
+    slugs: ["compress-pdf", "images-to-pdf", "pdf-to-images", "app", "resize-image", "merge-photo-and-signature", "id-photo-crop"] },
   { id: "print", title: "Print and celebrate", short: "Print", tile: "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
     slugs: ["2027-calendar", "2027-photo-calendar", "id-card-front-back-print", "love-coupon-maker"] },
 ];
@@ -42,6 +42,7 @@ const ALSO: Record<string, string> = {
   "sign-pdf": "signature esign",
   "resize-image": "photo signature kb exam form compress jpg",
   "id-photo-crop": "passport aadhaar pan voter photo",
+  "merge-photo-and-signature": "merge combine photo sign signature exam form join kb",
   "images-to-pdf": "jpg jpeg png heic photo to pdf scan",
   "pdf-to-images": "jpg jpeg png convert",
   "pdf-to-markdown": "chatgpt claude text extract ai",

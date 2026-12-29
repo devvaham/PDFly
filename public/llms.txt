@@ -17,6 +17,7 @@ Tool, exam and blog pages have a Markdown copy at the same URL with `.md` added,
 ## Exact-size tools
 
 - [Compress PDF](/compress-pdf): Compress a PDF to any target size, with presets for 50KB/100KB/200KB/300KB/500KB and larger. Dedicated pages: [/compress-pdf-to-200kb](/compress-pdf-to-200kb), [/compress-pdf-to-100kb](/compress-pdf-to-100kb), [/compress-pdf-to-500kb](/compress-pdf-to-500kb), [/compress-pdf-to-300kb](/compress-pdf-to-300kb), [/compress-pdf-to-50kb](/compress-pdf-to-50kb).
+- [Photo + Signature Joiner](/merge-photo-and-signature): Join a photo and a signature (uploaded or drawn) into one JPG or PDF at a chosen pixel size and KB range, with optional name and date. Runs in the browser.
 - [Resize Image to KB](/resize-image): Compress a photo or signature to an exact KB target via canvas quality search. Dedicated pages: [/compress-image-to-20kb](/compress-image-to-20kb), [/resize-signature-to-10kb](/resize-signature-to-10kb).
 - [ID Photo Crop](/id-photo-crop): Crop and resize a photo to Aadhaar/PAN/Voter ID PVC card dimensions at 600 DPI.
 

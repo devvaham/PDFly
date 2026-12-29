@@ -117,6 +117,13 @@ export const TOOLS_DATA: ToolData[] = [
     accepts: "JPG, PNG, HEIC…",
   },
   {
+    href: "/merge-photo-and-signature",
+    slug: "merge-photo-and-signature",
+    label: "Photo + Signature Joiner",
+    desc: "Put your photo and signature in one image at the size and KB your form asks for.",
+    accepts: "Two images",
+  },
+  {
     href: "/id-photo-crop",
     slug: "id-photo-crop",
     label: "ID Photo Crop",

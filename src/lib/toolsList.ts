@@ -22,8 +22,8 @@ import {
   ScanSearch,
   Sparkles,
   Table,
-  type LucideIcon,
-} from "lucide-react";
+  ImagePlus,
+  type LucideIcon } from "lucide-react";
 import { TOOLS_DATA, type ToolData } from "./toolsData";
 
 /**
@@ -55,6 +55,7 @@ const ICONS: Record<string, LucideIcon> = {
   "app": FileText,
   "resize-image": Minimize2,
   "id-photo-crop": Crop,
+  "merge-photo-and-signature": ImagePlus,
   "rotate-pdf": RotateCw,
   "delete-pdf-pages": Scissors,
   "reorder-pdf-pages": ListOrdered,
