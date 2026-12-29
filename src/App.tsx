@@ -49,9 +49,11 @@ const ReorderPages = lazy(() => import("./pages/ReorderPages"));
 const SscSignatureSize = lazy(() => import("./pages/exam/SscSignatureSize"));
 const UpscPhotoSignatureSize = lazy(() => import("./pages/exam/UpscPhotoSignatureSize"));
 const ExamGuidePage = lazy(() => import("./pages/exam/ExamGuidePage"));
+const Jkssb = lazy(() => import("./pages/exam/Jkssb"));
 const UploadLimits = lazy(() => import("./pages/UploadLimits"));
 
 import { COUNTRY_PAGES } from "./lib/calendarData";
+import { JKSSB_PAGES, jkssbPath } from "./lib/jkssb";
 
 const RedactPdf = lazy(() => import("./pages/RedactPdf"));
 const PdfSafetyCheck = lazy(() => import("./pages/PdfSafetyCheck"));
@@ -136,6 +138,7 @@ const App = () => (
                 <Route path="/reorder-pdf-pages" element={<ReorderPages />} />
                 <Route path="/exam/ssc-signature-size" element={<SscSignatureSize />} />
                 <Route path="/exam/upsc-photo-signature-size" element={<UpscPhotoSignatureSize />} />
+                {JKSSB_PAGES.map((p) => <Route key={p.slug} path={jkssbPath(p)} element={<Jkssb />} />)}
                 <Route path="/exam/:slug" element={<ExamGuidePage />} />
                 <Route path="/photo/:slug" element={<ExamGuidePage />} />
                 <Route path="/tax/:slug" element={<ExamGuidePage />} />

@@ -8,6 +8,9 @@ Tool, exam and blog pages have a Markdown copy at the same URL with `.md` added,
 
 - [SSC CGL Signature Size 2026](/exam/ssc-signature-size): SSC CGL 2026's own notification gives two different signature dimensions (Section 9.6: 6.0×2.0cm; Annexure: 4.0×2.0cm) — both are stated here. CGL 2026 has no photo upload at all.
 - [UPSC Photo & Signature Size](/exam/upsc-photo-signature-size): Photo 20-200KB JPG, signature 20-100KB JPG at 350-500px, certificates 50-300KB PDF. These are minimums as well as maximums — UPSC rejects undersized files too, and validates the filename itself.
+- [JKSSB 2027 form dates](/exam/jkssb-2027): police SI, Constable and Junior Assistant dates, age check and form mistakes, from the official notices.
+- [JK Police Constable 2027](/exam/jk-police-constable-2027): 2,644 posts, age, height, running test.
+- [JKSSB SI 2027](/exam/jkssb-si-2027) and [Junior Assistant 2027](/exam/jkssb-junior-assistant-2027).
 - [JKSSB 2027 signature size](/exam/jkssb-photo-signature-size): signature 10-20 KB, certificates PDF up to 200 KB.
 - [BPSC signature size](/exam/bpsc-signature-size): under 20 KB, photo captured live.
 - [IPPB 2026-27 upload sizes](/exam/ippb-photo-signature-size): photo, signature, thumb impression, declaration.

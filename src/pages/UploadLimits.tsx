@@ -11,6 +11,7 @@ const UploadLimits = () => {
 
   return (
     <PdfToolLayout slug="upload-limits" title={LIMITS_HUB.title} metaTitle={LIMITS_HUB.metaTitle} metaDescription={LIMITS_HUB.description} tagline={LIMITS_HUB.intro}>
+      <p className="mb-6 text-sm"><Link to="/exam/jkssb-2027" className="text-primary font-medium underline">JKSSB 2027 form dates: police and Junior Assistant</Link></p>
       <label className="block text-sm font-medium" htmlFor="limit-search">Find your form or portal</label>
       <Input id="limit-search" type="search" className="mt-1 h-11" placeholder="Kerala, visa, SARS, 5 MB…" value={q} onChange={(e) => setQ(e.target.value)} />
       {!found.length && <p role="status" className="mt-4 text-sm">No page for that yet. Use the resize or compress tool with the number on your form.</p>}

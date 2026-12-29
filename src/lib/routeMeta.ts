@@ -20,6 +20,7 @@
 
 import { EXAM_PAGES, LIMITS_HUB, pagePath } from "./examPages.ts";
 import { COUNTRY_PAGES } from "./calendarData.ts";
+import { JKSSB_PAGES, jkssbPath } from "./jkssb.ts";
 
 export interface RouteMeta {
   /** Path as served, no trailing slash. "/" for the homepage. */
@@ -316,6 +317,7 @@ export const ROUTES: RouteMeta[] = [
     priority: 0.85,
     changefreq: "monthly",
   },
+  ...JKSSB_PAGES.map((p): RouteMeta => ({ path: jkssbPath(p), title: p.title, description: p.description, priority: 0.85, changefreq: "daily" })),
   // ------------------------------------------------------------ 2027 calendars
   ...COUNTRY_PAGES.map((c): RouteMeta => ({
     path: `/${c.slug}`,

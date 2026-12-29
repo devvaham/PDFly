@@ -1,0 +1,25 @@
+name: JKSSB watch
+# Once a day: open an issue when jkssb.nic.in posts something new. A person checks it; the site is never edited here.
+# Schedules run only from the default branch.
+on:
+  schedule:
+    - cron: "30 3 * * *" # 09:00 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          seen="$(gh issue list --state all --limit 100 --search 'in:title JKSSB notice' --json body --jq '.[].body')"
+          body="$(node scripts/jkssb-watch.mjs "$seen")"
+          if [ -n "$body" ]; then gh issue create --title "JKSSB notice to check ($(date +%F))" --body "$body"; fi

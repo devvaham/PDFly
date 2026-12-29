@@ -65,6 +65,9 @@ const blogPosts = publishedPosts(
 );
 
 /** Extra facts for the 2027 calendar pages, as [heading, lines]. */
+const jk = await import(pathToFileURL(join(root, "src/lib/jkssb.ts")).href);
+const facts = (path) => (calendarFacts(path).length ? calendarFacts(path) : jk.jkssbFacts(path));
+
 function calendarFacts(path) {
   const local = cal.COUNTRY_PAGES.find((c) => `/${c.slug}` === path);
   if (local) {
@@ -194,12 +197,15 @@ function buildHtml({ path, title, description, noindex, lang }, post = null) {
           `<h2>${esc(region)}</h2><ul>` +
           EXAM_PAGES.filter((e) => e.region === region).map((e) => `<li>${link(pagePath(e), e.name)}</li>`).join("") +
           "</ul>",
-      ).join("");
-  } else if (calendarFacts(path).length) {
-    body = calendarFacts(path)
+      ).join("") + `<p>${link(jk.jkssbPath(jk.JKSSB_PAGES[0]), jk.JKSSB_PAGES[0].h1)}</p>`;
+  } else if (facts(path).length) {
+    body = facts(path)
       .map(([head, lines]) => `<p>${esc(head)}</p>` + (lines.length ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""))
       .join("");
     // Crawlers reach the country pages from each other and from the main calendar.
+    if (jk.jkssbFacts(path).length) {
+      body += `<p>${jk.JKSSB_PAGES.map((p) => link(jk.jkssbPath(p), p.h1)).join(", ")}</p>`;
+    }
     if (path.startsWith("/2027-calendar")) {
       body += `<p>${[link("/2027-calendar", "2027 calendar"), ...cal.COUNTRY_PAGES.map((c) => link(`/${c.slug}`, c.title))].join(", ")}</p>`;
     }
@@ -326,8 +332,8 @@ function markdownFor({ path, title, description }, post) {
     lines = [
       TOOLS_DATA.map((x) => `- [${x.label}](${SITE_ORIGIN}${x.href}): ${x.desc} Accepts ${x.accepts}.`).join("\n"),
     ];
-  } else if (calendarFacts(path).length) {
-    lines = calendarFacts(path).map(([head, rows]) => [head, ...rows.map((r) => `- ${r}`)].join("\n"));
+  } else if (facts(path).length) {
+    lines = facts(path).map(([head, rows]) => [head, ...rows.map((r) => `- ${r}`)].join("\n"));
   } else if (tool || /^\/(compress|resize)-/.test(path)) {
     lines = [
       ...(tool ? [`${tool.desc} Accepts ${tool.accepts}.`] : []),

@@ -37,6 +37,7 @@ export const Footer = () => {
                 <li><Link to="/blog" className="text-muted-foreground hover:text-foreground transition-colors">Blog</Link></li>
                 <li><Link to="/exam/ssc-signature-size" className="text-muted-foreground hover:text-foreground transition-colors">SSC signature size</Link></li>
                 <li><Link to="/exam/upsc-photo-signature-size" className="text-muted-foreground hover:text-foreground transition-colors">UPSC photo &amp; signature</Link></li>
+                <li><Link to="/exam/jkssb-2027" className="text-muted-foreground hover:text-foreground transition-colors">JKSSB 2027 form dates</Link></li>
                 <li><Link to="/upload-limits" className="text-muted-foreground hover:text-foreground transition-colors">Upload size limits by country</Link></li>
                 <li><Link to="/id-photo-crop" className="text-muted-foreground hover:text-foreground transition-colors">Aadhaar / PAN photo crop</Link></li>
               </ul>

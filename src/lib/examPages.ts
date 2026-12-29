@@ -48,17 +48,20 @@ const CORE_PAGES: ExamPage[] = [
     slug: "jkssb-photo-signature-size",
     region: "India",
     name: "JKSSB 2027: signature and certificate size",
-    title: "JKSSB 2027 Signature Size (10-20 KB): SI, Junior Assistant | PDFly",
+    title: "JKSSB 2027 Signature Size (10-20 KB): SI, Constable, JA | PDFly",
     description:
-      "JKSSB Advt 13 and 14 of 2026: signature 10-20 KB, certificates PDF up to 200 KB, photo is captured live. Free resizer that runs in your browser.",
+      "JKSSB Advt 13 to 17 of 2026: signature 10-20 KB, certificates PDF up to 200 KB, photo is captured live. Free resizer that runs in your browser.",
     lang: "en",
     intro:
-      "Advertisement 14 of 2026 (274 Sub-Inspector posts) takes applications from 22 January to 20 February 2027. Advertisement 13 of 2026 (409 posts, mostly Junior Assistant) takes them from 5 January to 3 February 2027. Both give the same upload limits.",
-    closes: "2027-02-20",
-    checked: "2026-12-28",
+      "Advertisement 14 of 2026 (274 Sub-Inspector posts) takes applications from 22 January to 20 February 2027. Advertisement 13 of 2026 (409 posts, mostly Junior Assistant) takes them from 5 January to 3 February 2027. Constable notices 15 to 17 take them from 30 January to 16 March 2027. All give the same signature limit.",
+    closes: "2027-03-16",
+    checked: "2026-12-29",
     sources: [
       { label: "JKSSB Advertisement 14 of 2026 (PDF)", url: "https://jkssb.nic.in/Pdf/Advertisement_Notification_14OF2026_26122026.pdf" },
       { label: "JKSSB Advertisement 13 of 2026 (PDF)", url: "https://jkssb.nic.in/Pdf/ADVT_13OF2026_24122026.pdf" },
+      { label: "JKSSB Advertisement 15 of 2026 (PDF)", url: "https://jkssb.nic.in/Pdf/Advertisement_15OF2026_28122026.pdf" },
+      { label: "JKSSB Advertisement 16 of 2026 (PDF)", url: "https://jkssb.nic.in/Pdf/Advertisement_16OF2026_28122026.pdf" },
+      { label: "JKSSB Advertisement 17 of 2026 (PDF)", url: "https://jkssb.nic.in/Pdf/Advertisement_17OF2026_28122026.pdf" },
     ],
     specs: [
       { item: "Signature", rule: "10 KB to 20 KB", image: { minKB: 10, maxKB: 20 } },
@@ -66,6 +69,7 @@ const CORE_PAGES: ExamPage[] = [
       { item: "Qualification and experience certificates", rule: "PDF, up to 200 KB, self attested" },
       { item: "Photograph", rule: "Captured live in the form, no file to upload" },
     ],
+    links: [{ href: "/exam/jkssb-2027", label: "All JKSSB 2027 form dates and age check" }],
     notes: [
       "The notices say blurred or unreadable photographs and signatures are rejected.",
       "JKSSB says detailed online application instructions will be published separately on jkssb.nic.in. Check them before you submit.",
