@@ -18,6 +18,16 @@ type Draft = { to: string; from: string; theme: Gift["theme"]; letter: string; d
 const SAVE_KEY = "pdfly-love-game";
 const SETS: Record<string, string[]> = {
   "Sweet things": ["You make chai taste better", "I still smile at your first message", "Your laugh is my favourite sound", "You are my safe place", "I save your voice notes", "Home is wherever you are"],
+  "Miss you": [
+    "I typed your name, deleted it, and typed it again. That was my afternoon.",
+    "My phone buzzed and my heart got there before my hand did.",
+    "I saved you the last bite. I know you're not here. I still saved it.",
+    "I read our old chats at 2 am and smiled at the ceiling like a fool.",
+    "Don't hang up, even when we have nothing to say. I like knowing you're there.",
+    "I looked at your photo until the screen went dark. Then I woke it up again.",
+    "Everyone here is nice. None of them is you.",
+    "Come back soon. I have a very long hug saved, and it's getting heavy.",
+  ],
   "I'm sorry": ["I was wrong, and I know it", "I miss talking to you", "You did not deserve that tone", "I will listen first next time", "One hug, whenever you are ready", "I still choose you"],
   "Birthday": ["Happy birthday, favourite human", "Today you pick the food", "You grew kinder this year", "I am proud of you", "One wish, I will try to make it true", "Cake first, plans later"],
   "Love coupons": ["One free hug, no questions asked", "Breakfast in bed", "You pick the movie", "A long walk, phones away", "One argument where you win", "Dinner, cooked by me"],
