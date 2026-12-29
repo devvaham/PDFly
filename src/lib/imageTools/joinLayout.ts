@@ -17,7 +17,8 @@ export function joinLayout(width: number, height: number, layout: Layout, share:
     photo = { x: gap, y: gap, w: width - gap * 2, h: height - h - textH - gap * 3 };
     sig = { x: gap, y: height - gap - h, w: width - gap * 2, h };
   } else {
-    const w = Math.round(width * share);
+    // Beside the photo the box is tall and narrow, so it needs more of the width than it would of the height.
+    const w = Math.round(width * (share + 0.15));
     photo = { x: gap, y: gap, w: width - w - gap * 3, h: height - textH - gap * 2 };
     sig = { x: width - gap - w, y: gap, w, h: height - gap * 2 };
   }
