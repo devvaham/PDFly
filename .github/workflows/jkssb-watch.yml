@@ -22,11 +22,21 @@ jobs:
       - name: Add the middle certificate jkssb.nic.in leaves out
         # TLS stays on: the certificate the site names as its issuer is used only if a trusted root signed it.
         run: |
-          url="$(openssl s_client -connect jkssb.nic.in:443 -servername jkssb.nic.in </dev/null 2>/dev/null | openssl x509 -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)"
-          curl -sSf --proto '=http,https' "$url" -o "$RUNNER_TEMP/issuer.crt"
-          openssl x509 -inform der -in "$RUNNER_TEMP/issuer.crt" -out "$RUNNER_TEMP/issuer.pem" || cp "$RUNNER_TEMP/issuer.crt" "$RUNNER_TEMP/issuer.pem"
-          openssl verify "$RUNNER_TEMP/issuer.pem"
-          echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/issuer.pem" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          openssl s_client -connect jkssb.nic.in:443 -servername jkssb.nic.in </dev/null 2>/dev/null | openssl x509 -out cert.pem
+          : > chain.pem
+          # Follow "CA Issuers" upwards until a certificate the system already trusts signs the next one.
+          for _ in 1 2 3; do
+            url="$(openssl x509 -in cert.pem -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)"
+            [ -n "$url" ] || break
+            curl -sSf --proto '=http,https' "$url" -o cert.der
+            openssl x509 -inform der -in cert.der -out cert.pem 2>/dev/null || cp cert.der cert.pem
+            openssl x509 -in cert.pem -noout -subject -issuer
+            cat cert.pem >> chain.pem
+            openssl verify -untrusted chain.pem cert.pem && break
+          done
+          openssl verify -untrusted chain.pem chain.pem
+          echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/chain.pem" >> "$GITHUB_ENV"
       - run: |
           seen="$(gh issue list --state all --limit 100 --search 'in:title JKSSB notice' --json body --jq '.[].body')"
           body="$(node scripts/jkssb-watch.mjs "$seen")"
