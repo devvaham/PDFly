@@ -15,9 +15,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { onAuthStateChanged, getRedirectResult, type User } from "firebase/auth";
-import { auth, isFirebaseConfigured } from "@/lib/firebase/client";
-import { ensureUserDocuments } from "@/lib/firebase/auth";
+import type { User } from "firebase/auth";
+import { isFirebaseConfigured } from "@/lib/firebase/client";
 
 interface AuthState {
   user: User | null;
@@ -44,18 +43,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    // Completes the Google redirect fallback (see signInWithGoogle). Harmless
-    // no-op on a normal load. Failures here must not block the listener below.
-    void getRedirectResult(auth).catch(() => undefined);
+    // The auth SDK loads after the first paint; see lib/firebase/auth.ts.
+    let gone = false;
+    let unsubscribe = () => {};
+    import("@/lib/firebase/auth")
+      .then(({ watchAuth }) => {
+        if (gone) return;
+        unsubscribe = watchAuth((u) => {
+          setUser(u);
+          setLoading(false);
+        });
+      })
+      .catch(() => setLoading(false));
 
-    const unsub = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setLoading(false);
-      // Fire-and-forget: a Firestore hiccup should never block sign-in.
-      if (u) void ensureUserDocuments(u).catch(() => undefined);
-    });
-
-    return unsub;
+    return () => {
+      gone = true;
+      unsubscribe();
+    };
   }, []);
 
   const value = useMemo(

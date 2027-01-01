@@ -4,10 +4,11 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { Link, useNavigate } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { signOut } from "@/lib/firebase/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ProfileMenu } from "@/components/ProfileMenu";
 import { CATEGORIES, toolsIn } from "@/lib/categories";
+
+// Only signed-in visitors need it, and it pulls in the auth SDK.
+const ProfileMenu = lazy(() => import("@/components/ProfileMenu").then((m) => ({ default: m.ProfileMenu })));
 
 const ToolSearch = lazy(() => import("@/components/ToolSearch"));
 
@@ -51,7 +52,11 @@ export const Header = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const handleLogout = async () => { await signOut(); navigate("/"); };
+  const handleLogout = async () => {
+    const { signOut } = await import("@/lib/firebase/auth");
+    await signOut();
+    navigate("/");
+  };
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -85,7 +90,9 @@ export const Header = () => {
             {authLoading ? (
               <div className="h-9 w-9 animate-pulse rounded-full bg-muted" aria-hidden="true" />
             ) : user ? (
-              <ProfileMenu user={user} />
+              <Suspense fallback={<div className="h-9 w-9 rounded-full bg-muted" aria-hidden="true" />}>
+                <ProfileMenu user={user} />
+              </Suspense>
             ) : (
               <Button size="sm" asChild>
                 <Link to="/auth"><LogIn className="mr-1.5 h-4 w-4" /> Sign in</Link>

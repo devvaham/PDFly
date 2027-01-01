@@ -18,10 +18,37 @@ import {
   verifyPasswordResetCode,
   updateProfile,
   signOut as fbSignOut,
+  getAuth,
+  getRedirectResult,
+  onAuthStateChanged,
+  browserLocalPersistence,
+  setPersistence,
   type User,
 } from "firebase/auth";
-import { auth } from "./client";
+import { firebaseApp } from "./client";
 import { syncIdentity, logActivity } from "./identity";
+
+// Nothing on the first load may import this file statically: the auth SDK was the
+// largest part of the entry bundle. useAuth imports it after the first paint.
+const auth = getAuth(firebaseApp);
+
+// Survive a refresh and a closed tab.
+void setPersistence(auth, browserLocalPersistence).catch(() => {
+  /* Safari private mode and similar — fall back to in-memory, don't crash. */
+});
+
+/** Reports the signed-in user now and on every change. Returns the unsubscribe. */
+export function watchAuth(onUser: (user: User | null) => void): () => void {
+  // Completes the Google redirect fallback (see signInWithGoogle). Harmless
+  // no-op on a normal load. Failures here must not block the listener below.
+  void getRedirectResult(auth).catch(() => undefined);
+
+  return onAuthStateChanged(auth, (u) => {
+    onUser(u);
+    // Fire-and-forget: a Firestore hiccup should never block sign-in.
+    if (u) void ensureUserDocuments(u).catch(() => undefined);
+  });
+}
 
 /* ------------------------------------------------------------ error mapping */
 

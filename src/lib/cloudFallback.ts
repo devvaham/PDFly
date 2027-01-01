@@ -22,7 +22,9 @@
  * api/_lib/handlers/upload.ts for the other half.
  */
 
-import { getIdToken } from "@/lib/firebase/auth";
+// Imported when a file is actually sent: a static import made every tool page
+// wait for the sign-in SDK before it could show.
+const getIdToken = async () => (await import("@/lib/firebase/auth")).getIdToken();
 
 /** Must match CHUNK_BYTES in api/_lib/handlers/upload.ts. */
 const CHUNK_BYTES = 3 * 1024 * 1024;

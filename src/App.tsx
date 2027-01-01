@@ -1,8 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { HelmetProvider } from "react-helmet-async";
@@ -69,8 +67,6 @@ const LoveCoupons = lazy(() => import("./pages/LoveCoupons"));
 const IdCardPrint = lazy(() => import("./pages/IdCardPrint"));
 const MergePhotoSignature = lazy(() => import("./pages/MergePhotoSignature"));
 
-const queryClient = new QueryClient();
-
 // Full-height placeholder so swapping it for the real page does not shift
 // layout. CLS is 0.00 today and must stay that way.
 const RouteFallback = () => (
@@ -80,11 +76,9 @@ const RouteFallback = () => (
 const App = () => (
   <HelmetProvider>
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-      <QueryClientProvider client={queryClient}>
         <AuthProvider>
         <TooltipProvider>
           <Toaster />
-          <Sonner />
           <BrowserRouter>
             <ScrollToTop />
             <ShareFile />
@@ -168,7 +162,6 @@ const App = () => (
           </BrowserRouter>
         </TooltipProvider>
         </AuthProvider>
-      </QueryClientProvider>
     </ThemeProvider>
   </HelmetProvider>
 );

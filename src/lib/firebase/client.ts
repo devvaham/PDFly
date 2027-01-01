@@ -12,7 +12,6 @@
  */
 
 import { initializeApp, getApps, getApp, type FirebaseOptions } from "firebase/app";
-import { getAuth, browserLocalPersistence, setPersistence } from "firebase/auth";
 
 const config: FirebaseOptions = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -44,22 +43,13 @@ if (!isFirebaseConfigured && import.meta.env.DEV) {
 // getApps() guard keeps Vite HMR from re-initialising on every hot reload.
 export const firebaseApp = getApps().length ? getApp() : initializeApp(config);
 
-export const auth = getAuth(firebaseApp);
-
 /**
  * Firestore is loaded lazily — see lib/firebase/firestore.ts.
  *
  * Importing it here statically cost 124 kB gzipped in the entry bundle, on
- * every page load, for a dependency only three screens actually use. Auth has
- * to be eager because the header renders sign-in state everywhere; Firestore
- * does not.
+ * every page load, for a dependency only three screens actually use. Auth is
+ * kept out of this file for the same reason — see lib/firebase/auth.ts.
  */
-
-// Survive a refresh and a closed tab. Matches the previous Supabase behaviour
-// (persistSession: true) so users are not silently logged out by the migration.
-void setPersistence(auth, browserLocalPersistence).catch(() => {
-  /* Safari private mode and similar — fall back to in-memory, don't crash. */
-});
 
 /** Product namespace under users/{uid}/products/{productId}. */
 export const PRODUCT_ID = "pdfly";
