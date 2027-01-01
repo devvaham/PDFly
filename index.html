@@ -8,7 +8,8 @@
     -->
     <script>(function(h,m){if(h.indexOf('#gift=')===0)m={loveGift:h.slice(6)};else if(location.pathname==='/g'&&h.length>1)m={loveShort:h.slice(1)};if(m)history.replaceState(Object.assign({},history.state,m),'',location.pathname+location.search)})(location.hash)</script>
     <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    <!-- Live host only, so preview and local visits stay out of Analytics and Clarity. -->
+    <script>if(location.hostname==='pdfly.3idhmind.in')(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
