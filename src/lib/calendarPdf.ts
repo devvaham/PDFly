@@ -5,7 +5,10 @@ import {
 } from "./calendarData.ts";
 import { drawScene, hex, type SceneCountry } from "./calendarArt.ts";
 
-export const PAPER = { A4: [595.28, 841.89], Letter: [612, 792] } as const;
+import { PAPER, goalBox, type GoalPlace } from "./goalArt.ts";
+import { PDFLY_MARK } from "./pdflyMark.ts";
+
+export { PAPER };
 export type Paper = keyof typeof PAPER;
 
 export const THEMES = {
@@ -34,6 +37,8 @@ export interface CalendarOptions {
   name?: string;
   /** JPEG bytes, already cropped to PHOTO_ASPECT. Month i uses photos[i % n]. */
   photos?: Uint8Array[];
+  /** The user's own goal, drawn by goalArt: in place of the top picture, or over its right side. */
+  goal?: { png: Uint8Array; place: Exclude<GoalPlace, "poster"> };
 }
 
 /** Width / height the photo area is drawn at, so the caller can crop to it. */
@@ -47,6 +52,8 @@ interface Ctx {
   H: number;
   c: Record<keyof (typeof THEMES)["Teal"], ReturnType<typeof rgb>>;
   o: CalendarOptions;
+  mark: PDFImage;
+  goal?: PDFImage;
 }
 
 async function setup(o: CalendarOptions): Promise<Ctx> {
@@ -64,7 +71,9 @@ async function setup(o: CalendarOptions): Promise<Ctx> {
   const [W, H] = PAPER[o.paper];
   const t = THEMES[o.theme];
   const c = { paper: hex(t.paper), ink: hex(t.ink), accent: hex(t.accent), soft: hex(t.soft), spark: hex(t.spark) };
-  return { doc, font, bold, W, H, c, o };
+  const mark = await doc.embedPng(PDFLY_MARK);
+  const goal = o.goal && (await doc.embedPng(o.goal.png));
+  return { doc, font, bold, W, H, c, o, mark, goal };
 }
 
 const newPage = (x: Ctx) => {
@@ -77,8 +86,33 @@ const newPage = (x: Ctx) => {
     }
   }
   scene(x, page);
+  footer(x, page);
   return page;
 };
+
+/** PDFly's mark and address, small, in the bottom right corner. */
+function footer(x: Ctx, page: PDFPage) {
+  const url = "pdfly.3idhmind.in";
+  const left = x.W - 30 - x.font.widthOfTextAtSize(url, 7);
+  const { width, height } = x.mark.scaleToFit(20, 8);
+  page.drawImage(x.mark, { x: left - width - 3, y: 18, width, height });
+  page.drawText(url, { x: left, y: 19.5, size: 7, font: x.font, color: x.c.ink, opacity: 0.75 });
+}
+
+/** Draw the goal picture with y measured from the top of the page. */
+function goalAt(x: Ctx, page: PDFPage, left: number, top: number, place: GoalPlace) {
+  const { w, h } = goalBox(x.o.paper, place);
+  page.drawImage(x.goal!, { x: left, y: x.H - top - h, width: w, height: h });
+  return h;
+}
+
+/** Top-right card: a white edge keeps it apart from the picture behind it. */
+function goalCorner(x: Ctx, page: PDFPage, top: number) {
+  const { w, h } = goalBox(x.o.paper, "corner");
+  const left = x.W - 36 - w;
+  page.drawRectangle({ x: left - 3, y: x.H - top - h - 3, width: w + 6, height: h + 6, color: hex("#FFFFFF") });
+  goalAt(x, page, left, top, "corner");
+}
 
 /** A garland or bunting along the top, for the countries that hang one. */
 function scene(x: Ctx, page: PDFPage) {
@@ -193,8 +227,11 @@ function monthPage(x: Ctx, month: number, photo?: PDFImage) {
   const inner = x.W - M * 2;
   let top = M;
   const country = photo ? undefined : SCENES[x.o.theme];
+  const place = photo ? undefined : x.o.goal?.place;
 
-  if (photo) {
+  if (place === "banner") {
+    top = 30 + goalAt(x, page, 30, 30, "banner") + 12;
+  } else if (photo) {
     const h = inner / PHOTO_ASPECT;
     page.drawImage(photo, { x: M, y: x.H - top - h, width: inner, height: h });
     top += h + 14;
@@ -202,13 +239,17 @@ function monthPage(x: Ctx, month: number, photo?: PDFImage) {
     const h = x.H * 0.265;
     drawScene(page, { x: M, top: 30, w: inner, h }, country, month);
     scene(x, page);
+    if (place === "corner") goalCorner(x, page, 38);
     top = 30 + h + 12;
+  } else if (place === "corner") {
+    goalCorner(x, page, 30);
+    top = 30 + goalBox(x.o.paper, "corner").h + 14;
   } else {
     page.drawRectangle({ x: 0, y: x.H - 14, width: x.W, height: 14, color: x.c.accent });
     top += 18;
   }
 
-  const titleSize = photo ? 26 : country ? 32 : 40;
+  const titleSize = photo ? 26 : country || place ? 32 : 40;
   text(x, page, MONTHS[month - 1], M, top + titleSize * 0.8, titleSize, { font: x.bold });
   text(x, page, String(YEAR), x.W - M, top + titleSize * 0.8, titleSize, { color: x.c.accent, align: "right" });
   emblem(x, page, x.W / 2 + 45, x.H - top - titleSize * 0.5, titleSize * 0.42);
@@ -221,7 +262,7 @@ function monthPage(x: Ctx, month: number, photo?: PDFImage) {
   top += 14;
 
   const grid = monthGrid(month, x.o.mondayFirst);
-  const notes = photo ? 0 : country ? 58 : 130;
+  const notes = photo ? 0 : country || place ? 58 : 130;
   const ch = (x.H - top - M - notes) / grid.length;
   const m = marks(x, month);
 
@@ -253,7 +294,7 @@ function monthPage(x: Ctx, month: number, photo?: PDFImage) {
   if (notes) {
     const start = x.H - M - notes + 24;
     text(x, page, "NOTES", M, start, 8, { font: x.bold, color: x.c.accent });
-    for (let i = 1; i <= (country ? 1 : 4); i++) {
+    for (let i = 1; i <= (country || place ? 1 : 4); i++) {
       page.drawLine({
         start: { x: M, y: x.H - start - i * 24 }, end: { x: x.W - M, y: x.H - start - i * 24 },
         thickness: 0.4, color: x.c.ink, opacity: 0.25,
@@ -334,7 +375,13 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
   const M = 30;
   const country = SCENES[o.theme];
   let head = 96;
-  if (country) {
+  const place = o.goal?.place;
+  if (place === "banner") {
+    head = 26 + goalAt(x, page, M, 26, "banner");
+    text(x, page, String(YEAR), M, head + 24, 24, { font: x.bold, color: x.c.accent });
+    if (o.name) text(x, page, o.name, x.W - M, head + 22, 12, { align: "right", width: 300 });
+    head += 34;
+  } else if (country) {
     const h = x.H * 0.17;
     // The month each country's picture is at its best in.
     const hero = { US: 7, UK: 5, CA: 9, AU: 2, IN: 10 }[country];
@@ -346,7 +393,13 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
       text(x, page, String(YEAR), M + 14 + dx, 76 + dx, 46, { font: x.bold, color });
       if (o.name) text(x, page, o.name, M + 15 + dx, 94 + dx, 13, { font: x.bold, color, width: 220 });
     }
+    if (place === "corner") goalCorner(x, page, 38);
     head = 28 + h + 12;
+  } else if (place === "corner") {
+    goalCorner(x, page, 30);
+    text(x, page, String(YEAR), M, 90, 54, { font: x.bold, color: x.c.accent });
+    if (o.name) text(x, page, o.name, M, 112, 12, { width: 180 });
+    head = 30 + goalBox(o.paper, "corner").h + 16;
   } else {
     page.drawRectangle({ x: 0, y: x.H - 12, width: x.W, height: 12, color: x.c.accent });
     text(x, page, String(YEAR), x.W / 2, 62, 40, { font: x.bold, color: x.c.accent, align: "center" });
@@ -358,7 +411,8 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
     ...(o.country === "none" ? [] : HOLIDAYS[o.country].map(([month, day, label]) => ({ month, day, label, own: false }))),
   ].sort((a, b) => a.month - b.month || a.day - b.day);
   // shortcut: three columns of at most 14 lines; own dates past that are left off the list (still circled).
-  const rows = Math.min(14, Math.ceil(list.length / 3));
+  // A big goal leaves less room, so the list is shorter; every date stays circled.
+  const rows = Math.min(place === "banner" ? 6 : 14, Math.ceil(list.length / 3));
   const gap = 18;
   const bw = (x.W - M * 2 - gap * 2) / 3;
   const bh = Math.min(156, (x.H - head - M - rows * 11 - 8) / 4);
@@ -398,7 +452,7 @@ export async function yearPage(o: CalendarOptions): Promise<Uint8Array> {
             color: mark.own.length ? x.c.spark : x.c.accent, opacity: 0.22,
           });
         }
-        text(x, page, String(day), cx, base, 9.5, {
+        text(x, page, String(day), cx, base, Math.min(9.5, step * 0.95), {
           font: mark ? x.bold : x.font,
           color: mark?.own.length ? x.c.spark : mark ? x.c.accent : x.c.ink,
           align: "center",
@@ -440,6 +494,32 @@ export async function julianPage(o: CalendarOptions): Promise<Uint8Array> {
     for (let month = 1; month <= 12; month++) {
       if (day > daysIn(month)) continue;
       text(x, page, String(dayOfYear(month, day)).padStart(3, "0"), M + month * cw + cw / 2, y + rh - 6, 9, { align: "center" });
+    }
+  }
+  return x.doc.save();
+}
+
+/** One sheet to read from across the room: the goal very large, and a box to tick for every day of the year. */
+export async function goalPoster(o: CalendarOptions, png: Uint8Array): Promise<Uint8Array> {
+  const x = await setup({ ...o, goal: undefined });
+  x.goal = await x.doc.embedPng(png);
+  const page = x.doc.addPage([x.W, x.H]);
+  page.drawRectangle({ x: 0, y: 0, width: x.W, height: x.H, color: hex("#FFFFFF") });
+  footer(x, page);
+  let top = 30 + goalAt(x, page, 30, 30, "poster") + 26;
+  text(x, page, `${YEAR}: tick a box every day you do it`, 30, top, 11, { font: x.bold });
+  top += 10;
+  const label = 26;
+  const cw = (x.W - 60 - label) / 31;
+  for (let d = 1; d <= 31; d++) text(x, page, String(d), 30 + label + (d - 0.5) * cw, top + 7, 6, { align: "center" });
+  top += 10;
+  for (let month = 1; month <= 12; month++, top += cw + 2.5) {
+    text(x, page, MONTHS[month - 1].slice(0, 3), 30, top + cw * 0.72, 9, { font: x.bold });
+    for (let d = 1; d <= daysIn(month); d++) {
+      page.drawRectangle({
+        x: 30 + label + (d - 1) * cw + 1, y: x.H - top - cw, width: cw - 2, height: cw,
+        borderColor: hex("#111111"), borderWidth: 0.7, borderOpacity: 0.55,
+      });
     }
   }
   return x.doc.save();

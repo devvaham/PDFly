@@ -88,6 +88,7 @@ function calendarFacts(path) {
     for (const [code, list] of Object.entries(cal.HOLIDAYS)) {
       out.push([`2027 holidays, ${cal.COUNTRY_LABEL[code]}`, list.map(([m, d, n]) => `${d} ${cal.MONTHS[m - 1]}: ${n}`)]);
     }
+    out.push(["Put your goal on your 2027 calendar", cal.GOAL_FAQS.map((f) => `${f.q} ${f.a}`)]);
   }
   if (mode === "julian") {
     out.push(["First day of each month, 2027", cal.MONTHS.map((n, i) => `1 ${n}: day ${cal.dayOfYear(i + 1, 1)}, code ${cal.julianCode(i + 1, 1)}`)]);

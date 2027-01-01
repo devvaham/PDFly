@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
 import { dayOfYear, julianCode, monthGrid, weekday, HOLIDAYS, COUNTRY_PAGES, longWeekends } from "./calendarData.ts";
-import { THEMES, greetingCard, julianPage, monthlyCalendar, yearPage, type CalendarOptions } from "./calendarPdf.ts";
+import { PDFLY_MARK } from "./pdflyMark.ts";
+import { THEMES, goalPoster, greetingCard, julianPage, monthlyCalendar, yearPage, type CalendarOptions } from "./calendarPdf.ts";
 
 assert.equal(weekday(1, 1), 5, "1 Jan 2027 is a Friday");
 assert.equal(dayOfYear(12, 31), 365);
@@ -25,4 +26,13 @@ for (const c of COUNTRY_PAGES) {
   assert.ok(c.theme in THEMES && longWeekends(c.code).length > 0, c.code);
   assert.equal(await pages(await monthlyCalendar({ ...o, country: c.code, theme: c.theme, paper: c.paper })), 12);
 }
+const dot = Uint8Array.from(Buffer.from(PDFLY_MARK.split(",")[1], "base64"));
+for (const place of ["banner", "corner"] as const) {
+  for (const c of [{ theme: "Teal", country: "none", paper: "A4" }, ...COUNTRY_PAGES.map((p) => ({ theme: p.theme, country: p.code, paper: p.paper }))] as const) {
+    const opts: CalendarOptions = { ...o, ...c, goal: { png: dot, place } };
+    assert.equal(await pages(await yearPage(opts)), 1);
+    assert.equal(await pages(await monthlyCalendar(opts)), 12);
+  }
+}
+assert.equal(await pages(await goalPoster(o, dot)), 1);
 console.log("calendar ok");

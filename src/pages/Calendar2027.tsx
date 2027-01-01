@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FileDown, Loader2, Plus, X } from "lucide-react";
+import { Eye, FileDown, Loader2, Plus, X } from "lucide-react";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
 import { PdfDropzone } from "@/components/PdfDropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GoalEditor } from "@/components/GoalEditor";
+import { goalBox, goalPng, NEW_GOAL, type GoalDesign } from "@/lib/goalArt";
 import { useToast } from "@/hooks/use-toast";
 import { toJpeg } from "@/lib/toJpeg";
 import { routeByPath } from "@/lib/routeMeta";
 import {
   CALENDAR_PAGES, COUNTRY_LABEL, HOLIDAY_SOURCE, HOLIDAYS, MONTHS, type CalendarMode, type Country,
-  dayOfYear, daysIn, julianCode, COUNTRY_PAGES, longWeekends, countryAnswers, type CountryPage,
+  dayOfYear, daysIn, julianCode, COUNTRY_PAGES, GOAL_FAQS, longWeekends, countryAnswers, type CountryPage,
 } from "@/lib/calendarData";
 import type { CalendarOptions, OwnDate, Paper, ThemeName } from "@/lib/calendarPdf";
 
@@ -38,9 +40,10 @@ const guessCountry = (): Country => {
 
 const FAQS: Record<CalendarMode, { q: string; a: string }[]> = {
   print: [
-    { q: "Is this 2027 calendar free to print?", a: "Yes. No signup and no watermark. Pick A4 or Letter and print at 100% scale." },
+    { q: "Is this 2027 calendar free to print?", a: "Yes. No signup, and the only mark is a small PDFly link at the bottom. Pick A4 or Letter and print at 100% scale." },
     { q: "Can I mark birthdays and anniversaries?", a: "Yes. Add each date with a short label before downloading; it is highlighted on the calendar." },
     { q: "Where do the holiday dates come from?", a: `India: ${HOLIDAY_SOURCE.IN} USA: ${HOLIDAY_SOURCE.US} England and Wales: ${HOLIDAY_SOURCE.UK}` },
+    ...GOAL_FAQS,
   ],
   photo: [
     { q: "Are my photos uploaded?", a: "No. The PDF is built by your browser on your own device." },
@@ -68,6 +71,12 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
   const [date, setDate] = useState("");
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState("");
+  const [goal, setGoal] = useState<GoalDesign>(NEW_GOAL);
+  const [place, setPlace] = useState<"banner" | "corner">("banner");
+  const [preview, setPreview] = useState("");
+  const hasGoal = mode === "print" && !!goal.text.trim();
+  // A preview of an older choice would mislead, so it goes as soon as anything changes.
+  useEffect(() => setPreview(""), [goal, place, paper, theme, country, mondayFirst, dates, name]);
 
   const addDate = () => {
     const [, m, d] = date.split("-").map(Number);
@@ -77,7 +86,7 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
     setLabel("");
   };
 
-  const download = async (kind: "monthly" | "year" | "card" | "julian", file: string) => {
+  const download = async (kind: "monthly" | "year" | "card" | "julian" | "poster" | "preview", file: string) => {
     setBusy(kind);
     try {
       const pdf = await import("@/lib/calendarPdf");
@@ -87,8 +96,17 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
         // One at a time: decoding twelve phone photos at once can crash a small phone.
         for (const f of photos.slice(0, kind === "card" ? 1 : 12)) options.photos.push(await toJpeg(f, pdf.PHOTO_ASPECT));
       }
-      const make = { monthly: pdf.monthlyCalendar, year: pdf.yearPage, card: pdf.greetingCard, julian: pdf.julianPage }[kind];
-      const url = URL.createObjectURL(new Blob([(await make(options)) as BlobPart], { type: "application/pdf" }));
+      if (hasGoal && kind !== "poster") options.goal = { place, png: await goalPng(goal, goalBox(paper, place)) };
+      const bytes =
+        kind === "poster"
+          ? await pdf.goalPoster(options, await goalPng(goal, goalBox(paper, "poster")))
+          : await { monthly: pdf.monthlyCalendar, year: pdf.yearPage, preview: pdf.yearPage, card: pdf.greetingCard, julian: pdf.julianPage }[kind](options);
+      if (kind === "preview") {
+        const { renderThumbs } = await import("@/lib/pdfTools/thumbs");
+        await renderThumbs(new File([bytes as BlobPart], file), (_, url) => setPreview(url), () => false, 900);
+        return;
+      }
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
       const a = document.createElement("a");
       a.href = url;
       a.download = file;
@@ -101,7 +119,7 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
     }
   };
 
-  const button = (kind: "monthly" | "year" | "card" | "julian", text: string, file: string, outline = false, disabled = false) => (
+  const button = (kind: "monthly" | "year" | "card" | "julian" | "poster", text: string, file: string, outline = false, disabled = false) => (
     <Button size="lg" variant={outline ? "outline" : "default"} className="w-full" disabled={!!busy || disabled} onClick={() => download(kind, file)}>
       {busy === kind ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <FileDown className="w-5 h-5 mr-2" />}
       {text}
@@ -246,11 +264,28 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
         )}
 
         {mode === "print" && (
+          <GoalEditor
+            value={goal}
+            onChange={setGoal}
+            place={place}
+            onPlace={setPlace}
+            paper={paper}
+            onError={(description) => toast({ title: "Could not use that picture", description, variant: "destructive" })}
+          />
+        )}
+
+        {mode === "print" && (
           <div className="grid gap-3 sm:grid-cols-2">
             {button("year", "Download one-page calendar", "2027-calendar-one-page.pdf")}
             {button("monthly", "Download 12 monthly pages", "2027-calendar-monthly.pdf", true)}
+            {hasGoal && button("poster", "Download goal poster (1 page)", "2027-goal-poster.pdf", true)}
+            <Button size="lg" variant="ghost" className="w-full" disabled={!!busy} onClick={() => download("preview", "preview.pdf")}>
+              {busy === "preview" ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Eye className="w-5 h-5 mr-2" />}
+              Preview the one-page calendar
+            </Button>
           </div>
         )}
+        {preview && <img src={preview} alt="Preview of your one-page 2027 calendar" className="mx-auto w-full max-w-md rounded-lg border border-border shadow-card" />}
         {mode === "photo" && (
           <div className="grid gap-3 sm:grid-cols-2">
             {button("monthly", photos.length ? "Download photo calendar" : "Add a photo first", "2027-photo-calendar.pdf", false, !photos.length)}

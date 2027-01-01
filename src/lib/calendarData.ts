@@ -116,6 +116,17 @@ export const COUNTRY_PAGES = [
 
 export type CountryPage = (typeof COUNTRY_PAGES)[number];
 
+export const GOAL_FAQS = [
+  {
+    q: "Can I put my own goal on the 2027 calendar?",
+    a: "Yes. Type your goal or daily task, then pick an emoji or add your own picture. It prints large across the top or in the top right corner. Nothing is uploaded, because your browser makes the PDF.",
+  },
+  {
+    q: "How big should the letters be to read them from bed?",
+    a: "For about 3 metres, capital letters near 3 cm tall work well. Keep the goal to two or three words, or print the one-page goal poster, which also has a box to tick for every day of 2027.",
+  },
+];
+
 const short = (ms: number) => `${new Date(ms).getUTCDate()} ${MONTHS[new Date(ms).getUTCMonth()].slice(0, 3)}`;
 
 /** Runs of three or more days off made by weekends touching this country's holidays. */
@@ -179,9 +190,10 @@ export function countryAnswers(page: CountryPage) {
     },
     {
       q: `Is this 2027 ${page.name} calendar free to print?`,
-      a: `Yes, with no signup and no watermark. It is set to ${page.paper === "A4" ? "A4" : "US Letter"} paper with weeks starting on ${page.mondayFirst ? "Monday" : "Sunday"}. Print at 100% scale.`,
+      a: `Yes, with no signup. The only mark is a small PDFly link at the bottom. It is set to ${page.paper === "A4" ? "A4" : "US Letter"} paper with weeks starting on ${page.mondayFirst ? "Monday" : "Sunday"}. Print at 100% scale.`,
     },
     { q: "Where do the holiday dates come from?", a: HOLIDAY_SOURCE[page.code] },
+    ...GOAL_FAQS,
   ];
   return { summary, faqs };
 }
