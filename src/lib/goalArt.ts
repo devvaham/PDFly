@@ -75,9 +75,9 @@ export function fitLines(text: string, widthAt100: (line: string) => number, w: 
   return { lines: best.lines, px: best.px };
 }
 
-/** Draw the design at 220 dpi for a box of `box` points; returns the capital-letter height in millimetres. */
-export function drawGoal(canvas: HTMLCanvasElement, design: GoalDesign, box: { w: number; h: number }) {
-  const dot = 220 / 72;
+/** Draw the design for a box of `box` points; returns the capital-letter height in millimetres. 220 dpi is for print. */
+export function drawGoal(canvas: HTMLCanvasElement, design: GoalDesign, box: { w: number; h: number }, dpi = 220) {
+  const dot = dpi / 72;
   const W = (canvas.width = Math.round(box.w * dot));
   const H = (canvas.height = Math.round(box.h * dot));
   const ctx = canvas.getContext("2d")!;
@@ -126,10 +126,10 @@ export function drawGoal(canvas: HTMLCanvasElement, design: GoalDesign, box: { w
 }
 
 /** The drawn design as PNG bytes for the PDF. */
-export async function goalPng(design: GoalDesign, box: { w: number; h: number }) {
+export async function goalPng(design: GoalDesign, box: { w: number; h: number }, dpi?: number) {
   await loadGoalFont();
   const canvas = document.createElement("canvas");
-  drawGoal(canvas, design, box);
+  drawGoal(canvas, design, box, dpi);
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
   if (!blob) throw new Error("Could not draw your goal. Try a smaller picture.");
   return new Uint8Array(await blob.arrayBuffer());

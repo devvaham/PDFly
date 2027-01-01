@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { drawGoal, goalBox, loadGoalFont, metresFor, type GoalDesign, type GoalFont, type GoalPlace, PAPER } from "@/lib/goalArt";
@@ -24,7 +24,6 @@ const chip = (on: boolean) =>
   `inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm ${on ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/40"}`;
 
 export function GoalEditor({ value, onChange, place, onPlace, paper, onError }: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [capMm, setCapMm] = useState(0);
   const set = (part: Partial<GoalDesign>) => onChange({ ...value, ...part });
   const on = !!value.text.trim();
@@ -32,8 +31,9 @@ export function GoalEditor({ value, onChange, place, onPlace, paper, onError }: 
   useEffect(() => {
     let stale = false;
     if (on) {
+      // Only the letter height is needed here; the calendar preview shows the drawing itself.
       loadGoalFont().then(() => {
-        if (!stale && canvas.current) setCapMm(drawGoal(canvas.current, value, goalBox(paper, place)));
+        if (!stale) setCapMm(drawGoal(document.createElement("canvas"), value, goalBox(paper, place), 72));
       });
     }
     return () => { stale = true; };
@@ -78,8 +78,7 @@ export function GoalEditor({ value, onChange, place, onPlace, paper, onError }: 
       {on && (
         <>
           <div>
-            <canvas ref={canvas} role="img" aria-label={`Preview: ${value.text}`} className="mx-auto h-auto max-h-64 max-w-full rounded-lg border border-border" />
-            <p role="status" className="mt-2 text-center text-sm font-medium">
+            <p role="status" className="text-sm font-medium">
               {capMm === 0
                 ? ""
                 : capMm >= 28

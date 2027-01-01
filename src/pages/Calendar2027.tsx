@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, FileDown, Loader2, Plus, X } from "lucide-react";
+import { FileDown, Loader2, Plus, X } from "lucide-react";
 import { PdfToolLayout } from "@/components/PdfToolLayout";
 import { PdfDropzone } from "@/components/PdfDropzone";
 import { Button } from "@/components/ui/button";
@@ -57,6 +57,11 @@ const FAQS: Record<CalendarMode, { q: string; a: string }[]> = {
   ],
 };
 
+/** Each country is its own page, so what was typed is kept here while moving between them. */
+const kept = { goal: NEW_GOAL, place: "banner" as "banner" | "corner", name: "", dates: [] as OwnDate[], live: false };
+
+type View = "year" | "monthly" | "poster";
+
 const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage }) => {
   const page = local ?? CALENDAR_PAGES[mode];
   const meta = routeByPath(`/${page.slug}`)!;
@@ -65,18 +70,61 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
   const [theme, setTheme] = useState<ThemeName>(local?.theme ?? "Teal");
   const [country, setCountry] = useState<Country>(() => local?.code ?? guessCountry());
   const [mondayFirst, setMondayFirst] = useState<boolean>(local?.mondayFirst ?? false);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(kept.name);
   const [photos, setPhotos] = useState<File[]>([]);
-  const [dates, setDates] = useState<OwnDate[]>([]);
+  const [dates, setDates] = useState<OwnDate[]>(kept.dates);
   const [date, setDate] = useState("");
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState("");
-  const [goal, setGoal] = useState<GoalDesign>(NEW_GOAL);
-  const [place, setPlace] = useState<"banner" | "corner">("banner");
-  const [preview, setPreview] = useState("");
+  const [goal, setGoal] = useState<GoalDesign>(kept.goal);
+  const [place, setPlace] = useState<"banner" | "corner">(kept.place);
   const hasGoal = mode === "print" && !!goal.text.trim();
-  // A preview of an older choice would mislead, so it goes as soon as anything changes.
-  useEffect(() => setPreview(""), [goal, place, paper, theme, country, mondayFirst, dates, name]);
+  // The sample stays until something is touched, so a passing visitor never loads the PDF engine.
+  const [live, setLive] = useState(kept.live);
+  const [view, setView] = useState<View>("year");
+  const [shot, setShot] = useState("");
+  const [drawing, setDrawing] = useState(false);
+  const [problem, setProblem] = useState("");
+  const shown: View = view === "poster" && !hasGoal ? "year" : view;
+  const touch = () => { kept.live = true; setLive(true); };
+  useEffect(() => { Object.assign(kept, { goal, place, name, dates }); }, [goal, place, name, dates]);
+
+  /** The PDF exactly as it downloads; `dpi` only makes the goal picture lighter for the screen. */
+  const build = async (kind: "monthly" | "year" | "card" | "julian" | "poster", dpi?: number) => {
+    const pdf = await import("@/lib/calendarPdf");
+    const options: CalendarOptions = { paper, theme, country, mondayFirst, dates, name: name.trim() };
+    if (mode === "photo") {
+      options.photos = [];
+      // One at a time: decoding twelve phone photos at once can crash a small phone.
+      for (const f of photos.slice(0, kind === "card" ? 1 : 12)) options.photos.push(await toJpeg(f, pdf.PHOTO_ASPECT));
+    }
+    if (kind === "poster") return pdf.goalPoster(options, await goalPng(goal, goalBox(paper, "poster"), dpi));
+    if (hasGoal) options.goal = { place, png: await goalPng(goal, goalBox(paper, place), dpi) };
+    return { monthly: pdf.monthlyCalendar, year: pdf.yearPage, card: pdf.greetingCard, julian: pdf.julianPage }[kind](options);
+  };
+
+  // Redraw the page a moment after the last change, so what is on screen is what prints.
+  useEffect(() => {
+    if (mode !== "print" || !live) return;
+    let stale = false;
+    setDrawing(true);
+    const timer = setTimeout(async () => {
+      try {
+        const bytes = await build(shown, 110);
+        const { renderThumbs } = await import("@/lib/pdfTools/thumbs");
+        let done = false;
+        const first = (_: number, url: string) => { done = true; setShot(url); setProblem(""); };
+        await renderThumbs(new File([bytes as BlobPart], "preview.pdf"), first, () => stale || done, 1000);
+      } catch (e) {
+        if (!stale) setProblem((e as Error).message);
+      }
+      if (!stale) setDrawing(false);
+    }, 250);
+    return () => { stale = true; clearTimeout(timer); };
+    // build reads exactly the choices listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, live, shown, goal, place, paper, theme, country, mondayFirst, dates, name]);
+  useEffect(() => () => { if (shot) URL.revokeObjectURL(shot); }, [shot]);
 
   const addDate = () => {
     const [, m, d] = date.split("-").map(Number);
@@ -86,27 +134,10 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
     setLabel("");
   };
 
-  const download = async (kind: "monthly" | "year" | "card" | "julian" | "poster" | "preview", file: string) => {
+  const download = async (kind: "monthly" | "year" | "card" | "julian" | "poster", file: string) => {
     setBusy(kind);
     try {
-      const pdf = await import("@/lib/calendarPdf");
-      const options: CalendarOptions = { paper, theme, country, mondayFirst, dates, name: name.trim() };
-      if (mode === "photo") {
-        options.photos = [];
-        // One at a time: decoding twelve phone photos at once can crash a small phone.
-        for (const f of photos.slice(0, kind === "card" ? 1 : 12)) options.photos.push(await toJpeg(f, pdf.PHOTO_ASPECT));
-      }
-      if (hasGoal && kind !== "poster") options.goal = { place, png: await goalPng(goal, goalBox(paper, place)) };
-      const bytes =
-        kind === "poster"
-          ? await pdf.goalPoster(options, await goalPng(goal, goalBox(paper, "poster")))
-          : await { monthly: pdf.monthlyCalendar, year: pdf.yearPage, preview: pdf.yearPage, card: pdf.greetingCard, julian: pdf.julianPage }[kind](options);
-      if (kind === "preview") {
-        const { renderThumbs } = await import("@/lib/pdfTools/thumbs");
-        await renderThumbs(new File([bytes as BlobPart], file), (_, url) => setPreview(url), () => false, 900);
-        return;
-      }
-      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+      const url = URL.createObjectURL(new Blob([(await build(kind)) as BlobPart], { type: "application/pdf" }));
       const a = document.createElement("a");
       a.href = url;
       a.download = file;
@@ -155,18 +186,23 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
       {local && <p className="mb-4 text-center text-base">{countryAnswers(local).summary}</p>}
 
       {mode === "print" && (
-        <nav aria-label="Calendar by country" className="mb-6 flex flex-wrap items-center justify-center gap-x-4 text-sm">
-          <span className="text-muted-foreground">By country:</span>
-          {COUNTRY_PAGES.map((c) => (
-            <Link
-              key={c.code}
-              to={`/${c.slug}`}
-              aria-current={c.code === local?.code ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${c.code === local?.code ? "font-bold underline" : ""}`}
-            >
-              {c.name}
-            </Link>
-          ))}
+        <nav aria-label="Calendar by country" className="mb-6 rounded-xl border-2 border-primary bg-primary/10 p-4 text-center">
+          <p className="mb-3 text-lg font-display font-bold">Choose your country</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {COUNTRY_PAGES.map((c) => (
+              <Link
+                key={c.code}
+                to={`/${c.slug}`}
+                onClick={touch}
+                aria-current={c.code === local?.code ? "page" : undefined}
+                className={`inline-flex min-h-11 min-w-20 items-center justify-center rounded-full border-2 px-4 text-sm font-bold ${
+                  c.code === local?.code ? "border-primary bg-primary text-primary-foreground" : "border-primary/40 bg-card hover:border-primary"
+                }`}
+              >
+                {c.name}
+              </Link>
+            ))}
+          </div>
         </nav>
       )}
 
@@ -176,19 +212,55 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
         </div>
       )}
 
-      {mode !== "julian" && (
-        <figure className="mb-6 overflow-x-auto text-center">
-          <img
-            src={`/samples/${page.slug}.webp`}
-            alt={mode === "photo" ? "Sample 2027 photo calendar: New Year cover and February page" : local ? `${page.title}: one-page view and two monthly pages` : `Sample ${page.title} on one page`}
-            {...(mode === "photo" ? { width: 674, height: 468 } : local ? (local.paper === "Letter" ? { width: 1256, height: 544 } : { width: 1223, height: 578 }) : { width: 497, height: 702 })}
-            className={`mx-auto h-auto max-w-full rounded-lg border border-border shadow-card ${local ? "w-full min-w-[640px]" : "max-h-80 w-auto"}`}
-          />
+      {mode === "photo" && (
+        <figure className="mb-6 text-center">
+          <img src={`/samples/${page.slug}.webp`} alt="Sample 2027 photo calendar: New Year cover and February page" width={674} height={468} className="mx-auto h-auto max-h-80 w-auto max-w-full rounded-lg border border-border shadow-card" />
           <figcaption className="mt-2 text-xs text-muted-foreground">Sample. Your download uses your own choices.</figcaption>
         </figure>
       )}
 
-      <div className="space-y-5">
+      <div className="space-y-5" onClickCapture={touch} onChangeCapture={touch}>
+        {mode === "print" && (
+          // Stays under the header while the choices below are changed.
+          <figure className={`-mx-2 bg-background px-2 py-2 text-center ${live ? "sticky top-16 z-10" : ""}`}>
+            {live && (
+              <div role="group" aria-label="Preview" className="mb-2 flex justify-center gap-2">
+                {([["year", "One page"], ["monthly", "Monthly"], ...(hasGoal ? [["poster", "Goal poster"]] : [])] as [View, string][]).map(([id, text]) => (
+                  <Button key={id} type="button" size="sm" variant={shown === id ? "default" : "outline"} aria-pressed={shown === id} onClick={() => setView(id)}>
+                    {text}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {live && shot ? (
+              <a href={shot} target="_blank" rel="noreferrer" title="Open large">
+                <img src={shot} alt="Your calendar as it will print" className={`mx-auto h-auto max-h-[38vh] w-auto max-w-full rounded-lg border border-border shadow-card sm:max-h-[48vh] ${drawing ? "opacity-70" : ""}`} />
+              </a>
+            ) : (
+              <img
+                src={`/samples/${page.slug}.webp`}
+                alt={local ? `${page.title}: one-page view and two monthly pages` : `Sample ${page.title} on one page`}
+                {...(local ? (local.paper === "Letter" ? { width: 1256, height: 544 } : { width: 1223, height: 578 }) : { width: 497, height: 702 })}
+                className="mx-auto h-auto max-h-80 w-auto max-w-full rounded-lg border border-border shadow-card"
+              />
+            )}
+            <figcaption role="status" className="mt-1 text-xs text-muted-foreground">
+              {problem || (!live ? "Sample. Type or pick anything and your own calendar shows here." : drawing ? "Updating…" : "This is how it prints. Tap to see it large.")}
+            </figcaption>
+          </figure>
+        )}
+
+        {mode === "print" && (
+          <GoalEditor
+            value={goal}
+            onChange={setGoal}
+            place={place}
+            onPlace={setPlace}
+            paper={paper}
+            onError={(description) => toast({ title: "Could not use that picture", description, variant: "destructive" })}
+          />
+        )}
+
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-medium">
             Paper
@@ -264,28 +336,12 @@ const Calendar2027 = ({ mode, local }: { mode: CalendarMode; local?: CountryPage
         )}
 
         {mode === "print" && (
-          <GoalEditor
-            value={goal}
-            onChange={setGoal}
-            place={place}
-            onPlace={setPlace}
-            paper={paper}
-            onError={(description) => toast({ title: "Could not use that picture", description, variant: "destructive" })}
-          />
-        )}
-
-        {mode === "print" && (
           <div className="grid gap-3 sm:grid-cols-2">
             {button("year", "Download one-page calendar", "2027-calendar-one-page.pdf")}
             {button("monthly", "Download 12 monthly pages", "2027-calendar-monthly.pdf", true)}
             {hasGoal && button("poster", "Download goal poster (1 page)", "2027-goal-poster.pdf", true)}
-            <Button size="lg" variant="ghost" className="w-full" disabled={!!busy} onClick={() => download("preview", "preview.pdf")}>
-              {busy === "preview" ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Eye className="w-5 h-5 mr-2" />}
-              Preview the one-page calendar
-            </Button>
           </div>
         )}
-        {preview && <img src={preview} alt="Preview of your one-page 2027 calendar" className="mx-auto w-full max-w-md rounded-lg border border-border shadow-card" />}
         {mode === "photo" && (
           <div className="grid gap-3 sm:grid-cols-2">
             {button("monthly", photos.length ? "Download photo calendar" : "Add a photo first", "2027-photo-calendar.pdf", false, !photos.length)}
