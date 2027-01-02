@@ -191,7 +191,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return ok(res, {
       success: true,
       source_pages: total,
-      pdfs: delivered.map((d, i) => ({ ...d, pages: pdfs[i].pages })),
+      pdfs: delivered.parts.map((d, i) => ({ ...d, pages: pdfs[i].pages })),
+      storage: delivered.storage,
       processing_time_ms: Date.now() - start,
     });
   } catch (err) {

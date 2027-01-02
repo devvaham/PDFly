@@ -60,12 +60,23 @@ export const AUTH_LABEL: Record<Auth, string> = {
 
 /** Fields present on every successful PDF response. Documented once. */
 export const STORAGE_BLOCK: Field[] = [
-  { name: "storage.persisted", type: "boolean", desc: "Whether the file can be fetched again after this response." },
+  { name: "storage.persisted", type: "boolean", desc: "Whether the file can be fetched again after this response. Split and PDF to pages save only results over 3 MB." },
   { name: "storage.message", type: "string", desc: "Plain-language sentence to show the user. Says whether they must save the file now." },
   { name: "storage.expires_at", type: "string | null", desc: "ISO timestamp the stored copy is deleted. Null when nothing was stored." },
   { name: "storage.retention_seconds", type: "number | null", desc: "How long the stored copy lives. 3600 when storage is on." },
   { name: "storage.download_url", type: "string?", desc: "Present only when storage is on. A link on pdfly.3idhmind.in, never on the storage provider. Expires with the file." },
 ];
+
+const STORE_FIELD: Field = {
+  name: "store",
+  type: "boolean",
+  desc: "Send false if you don't need a download link. No copy is saved and the response comes back sooner.",
+};
+
+const STORE_FIELD_LARGE: Field = {
+  ...STORE_FIELD,
+  desc: `${STORE_FIELD.desc} A result over 3 MB is saved anyway, because a link is the only way to return it.`,
+};
 
 export const ENDPOINTS: Endpoint[] = [
   /* ------------------------------------------------------------- generate */
@@ -79,7 +90,7 @@ export const ENDPOINTS: Endpoint[] = [
     auth: "key-or-token",
     costsQuota: true,
     summary: "Turns text, HTML or Markdown into a PDF. Up to 5 documents per request.",
-    note: "Latin, Devanagari (Hindi, Marathi, Sanskrit, Nepali) and Arabic script (Arabic, Persian, Urdu) render correctly. The matching Noto font is embedded automatically when the content needs it. Arabic renders with correct glyphs but without bidirectional reordering, so letters appear in separated forms. Chinese, Japanese, Korean, Hebrew and Thai are NOT supported and produce a warning in the response rather than silently broken output.",
+    note: "Latin, Greek, Cyrillic, Devanagari (Hindi, Marathi, Sanskrit, Nepali) and Arabic script (Arabic, Persian, Urdu) render, and so does ₹. The matching Noto font is embedded automatically when the content needs it. Arabic renders with correct glyphs but without bidirectional reordering, so letters appear in separated forms. Chinese, Japanese, Korean, Hebrew and Thai are NOT supported and produce a warning in the response rather than silently broken output.",
     request: [
       { name: "documents", type: "array", required: true, desc: "1 to 5 documents. Each needs title and content." },
       { name: "documents[].title", type: "string", required: true, desc: "Becomes the filename." },
@@ -88,6 +99,7 @@ export const ENDPOINTS: Endpoint[] = [
       { name: "page_size", type: "string", desc: "A4, Letter, Legal, A3, A5, B5, Tabloid, Executive, Square, Reel or Presentation. Defaults to A4." },
       { name: "language", type: "string", desc: "Optional font hint: hi, mr, sa, ne, ar, fa or ur. Detected from the text when omitted." },
       { name: "use_raw_html", type: "boolean", desc: "true skips the template and applies your own font-size and color CSS." },
+      STORE_FIELD,
     ],
     response: [
       { name: "success", type: "boolean", desc: "True when every document rendered." },
@@ -118,6 +130,7 @@ export const ENDPOINTS: Endpoint[] = [
     summary: "Combines several PDFs into one, in the order given.",
     request: [
       { name: "pdfs", type: "string[]", required: true, desc: "At least 2 items. Each is base64 or an https URL." },
+      STORE_FIELD_LARGE,
     ],
     response: [
       { name: "success", type: "boolean", desc: "" },
@@ -173,6 +186,7 @@ export const ENDPOINTS: Endpoint[] = [
     request: [
       { name: "pdf", type: "string", required: true, desc: "Base64 or an https URL." },
       { name: "targetBytes", type: "number", desc: "Aim for this size. Best effort, never at the cost of legibility." },
+      STORE_FIELD_LARGE,
     ],
     response: [
       { name: "success", type: "boolean", desc: "" },
@@ -227,6 +241,7 @@ export const ENDPOINTS: Endpoint[] = [
       { name: "page_size", type: "string", desc: "Defaults to A4." },
       { name: "orientation", type: "string", desc: "portrait or landscape." },
       { name: "fit_mode", type: "string", desc: "fit (default), fill or original." },
+      STORE_FIELD_LARGE,
     ],
     response: [
       { name: "success", type: "boolean", desc: "" },

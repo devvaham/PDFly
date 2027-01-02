@@ -3,8 +3,8 @@ import { jsPDF } from "jspdf";
 import { fail, ok, handledPreflight } from "../http.js";
 import { requireUser } from "../requireUser.js";
 import { checkQuota, recordUsage, rateLimit, subjectOf } from "../quota.js";
-import { persistIfPossible } from "../storage.js";
-import { prepareFont, detectScript } from "../fonts.js";
+import { persistIfPossible, notStored, summarize, type StorageDisclosure } from "../storage.js";
+import { prepareFont } from "../fonts.js";
 
 /**
  * POST /api/generate-pdf — the main public endpoint: text or HTML in, PDF out.
@@ -351,7 +351,8 @@ async function renderPdf(
    * Never throws. A CDN outage downgrades to Latin with a warning rather than
    * failing a request that would otherwise have produced a good English PDF.
    */
-  const font = await prepareFont(pdf, `${doc.title}\n${doc.content}`, language);
+  // Decoded first, so that &#8377; picks the same font as a typed ₹.
+  const font = await prepareFont(pdf, decodeEntities(`${doc.title}\n${doc.content}`), language);
   const fontFamily = font.family;
   pdf.setFont(fontFamily, "normal");
 
@@ -647,6 +648,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       page_size: snakeSize,
       pageSize,
       use_raw_html = false,
+      store = true,
     } = body as {
       documents?: Array<{ title: string; content: string }>;
       language?: string;
@@ -654,6 +656,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       page_size?: string;
       pageSize?: string;
       use_raw_html?: boolean;
+      store?: boolean;
     };
     // Docs and blog examples used camelCase, so both spellings are accepted.
     const page_size = snakeSize ?? pageSize ?? "A4";
@@ -747,6 +750,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       complexity_score: number;
     }> = [];
 
+    const uploads: Promise<StorageDisclosure>[] = [];
     let totalBytes = 0;
     let renderBudgetMs = RENDER_BUDGET_MS;
 
@@ -771,9 +775,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const pdfBytes = rendered.bytes;
       // Font problems are reported, never swallowed: a document that quietly
       // dropped its Devanagari is worse than one that says it did.
-      if (!detectScript(`${doc.title}\n${doc.content}`, language as string) && doc.content.concat(doc.title).includes("₹")) {
-        rendered.warnings.push('The ₹ sign does not render in the default font and will look garbled. Write "Rs." or "INR" instead.');
-      }
       for (const w of rendered.warnings) {
         if (!warnings.includes(w)) warnings.push(w);
       }
@@ -785,21 +786,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         break;
       }
 
-      // Storage is live, so a document too large to inline comes back as a
-      // signed link instead of base64 and the response cap stops binding. The
-      // batch size is still bounded by memory, not by the wire.
-      /*
-       * Uploaded when a bucket is configured, and the file is returned inline
-       * either way. Storage is a backup that adds a retrievable link, never a
-       * substitute for the response body — so a bucket outage costs the caller
-       * a download link, not their document.
-       */
-      const disclosure = await persistIfPossible(
-        caller.uid,
-        `${safeTitle}.pdf`,
-        pdfBytes,
-        "application/pdf",
-      );
+      // Uploads run side by side and are awaited after the loop. The file is
+      // returned inline either way, so a failed upload only costs the link.
+      if (store !== false) uploads[resultDocs.length] = persistIfPossible(caller.uid, `${safeTitle}.pdf`, pdfBytes, "application/pdf");
 
       resultDocs.push({
         document_id: docId,
@@ -810,11 +799,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         page_size: finalPageSize,
         pdf_base64: Buffer.from(pdfBytes).toString("base64"),
         complexity_score: docScores[di].score,
-        ...(disclosure.download_url
-          ? { download_url: disclosure.download_url, expires_at: disclosure.expires_at }
-          : {}),
       });
     }
+
+    const stored = await Promise.all(uploads);
+    stored.forEach((d, i) => {
+      if (d.download_url) Object.assign(resultDocs[i], { download_url: d.download_url, expires_at: d.expires_at });
+    });
 
     await recordUsage(caller.uid, { pdfs: resultDocs.length, apiCalls: 1, bytes: totalBytes });
 
@@ -822,6 +813,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       success: true,
       api_version: "v1",
       documents: resultDocs,
+      storage: store === false ? notStored() : summarize(stored),
       warnings: warnings.length ? warnings : undefined,
       complexity: {
         total_score: totalComplexityScore,

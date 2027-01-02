@@ -175,7 +175,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       page_count: total,
       // `filename` is what this endpoint has always called the field; `name` is
       // what deliverParts returns. Emit the documented one and drop the other.
-      pages: delivered.map(({ name, ...rest }, i) => ({
+      storage: delivered.storage,
+      pages: delivered.parts.map(({ name, ...rest }, i) => ({
         page: pages[i].page,
         filename: name,
         ...rest,

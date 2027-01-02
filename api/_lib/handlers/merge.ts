@@ -145,7 +145,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await recordUsage(caller.uid, { pdfs: 1, apiCalls: 1, bytes: totalIn });
 
     // Inline when it fits, a signed link when it does not. See deliverFile.
-    const delivery = await deliverFile(caller.uid, "merged.pdf", out);
+    const delivery = await deliverFile(caller.uid, "merged.pdf", out, (req.body as { store?: boolean }).store !== false);
 
     return ok(res, {
       success: true,

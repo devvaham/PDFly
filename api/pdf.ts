@@ -94,7 +94,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   (res as VercelResponse).json = ((payload: unknown) => {
     const code = res.statusCode ?? 200;
     if (code >= 200 && code < 300 && payload && typeof payload === "object") {
-      return originalJson({ ...(payload as Record<string, unknown>), storage: describeStorage() });
+      // A handler that knows what happened to its file says so; that wins.
+      const body = payload as Record<string, unknown>;
+      return originalJson({ ...body, storage: body.storage ?? describeStorage() });
     }
     return originalJson(payload);
   }) as VercelResponse["json"];

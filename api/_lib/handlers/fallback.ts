@@ -3,6 +3,7 @@ import { PDFDocument } from "pdf-lib";
 import { fail, ok, handledPreflight } from "../http.js";
 import { rateLimit } from "../quota.js";
 import { assertLooksLikePdf } from "../pdfInput.js";
+import { notStored } from "../storage.js";
 
 /**
  * Public, anonymous, zero-retention PDF fallback for the web UI.
@@ -174,7 +175,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return fail(res, 400, "INVALID_INPUT", `Unsupported operation: ${op}`);
     }
 
-    return ok(res, { success: true, files: out, retained: false, ...(notes ? { notes } : {}) });
+    return ok(res, { success: true, files: out, retained: false, storage: notStored(), ...(notes ? { notes } : {}) });
   } catch (err) {
     // Deliberately does not log request contents — only the error name.
     console.error("[api/pdf-fallback] failed:", (err as Error).name);

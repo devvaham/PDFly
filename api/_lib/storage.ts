@@ -215,6 +215,22 @@ export function describeStorage(): StorageDisclosure {
   };
 }
 
+/** For a file that was returned inline and not uploaded. */
+export function notStored(): StorageDisclosure {
+  return {
+    persisted: false,
+    expires_at: null,
+    retention_seconds: null,
+    message: "Your file is ready. Please save it now. It came with this response only and no copy was kept.",
+  };
+}
+
+/** One response-level block for several files: stored only if every one was. */
+export function summarize(all: StorageDisclosure[]): StorageDisclosure {
+  const { download_url: _, ...block } = all.find((d) => !d.persisted) ?? all[0] ?? notStored();
+  return block;
+}
+
 /**
  * Store a generated file, if storage is configured, and describe the outcome.
  *
@@ -331,10 +347,11 @@ export async function deliverFile(
   uid: string,
   filename: string,
   bytes: Uint8Array,
-  contentType = "application/pdf",
+  store = true,
 ): Promise<Delivery> {
-  const disclosure = await persistIfPossible(uid, filename, bytes, contentType);
   const fitsInline = bytes.length <= INLINE_MAX_BYTES;
+  // `store: false` skips the upload, unless a link is the only way to return the file.
+  const disclosure = !store && fitsInline ? notStored() : await persistIfPossible(uid, filename, bytes);
 
   if (!fitsInline && !disclosure.download_url) {
     // Nowhere to put it and too big to return. Say so plainly rather than
@@ -365,29 +382,38 @@ export async function deliverFile(
 export async function deliverParts(
   uid: string,
   parts: { name: string; bytes: Uint8Array }[],
-): Promise<{ name: string; size_bytes: number; data?: string; download_url?: string }[]> {
+): Promise<{
+  parts: { name: string; size_bytes: number; data?: string; download_url?: string }[];
+  storage: StorageDisclosure;
+}> {
   const total = parts.reduce((sum, p) => sum + p.bytes.length, 0);
 
   if (total <= INLINE_MAX_BYTES) {
-    return parts.map((p) => ({
-      name: p.name,
-      size_bytes: p.bytes.length,
-      data: Buffer.from(p.bytes).toString("base64"),
-    }));
+    return {
+      parts: parts.map((p) => ({
+        name: p.name,
+        size_bytes: p.bytes.length,
+        data: Buffer.from(p.bytes).toString("base64"),
+      })),
+      storage: notStored(),
+    };
   }
 
-  const out: { name: string; size_bytes: number; data?: string; download_url?: string }[] = [];
-  for (const part of parts) {
-    const disclosure = await persistIfPossible(uid, part.name, part.bytes);
-    if (!disclosure.download_url) {
+  // Five at a time: faster than one by one, without flooding the provider.
+  const all: StorageDisclosure[] = [];
+  for (let i = 0; i < parts.length; i += 5) {
+    all.push(...(await Promise.all(parts.slice(i, i + 5).map((p) => persistIfPossible(uid, p.name, p.bytes)))));
+    if (all.some((d) => !d.download_url)) {
       throw new Error(
         `Result set is ${Math.round(total / (1024 * 1024))}MB, too large to return inline, and ` +
           "backup storage was unavailable for this request. Try a smaller range.",
       );
     }
-    out.push({ name: part.name, size_bytes: part.bytes.length, download_url: disclosure.download_url });
   }
-  return out;
+  return {
+    parts: parts.map((p, i) => ({ name: p.name, size_bytes: p.bytes.length, download_url: all[i].download_url })),
+    storage: summarize(all),
+  };
 }
 
 export async function persistIfPossible(

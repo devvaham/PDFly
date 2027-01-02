@@ -1,6 +1,6 @@
 ---
 title: Automating Invoices Without Breaking on the Rupee Sign
-excerpt: The template is the easy part. The thing that actually bites people building invoices for an Indian audience is a currency symbol the font quietly cannot draw, and finding that out after a client already got a blank box.
+excerpt: The template is the easy part. The thing that has bitten people building invoices for an Indian audience is the ₹ sign, and finding out after a client already got a garbled total.
 category: API & Developers
 tags: invoices, automation, currency
 date: 2026-04-12T09:00:00Z
@@ -39,11 +39,9 @@ Fill the placeholders in your own code, then send it:
 
 ## The rupee sign, specifically
 
-The API's built-in font handles Latin scripts, and as of this year it also embeds a matching Noto font automatically for Devanagari and Arabic script text, so a Hindi client name or address in the invoice body renders correctly now, which it did not a few months ago.
+The API's built-in font is Helvetica, and Helvetica has no ₹. So when your text contains one, the API switches that document to Noto Sans, and "₹1,200" prints the way you typed it. Letters such as ł and ş, plus Greek and Cyrillic, are handled the same way.
 
-The currency symbol is a separate problem from the script, though. The Indian Rupee sign, ₹, sits in Unicode's currency-symbols block, not in the Devanagari block, so it is not covered by that font addition. If your template literally contains ₹, it can still come back as a missing glyph even on an invoice that is otherwise entirely in English. The dollar, euro, pound and yen signs are all in the base font and work fine.
-
-The safe move, and what we do on our own invoices: write the currency as text. "INR 1,200" instead of "₹1,200". It reads a little less polished but it never silently drops a character, and unlike a missing glyph, a wrong currency code is something a reviewer would actually catch before it goes out.
+Documents with Hindi or Arabic text use the Noto font for that script instead. Make one sample invoice and look at the ₹ before you send a whole batch. And read `warnings` in the response: if a font could not be loaded, it says so there.
 
 ## Batching a run of invoices
 

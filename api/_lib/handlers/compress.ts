@@ -143,13 +143,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Inline when it fits, a signed link when it does not. `data` is kept as
     // the field name existing callers already read.
-    const delivery = await deliverFile(caller.uid, "compressed.pdf", out);
+    const delivery = await deliverFile(caller.uid, "compressed.pdf", out, (req.body as { store?: boolean }).store !== false);
 
     return ok(res, {
       success: true,
       name: "compressed.pdf",
       ...(delivery.pdf_base64 ? { data: delivery.pdf_base64 } : {}),
       ...(delivery.download_url ? { download_url: delivery.download_url } : {}),
+      storage: delivery.storage,
       original_size_bytes: bytes.length,
       compressed_size_bytes: out.length,
       compression_ratio: Number(ratio.toFixed(3)),

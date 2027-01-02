@@ -37,9 +37,18 @@ import type { jsPDF } from "jspdf";
  */
 
 /** Scripts we have a font for that jsPDF can actually parse. */
-export type SupportedScript = "devanagari" | "arabic";
+export type SupportedScript = "devanagari" | "arabic" | "latin-ext";
 
-const FONTS: Record<SupportedScript, { url: string; family: string; label: string }> = {
+const NOTO_SANS = "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans@0.4.2";
+
+const FONTS: Record<SupportedScript, { url: string; boldUrl?: string; family: string; label: string }> = {
+  "latin-ext": {
+    // Helvetica stops at WinAnsi: ₹, Greek, Cyrillic and letters like ł come out garbled.
+    url: `${NOTO_SANS}/400Regular/NotoSans_400Regular.ttf`,
+    boldUrl: `${NOTO_SANS}/700Bold/NotoSans_700Bold.ttf`,
+    family: "NotoSans",
+    label: "₹, Greek, Cyrillic and accented Latin letters",
+  },
   devanagari: {
     // googlefonts/noto-fonts ships genuine hinted TTFs. @fontsource v5 publishes
     // woff/woff2 only, which is exactly trap 1 above.
@@ -58,7 +67,7 @@ const FONTS: Record<SupportedScript, { url: string; family: string; label: strin
  * Cached per warm instance, as a promise so concurrent requests during a cold
  * start share one download rather than each fetching several hundred kilobytes.
  */
-const cache = new Map<SupportedScript, Promise<string>>();
+const cache = new Map<string, Promise<string>>();
 
 /** Language codes we trust more than the text sniffing below. */
 const BY_LANGUAGE: Record<string, SupportedScript> = {
@@ -84,6 +93,9 @@ export function detectScript(text: string, language?: string): SupportedScript |
   if (/[ऀ-ॿ]/.test(text)) return "devanagari";
   if (/[؀-ۿݐ-ݿﭐ-﷿]/.test(text)) return "arabic";
 
+  // Letters and currency signs Helvetica lacks. The ones WinAnsi does have are removed first.
+  if (/[\u0100-\u024F\u0370-\u04FF\u1E00-\u1FFF\u20A0-\u20C0]/.test(text.replace(/[ŒœŠšŸŽžƒ€]/g, ""))) return "latin-ext";
+
   // Deliberately no CJK branch. See trap 2.
   return null;
 }
@@ -94,22 +106,22 @@ export function hasUnsupportedScript(text: string): boolean {
   return /[぀-ヿ㐀-䶿一-鿿가-힯֐-׿฀-๿]/.test(text);
 }
 
-async function fontBase64(script: SupportedScript): Promise<string> {
-  const cached = cache.get(script);
+async function fontBase64(url: string): Promise<string> {
+  const cached = cache.get(url);
   if (cached) return cached;
 
   const promise = (async () => {
-    const res = await fetch(FONTS[script].url, { signal: AbortSignal.timeout(20_000) });
+    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
     if (!res.ok) throw new Error(`font fetch ${res.status}`);
     return Buffer.from(await res.arrayBuffer()).toString("base64");
   })().catch((err) => {
     // Drop the failed promise so the next request retries instead of caching
     // a failure for the life of the instance.
-    cache.delete(script);
+    cache.delete(url);
     throw err;
   });
 
-  cache.set(script, promise);
+  cache.set(url, promise);
   return promise;
 }
 
@@ -147,17 +159,18 @@ export async function prepareFont(
   if (!script) return { family: "helvetica", script: null, warnings };
 
   try {
-    const base64 = await fontBase64(script);
-    const { family } = FONTS[script];
+    const { family, url, boldUrl } = FONTS[script];
+    const [base64, bold] = await Promise.all([fontBase64(url), boldUrl ? fontBase64(boldUrl) : null]);
     const file = `${family}.ttf`;
 
     pdf.addFileToVFS(file, base64);
     pdf.addFont(file, family, "normal");
     // jsPDF needs a bold entry to exist or setFont(family, "bold") silently
     // falls back to Helvetica mid-document, which looks like a rendering bug.
-    // Noto Sans Regular stands in: a real bold is a second download for very
-    // little gain.
-    pdf.addFont(file, family, "bold");
+    // The Devanagari and Arabic regular faces stand in for bold: a real bold is
+    // a second download for very little gain.
+    if (bold) pdf.addFileToVFS(`${family}-Bold.ttf`, bold);
+    pdf.addFont(bold ? `${family}-Bold.ttf` : file, family, "bold");
 
     if (script === "arabic") {
       warnings.push(
